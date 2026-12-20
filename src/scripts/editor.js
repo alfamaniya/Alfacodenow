@@ -525,7 +525,7 @@
     persist();
     render();
     var message = "Pasted HTML split";
-    if (/<(?:style|script)\\b/i.test(parts.html)) {
+    if (/<(?:style|script)\b/i.test(parts.html)) {
       message += " — attributed or multiple Style/Script elements kept in HTML";
     } else if ((parts.css || parts.js) && !cssAdded && !jsAdded) {
       message += " — duplicate CSS/JS blocks were not added again";

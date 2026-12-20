@@ -69,7 +69,7 @@ sandbox.window.AlfaCodeEditorRuntime = {
     runtimeCalls.push("file:" + file.name);
     return file.name;
   },
-  isFullDocument: text => /<html\\b/i.test(text),
+  isFullDocument: text => /<html\b/i.test(text),
   pasteHTMLDocument: (text, start, end) => {
     runtimeCalls.push("paste:" + start + ":" + end);
     return { inserted: text.length };
