@@ -74,19 +74,19 @@ standalone = standalone.replace(/<link\b(?=[^>]*href=["']assets\/codemirror\.css
 standalone = standalone.replace("</head>", "<style>\n" + css + "\n" + codeMirrorCss + "\n</style>\n</head>");
 let codeMirrorScriptCount = 0;
 let appScriptCount = 0;
-standalone = standalone.replace(/<script\\b(?=[^>]*src=["']assets\\/codemirror\\.js["'])[^>]*><\\/script>/gi, () => {
+standalone = standalone.replace(/<script\b(?=[^>]*src=["']assets\/codemirror\.js["'])[^>]*><\/script>/gi, () => {
   codeMirrorScriptCount++;
-  return "<script>\\n" + codeMirrorJs + "\\n</script>";
+  return "<script>\n" + codeMirrorJs + "\n</script>";
 });
-standalone = standalone.replace(/<script\\b(?=[^>]*src=["']assets\\/app\\.js["'])[^>]*><\\/script>/gi, () => {
+standalone = standalone.replace(/<script\b(?=[^>]*src=["']assets\/app\.js["'])[^>]*><\/script>/gi, () => {
   appScriptCount++;
-  return "<script>\\n" + js + "\\n</script>";
+  return "<script>\n" + js + "\n</script>";
 });
 // Check the inlining operations themselves, not text inside bundled JavaScript.
 if (codeMirrorScriptCount !== 1 || appScriptCount !== 1) {
   throw Error("Standalone script inlining failed: CodeMirror=" + codeMirrorScriptCount + ", app=" + appScriptCount);
 }
-if (/<link\\b(?=[^>]*href=["']assets\\/(?:app|codemirror)\\.css["'])[^>]*>/i.test(standalone)) {
+if (/<link\b(?=[^>]*href=["']assets\/(?:app|codemirror)\.css["'])[^>]*>/i.test(standalone)) {
   throw Error("Standalone build has external stylesheet dependencies.");
 }
 write("index.html",html); write("assets/app.css",css+"\n"); write("assets/codemirror.css",codeMirrorCss+"\n"); write("assets/codemirror.js",codeMirrorJs+"\n"); write("assets/app.js",js+"\n"); write("dist/Alfa-Code-standalone.html",standalone);
