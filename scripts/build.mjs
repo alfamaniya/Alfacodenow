@@ -26,7 +26,7 @@ write("index.html",html); write("assets/app.css",css+"\n"); write("assets/app.js
 process.stdout.write("Built modular web output and offline standalone HTML.\n");
 }
 
-const watchMode = process.argv.includes("--watch");
+const watchMode = !process.argv.includes("--once");
 build();
 
 if (watchMode) {
