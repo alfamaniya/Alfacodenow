@@ -165,21 +165,7 @@
     outline-offset: 2px;
   }
 
-  .btn--header{
-    min-width: var(--header-btn-size);
-    height: var(--header-btn-size);
-    padding: 0 12px;
-    font-size: 12px;
-    gap: 7px;
-  }
-  .btn--header .icon{
-    width: 16px;
-    height: 16px;
-    flex: 0 0 16px;
-  }
-  .btn--header-sep{ margin-left: 8px; }
-  .btn--header-wide{ padding: 0 14px; }
-  .btn--header-end{ margin-left: auto; }
+
 
   .btn--preview{
     height: 32px;
@@ -215,13 +201,7 @@
     z-index: 100;
   }
 
-  .header{
-    top: 0;
-    height: var(--header-h);
-    gap: 12px;
-    padding: 0 18px;
-    box-shadow: var(--sh-b-bottom);
-  }
+
 
   .footer{
     bottom: 0;
@@ -233,15 +213,7 @@
     color: var(--c-muted);
   }
 
-  .brand{
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: .15em;
-    color: var(--c-turquoise);
-    text-shadow: 0 0 14px var(--c-glow);
-    white-space: nowrap;
-    flex: 0 0 auto;
-  }
+
 
   .footer-brand{
     font-size: 13px;
@@ -265,24 +237,7 @@
   }
   .footer-links a:hover{ color: var(--c-turquoise); }
 
-  .header-actions{
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 4px 2px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--c-border) transparent;
-  }
-  .header-actions::-webkit-scrollbar{ height: 3px; }
-  .header-actions::-webkit-scrollbar-track{ background: transparent; }
-  .header-actions::-webkit-scrollbar-thumb{
-    background: var(--c-border);
-    border-radius: var(--r-pill);
-  }
+
 
   .sidebar{
     position: fixed;
@@ -698,19 +653,6 @@
   }
 
   @media (max-width: 900px){
-    .btn-label{ display: none; }
-    .btn--header{
-      padding: 0;
-      min-width: 34px;
-      background: var(--c-tint-09);
-    }
-    .btn--header .icon{
-      width: 18px;
-      height: 18px;
-      flex: 0 0 18px;
-    }
-    .btn--header-sep{ margin-left: 4px; }
-    .btn--header-wide{ padding: 0; }
     .preview-btn-label{ display: none; }
     .btn--preview{ padding: 0 10px; }
   }
@@ -737,15 +679,8 @@
     }
     .sidebar-resizer{ display: none; }
 
-    .header{ padding: 0 12px; }
     .footer{ padding: 0 12px; }
-    .brand{ font-size: 15px; }
 
-    .btn--header{
-      padding: 0 8px;
-      min-width: 32px;
-      height: 32px;
-    }
 
     .footer{ justify-content: center; }
     .footer-brand{ text-align: center; }
@@ -753,7 +688,6 @@
 
   @media (max-width: 640px){
     .footer-links{ display: none; }
-    .brand{ font-size: 13px; letter-spacing: .1em; }
     .tabs{ padding: 10px 10px 0; }
     .tab{ padding: 8px 14px; }
     .preview-body{ padding: 16px; }
@@ -811,6 +745,92 @@
       .footer-links { display: none; }
     }
 /* COMPONENT: FOOTER: END */
+
+
+  /* COMPONENT: HEADER: START */
+.btn--header{
+    min-width: var(--header-btn-size);
+    height: var(--header-btn-size);
+    padding: 0 12px;
+    font-size: 12px;
+    gap: 7px;
+  }
+  .btn--header .icon{
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+  }
+  .btn--header-sep{ margin-left: 8px; }
+  .btn--header-wide{ padding: 0 14px; }
+  .btn--header-end{ margin-left: auto; }
+
+.header{
+    top: 0;
+    height: var(--header-h);
+    gap: 12px;
+    padding: 0 18px;
+    box-shadow: var(--sh-b-bottom);
+  }
+
+.brand{
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .15em;
+    color: var(--c-turquoise);
+    text-shadow: 0 0 14px var(--c-glow);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+.header-actions{
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-border) transparent;
+  }
+  .header-actions::-webkit-scrollbar{ height: 3px; }
+  .header-actions::-webkit-scrollbar-track{ background: transparent; }
+  .header-actions::-webkit-scrollbar-thumb{
+    background: var(--c-border);
+    border-radius: var(--r-pill);
+  }
+
+  @media (max-width: 900px){
+    .btn-label{ display: none; }
+    .btn--header{
+      padding: 0;
+      min-width: 34px;
+      background: var(--c-tint-09);
+    }
+    .btn--header .icon{
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+    }
+    .btn--header-sep{ margin-left: 4px; }
+    .btn--header-wide{ padding: 0; }
+  }
+
+  @media (max-width: 768px){
+    .header{ padding: 0 12px; }
+    .brand{ font-size: 15px; }
+    .btn--header{
+      padding: 0 8px;
+      min-width: 32px;
+      height: 32px;
+    }
+  }
+
+  @media (max-width: 640px){
+    .brand{ font-size: 13px; letter-spacing: .1em; }
+  }
+/* COMPONENT: HEADER: END */
 </style>
 </head>
 <body>
@@ -856,7 +876,7 @@
   </svg>
 
   <!-- ==================== 1. HEADER: START ==================== -->
-  <header class="header">
+<header class="header" data-component-root="header">
     <span class="brand">Alfa-Code</span>
 
     <div class="header-actions" role="toolbar" aria-label="Header actions">
@@ -892,7 +912,6 @@
       </button>
     </div>
   </header>
-
   <input type="file" id="importFile" class="visually-hidden" accept=".html,.htm,text/html" />
   <!-- ==================== 1. HEADER: END ==================== -->
 
