@@ -68,7 +68,9 @@ for(const c of components){
  html=replaceMarked(html,c.start,c.end,markup,c.name+" HTML");
 }
 if((html.match(/<header\b/g)||[]).length!==1||(html.match(/<footer\b/g)||[]).length!==1||(html.match(/<textarea\b/g)||[]).length!==3||(html.match(/data-tab=/g)||[]).length!==3||(html.match(/id="previewFrame"/g)||[]).length!==1||(html.match(/id="settingsView"/g)||[]).length!==1)throw Error("Generated HTML validation failed.");
-const standalone=html.replace('<link rel="stylesheet" href="assets/app.css" />\n<link rel="stylesheet" href="assets/codemirror.css" />',"<style>\n"+css+"\n"+codeMirrorCss+"\n</style>").replace('<script src="assets/codemirror.js" defer></script>\n<script src="assets/app.js" defer></script>',"<script>\n"+codeMirrorJs+"\n</script>\n<script>\n"+js+"\n</script>");
+const standalone=html
+  .replace(/<link\b[^>]*href=["']assets\/app\.css["'][^>]*>\s*<link\b[^>]*href=["']assets\/codemirror\.css["'][^>]*>/i, "<style>\n"+css+"\n"+codeMirrorCss+"\n</style>")
+  .replace(/<script\b[^>]*src=["']assets\/codemirror\.js["'][^>]*><\/script>\s*<script\b[^>]*src=["']assets\/app\.js["'][^>]*><\/script>/i, "<script>\n"+codeMirrorJs+"\n</script>\n<script>\n"+js+"\n</script>");
 if (standalone.includes('<script src="assets/codemirror.js" defer></script>') || standalone.includes('<script src="assets/app.js" defer></script>') || standalone.includes('<link rel="stylesheet" href="assets/app.css" />') || standalone.includes('<link rel="stylesheet" href="assets/codemirror.css" />')) {
   throw Error("Standalone build has external dependencies.");
 }
