@@ -166,7 +166,7 @@ assert.equal(bufferResult.value.scheduled, true);
 
 htmlEditor.value = "before-after";
 htmlEditor.selectionStart = 6;
-htmlEditor.selectionEnd = 7;
+htmlEditor.selectionEnd = 6;
 let pastePrevented = false;
 const pastedDocument = "<!doctype html><html><body>pasted</body></html>";
 const pasteResult = await htmlEditor.listeners.paste({
