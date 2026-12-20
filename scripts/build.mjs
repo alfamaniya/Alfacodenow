@@ -72,15 +72,23 @@ let standalone = html;
 standalone = standalone.replace(/<link\b(?=[^>]*href=["']assets\/app\.css["'])[^>]*>/i, "");
 standalone = standalone.replace(/<link\b(?=[^>]*href=["']assets\/codemirror\.css["'])[^>]*>/i, "");
 standalone = standalone.replace("</head>", "<style>\n" + css + "\n" + codeMirrorCss + "\n</style>\n</head>");
-standalone = standalone.replace(/<script\b(?=[^>]*src=["']assets\/codemirror\.js["'])[^>]*><\/script>/i, "<script>\n" + codeMirrorJs + "\n</script>");
-standalone = standalone.replace(/<script\b(?=[^>]*src=["']assets\/app\.js["'])[^>]*><\/script>/i, "<script>\n" + js + "\n</script>");
-// Validate actual HTML asset tags only; ignore matching text inside inline bundles.
-const unresolvedAssets = [];
-for (const tag of standalone.match(/<(?:script|link)\b[^>]*>/gi) || []) {
-  if (/<script\b/i.test(tag) && /\bsrc=["']assets\/(?:codemirror|app)\.js["']/i.test(tag)) unresolvedAssets.push(tag);
-  if (/<link\b/i.test(tag) && /\bhref=["']assets\/(?:app|codemirror)\.css["']/i.test(tag)) unresolvedAssets.push(tag);
+let codeMirrorScriptCount = 0;
+let appScriptCount = 0;
+standalone = standalone.replace(/<script\\b(?=[^>]*src=["']assets\\/codemirror\\.js["'])[^>]*><\\/script>/gi, () => {
+  codeMirrorScriptCount++;
+  return "<script>\\n" + codeMirrorJs + "\\n</script>";
+});
+standalone = standalone.replace(/<script\\b(?=[^>]*src=["']assets\\/app\\.js["'])[^>]*><\\/script>/gi, () => {
+  appScriptCount++;
+  return "<script>\\n" + js + "\\n</script>";
+});
+// Check the inlining operations themselves, not text inside bundled JavaScript.
+if (codeMirrorScriptCount !== 1 || appScriptCount !== 1) {
+  throw Error("Standalone script inlining failed: CodeMirror=" + codeMirrorScriptCount + ", app=" + appScriptCount);
 }
-if (unresolvedAssets.length) throw Error("Standalone build has external dependencies: " + unresolvedAssets.join(", "));
+if (/<link\\b(?=[^>]*href=["']assets\\/(?:app|codemirror)\\.css["'])[^>]*>/i.test(standalone)) {
+  throw Error("Standalone build has external stylesheet dependencies.");
+}
 write("index.html",html); write("assets/app.css",css+"\n"); write("assets/codemirror.css",codeMirrorCss+"\n"); write("assets/codemirror.js",codeMirrorJs+"\n"); write("assets/app.js",js+"\n"); write("dist/Alfa-Code-standalone.html",standalone);
 process.stdout.write("Built modular web output and offline standalone HTML.\n");
 }
