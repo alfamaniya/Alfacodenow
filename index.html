@@ -251,12 +251,7 @@
     transition: width .28s cubic-bezier(.4, 0, .2, 1),
                 box-shadow .28s ease;
   }
-  .sidebar--left{
-    left: 0;
-    --rail-w: var(--left-rail);
-    background: linear-gradient(180deg, var(--c-panel), var(--c-panel-deep));
-    box-shadow: var(--sh-b-right);
-  }
+  
   .sidebar--right{
     right: 0;
     --rail-w: var(--right-rail);
@@ -264,7 +259,7 @@
     box-shadow: var(--sh-b-left);
   }
   .sidebar.is-open{ width: var(--full-w, 240px); }
-  .sidebar--left.is-open  { --full-w: var(--left-w); }
+  
   .sidebar--right.is-open { --full-w: var(--right-w); }
 
   .sidebar-head{
@@ -383,10 +378,8 @@
     border-radius: var(--r-pill);
     transition: background .16s, box-shadow .16s;
   }
-  .sidebar-resizer--left{
-    left: calc(var(--left-w) - 5px);
-  }
-  .sidebar-resizer--left::after{ right: 0; }
+  
+  
   .sidebar-resizer--right{
     right: calc(var(--right-w) - 5px);
   }

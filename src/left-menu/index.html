@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Alfa-Code Left Menu Component</title>
+<style data-component-styles="left-menu">
+.sidebar--left{
+    left: 0;
+    --rail-w: var(--left-rail);
+    background: linear-gradient(180deg, var(--c-panel), var(--c-panel-deep));
+    box-shadow: var(--sh-b-right);
+  }
+
+.sidebar--left.is-open  { --full-w: var(--left-w); }
+
+.sidebar-resizer--left{
+    left: calc(var(--left-w) - 5px);
+  }
+
+.sidebar-resizer--left::after{ right: 0; }
+</style>
+</head>
+<body>
+<aside class="sidebar sidebar--left" id="sidebarLeft" aria-label="Left sidebar" tabindex="-1" aria-hidden="false">
+    <div class="sidebar-head">
+      <button class="btn btn--icon sidebar-toggle" id="leftToggle" type="button" aria-label="Expand left menu" aria-expanded="false" aria-controls="sidebarLeft">
+        <svg class="icon" aria-hidden="true"><use href="#i-panel-left"/></svg>
+      </button>
+      <span class="sidebar-title">Navigation</span>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="#" class="active" title="Dashboard"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-layout-dashboard"/></svg><span class="nav-label">Dashboard</span></a></li>
+      <li><a href="#" title="Projects"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-folder"/></svg><span class="nav-label">Projects</span></a></li>
+      <li><a href="#" title="Analytics"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-chart-line"/></svg><span class="nav-label">Analytics</span></a></li>
+      <li><a href="#" title="Reports"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-file-text"/></svg><span class="nav-label">Reports</span></a></li>
+      <li><a href="#" title="Settings"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="nav-label">Settings</span></a></li>
+      <li><a href="#" title="Team"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-users"/></svg><span class="nav-label">Team</span></a></li>
+      <li><a href="#" title="Files"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-files"/></svg><span class="nav-label">Files</span></a></li>
+      <li><a href="#" title="Calendar"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-calendar"/></svg><span class="nav-label">Calendar</span></a></li>
+      <li><a href="#" title="Automations"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-workflow"/></svg><span class="nav-label">Automations</span></a></li>
+      <li><a href="#" title="Integrations"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-blocks"/></svg><span class="nav-label">Integrations</span></a></li>
+    </ul>
+  </aside>
+<div class="sidebar-resizer sidebar-resizer--left" id="leftResizer" role="separator" aria-orientation="vertical" aria-label="Resize left sidebar" tabindex="0" title="Drag to resize · Double-click to reset"></div>
+</body>
+</html>

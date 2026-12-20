@@ -9,6 +9,7 @@ let output = readFileSync(mainPath, "utf8");
 
 const components = [
   { name:"header", path:"src/header/index.html", styleOpen:'<style data-component-styles="header">', rootOpen:'<header class="header" data-component-root="header">', closeTag:"</header>", companion:'<input type="file" id="importFile" class="visually-hidden" accept=".html,.htm,text/html" data-component-companion="header" />', start:"<!-- ==================== 1. HEADER: START ==================== -->", end:"<!-- ==================== 1. HEADER: END ==================== -->" },
+  { name:"left-menu", path:"src/left-menu/index.html", styleOpen:'<style data-component-styles="left-menu">', rootOpen:'<aside class="sidebar sidebar--left"', closeTag:"</aside>", companion:'<div class="sidebar-resizer sidebar-resizer--left" id="leftResizer" role="separator" aria-orientation="vertical" aria-label="Resize left sidebar" tabindex="0" title="Drag to resize · Double-click to reset"></div>', start:"<!-- ==================== 2. LEFT MENU: START ==================== -->", end:"<!-- ==================== 2. LEFT MENU: END ==================== -->" },
   { name:"footer", path:"src/footer/index.html", styleOpen:'<style data-component-styles="footer">', rootOpen:'<footer class="footer" data-component-root="footer">', closeTag:"</footer>", start:"<!-- ==================== 6. FOOTER: START ==================== -->", end:"<!-- ==================== 6. FOOTER: END ==================== -->" }
 ];
 
