@@ -1326,49 +1326,64 @@
   function splitHTML(input) {
     if (!input) return { html: '', css: '', js: '' };
 
-    var styles  = [];
+    var styles = [];
     var scripts = [];
+    var parser = new DOMParser();
+    var doc;
 
     try {
-      var parser = new DOMParser();
-      var doc = parser.parseFromString(input, 'text/html');
-      var styleNodes = doc.querySelectorAll('style');
-      for (var i = 0; i < styleNodes.length; i++) {
-        var t = styleNodes[i].textContent;
-        if (t && t.trim()) styles.push(t);
-      }
-      var scriptNodes = doc.querySelectorAll('script');
-      for (var j = 0; j < scriptNodes.length; j++) {
-        var s = scriptNodes[j];
-
-        // Only extract plain inline classic scripts. Scripts with any attributes
-        // stay in HTML so type, nonce, async, defer, and other metadata survive.
-        if (!s.src && s.attributes.length === 0 &&
-            s.textContent && s.textContent.trim()) {
-          scripts.push(s.textContent);
-        }
-      }
+      doc = parser.parseFromString(input, 'text/html');
     } catch (e) {
-      console.warn("[Alfa-Code] DOMParser split failed, using regex only:", e);
+      console.warn("[Alfa-Code] HTML parsing failed; keeping the original input.", e);
+      return { html: input, css: '', js: '' };
     }
 
-    var html = input
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-      .replace(/<script\b([^>]*)>[\s\S]*?<\/script>/gi, function (match, attrs) {
-        // Keep every attributed script in HTML; only bare classic scripts move to JS.
-        return attrs.trim() ? match : '';
-      })
-      .replace(/<script\b([^>]*)\/>/gi, function (match, attrs) {
-        return attrs.trim() ? match : '';
-      })
-      .replace(/[ \t]+\n/g, '\n')
-      .replace(/\n{3,}/g, '\n\n')
-      .trim();
+    // Extract and remove actual style elements from the parsed DOM.
+    // This does not match text inside comments, textarea, template content, etc.
+    var styleNodes = Array.prototype.slice.call(doc.querySelectorAll('style'));
+    styleNodes.forEach(function (styleNode) {
+      var text = styleNode.textContent || '';
+      if (text.trim()) styles.push(text);
+      if (styleNode.parentNode) styleNode.parentNode.removeChild(styleNode);
+    });
+
+    // Move only bare inline classic scripts. Attributed scripts remain intact.
+    var scriptNodes = Array.prototype.slice.call(doc.querySelectorAll('script'));
+    scriptNodes.forEach(function (scriptNode) {
+      if (scriptNode.attributes.length === 0 &&
+          !scriptNode.src &&
+          scriptNode.textContent &&
+          scriptNode.textContent.trim()) {
+        scripts.push(scriptNode.textContent);
+        if (scriptNode.parentNode) scriptNode.parentNode.removeChild(scriptNode);
+      }
+    });
+
+    var html;
+    if (looksLikeFullDocument(input)) {
+      // Serialize the parsed document tree instead of editing source with regex.
+      var serialized = [];
+      var serializer = new XMLSerializer();
+      for (var i = 0; i < doc.childNodes.length; i++) {
+        var node = doc.childNodes[i];
+        if (node === doc.documentElement) {
+          serialized.push(doc.documentElement.outerHTML);
+        } else {
+          serialized.push(serializer.serializeToString(node));
+        }
+      }
+      html = serialized.join('');
+    } else {
+      // Keep fragment imports as fragments; include head content relocated by HTML parsing.
+      var headContent = doc.head ? doc.head.innerHTML : '';
+      var bodyContent = doc.body ? doc.body.innerHTML : '';
+      html = headContent + bodyContent;
+    }
 
     return {
-      html: html,
-      css:  styles.map(function (s) { return s.trim(); }).join('\n\n'),
-      js:   scripts.map(function (s) { return s.trim(); }).join('\n\n')
+      html: html.trim(),
+      css: styles.map(function (styleText) { return styleText.trim(); }).join('\n\n'),
+      js: scripts.map(function (scriptText) { return scriptText.trim(); }).join('\n\n')
     };
   }
 
