@@ -131,8 +131,11 @@ standalone = standalone.replace(/<script\b(?=[^>]*src=["']assets\/app\.js(?:\?[^
 if (codeMirrorScriptCount !== 1 || appScriptCount !== 1) {
   throw Error("Standalone script inlining failed: CodeMirror=" + codeMirrorScriptCount + ", app=" + appScriptCount);
 }
-if (/<link\b(?=[^>]*href=["']assets\/(?:app|codemirror)\.css["'])[^>]*>/i.test(standalone)) {
+if (/<link\b(?=[^>]*href=["']assets\/(?:app|codemirror)\.css(?:\?[^"']*)?["'])[^>]*>/i.test(standalone)) {
   throw Error("Standalone build has external stylesheet dependencies.");
+}
+if (/<script\b(?=[^>]*src=["']assets\/(?:app|codemirror)\.js(?:\?[^"']*)?["'])[^>]*><\/script>/i.test(standalone)) {
+  throw Error("Standalone build has external JavaScript dependencies.");
 }
 write("index.html",html); write("assets/app.css",appCssOutput); write("assets/codemirror.css",codeMirrorCssOutput); write("assets/codemirror.js",codeMirrorJsOutput); write("assets/app.js",appJsOutput); write("dist/Alfa-Code-standalone.html",standalone);
 process.stdout.write("Built modular web output and offline standalone HTML.\n");
