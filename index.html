@@ -835,6 +835,24 @@
     .brand{ font-size: 13px; letter-spacing: .1em; }
   }
 /* COMPONENT: HEADER: END */
+
+
+  /* COMPONENT: LEFT-MENU: START */
+.sidebar--left{
+    left: 0;
+    --rail-w: var(--left-rail);
+    background: linear-gradient(180deg, var(--c-panel), var(--c-panel-deep));
+    box-shadow: var(--sh-b-right);
+  }
+
+.sidebar--left.is-open  { --full-w: var(--left-w); }
+
+.sidebar-resizer--left{
+    left: calc(var(--left-w) - 5px);
+  }
+
+.sidebar-resizer--left::after{ right: 0; }
+/* COMPONENT: LEFT-MENU: END */
 </style>
 </head>
 <body>
