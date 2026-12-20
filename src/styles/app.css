@@ -356,6 +356,9 @@
     background: var(--c-bg);
   }
 
+/* COMPONENT: SETTINGS: START */
+/* COMPONENT: SETTINGS: END */
+
   .pane{
     min-width: 0;
     display: flex;
