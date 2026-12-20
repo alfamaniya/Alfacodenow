@@ -62,7 +62,7 @@ if (currentStart < 0 || currentEnd < currentStart) {
 output = output.slice(0, currentStart + start.length) + "\n  " + footerMarkup + "\n  " +
   output.slice(currentEnd);
 
-if ((output.match(/<footer\\b/g) || []).length !== 1) {
+if (output.split("<footer").length - 1 !== 1) {
   throw new Error("Build validation failed: expected exactly one footer element.");
 }
 
