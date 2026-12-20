@@ -68,18 +68,40 @@ sandbox.window.AlfaCodeEditorRuntime = {
   readHtmlFile: file => {
     runtimeCalls.push("file:" + file.name);
     return file.name;
+  },
+  isFullDocument: text => /<html\\b/i.test(text),
+  pasteHTMLDocument: (text, start, end) => {
+    runtimeCalls.push("paste:" + start + ":" + end);
+    return { inserted: text.length };
   }
 };
 
+const fakeEditorElement = makeElement();
+fakeEditorElement.selectionStart = 4;
+fakeEditorElement.selectionEnd = 6;
 const editorActionsSource = readFileSync(
   new URL("../src/scripts/actions/editor-actions.js", import.meta.url),
   "utf8"
 );
-runInNewContext(editorActionsSource, sandbox);
+runInNewContext(editorActionsSource, {
+  window: sandbox.window,
+  document: { querySelector: () => fakeEditorElement },
+  console
+});
 
 const bufferResult = await actions.run("editor", "buffer-changed", { target: {} });
 assert.equal(bufferResult.ok, true);
 assert.equal(runtimeCalls.join(","), "schedule,persist");
+
+let pastePrevented = false;
+const pasteText = "<html><body>sample</body></html>";
+const pasteResult = await fakeEditorElement.listeners.paste({
+  clipboardData: { getData: () => pasteText },
+  preventDefault() { pastePrevented = true; }
+});
+assert.equal(pastePrevented, true);
+assert.equal(pasteResult.ok, true);
+assert.equal(runtimeCalls.at(-1), "paste:4:6");
 
 const eventHandlers = {};
 function makeElement() {

@@ -500,25 +500,18 @@
     return true;
   }
 
-  taHtml.addEventListener("paste", function (e) {
-    var cd = e.clipboardData || window.clipboardData;
-    if (!cd) return;
-    var text = cd.getData("text/plain");
-    if (!text || !looksLikeFullDocument(text)) return;
-
-    e.preventDefault();
-
+  function pasteHTMLDocument(text, selectionStart, selectionEnd) {
     var parts;
     try {
       parts = splitHTML(text);
     } catch (err) {
       console.error("[Alfa-Code] Paste parsing failed:", err);
       showToast("Could not process the pasted HTML document.", true);
-      return;
+      return { pasted: false };
     }
 
-    var start = taHtml.selectionStart;
-    var end = taHtml.selectionEnd;
+    var start = Number.isFinite(selectionStart) ? selectionStart : taHtml.selectionStart;
+    var end = Number.isFinite(selectionEnd) ? selectionEnd : taHtml.selectionEnd;
     var before = taHtml.value.substring(0, start);
     var after = taHtml.value.substring(end);
     var inserted = parts.html;
@@ -532,18 +525,21 @@
     persist();
     render();
     var message = "Pasted HTML split";
-    if (/<(?:style|script)\b/i.test(parts.html)) {
+    if (/<(?:style|script)\\b/i.test(parts.html)) {
       message += " — attributed or multiple Style/Script elements kept in HTML";
     } else if ((parts.css || parts.js) && !cssAdded && !jsAdded) {
       message += " — duplicate CSS/JS blocks were not added again";
     }
     showToast(message);
-  });
+    return { pasted: true, htmlLength: inserted.length, cssAdded: cssAdded, jsAdded: jsAdded };
+  }
 
   window.AlfaCodeEditorRuntime = Object.freeze({
     schedulePreview: schedule,
     persist: persist,
-    readHtmlFile: readHtmlFile
+    readHtmlFile: readHtmlFile,
+    isFullDocument: looksLikeFullDocument,
+    pasteHTMLDocument: pasteHTMLDocument
   });
 
   /* ---------- Initial render ---------- */

@@ -64,6 +64,7 @@ The first migrated actions are:
 - `ui:show-settings`
 - `ui:show-editor`
 - `editor:buffer-changed`
+- `editor:paste-html-document`
 - `file:import-html`
 
 The editor and file actions use `window.AlfaCodeEditorRuntime` as a narrow bridge to the existing editor state, persistence, preview, and HTML-import implementation. Their event bindings now live in their respective action modules.
