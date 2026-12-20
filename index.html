@@ -985,6 +985,33 @@
     }
   }
 
+  function loadNumber(key, fallback, min, max) {
+    var raw;
+    try {
+      raw = localStorage.getItem(key);
+    } catch (e) {
+      return fallback;
+    }
+    if (raw === null) return fallback;
+
+    var value;
+    try {
+      value = JSON.parse(raw);
+    } catch (e) {
+      save(key, fallback);
+      return fallback;
+    }
+
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      save(key, fallback);
+      return fallback;
+    }
+
+    var normalized = Math.min(max, Math.max(min, value));
+    if (normalized !== value) save(key, normalized);
+    return normalized;
+  }
+
   function makeResizer(handle, opts) {
     var dragging = false;
     function valueFromEvent(e) {
@@ -1028,6 +1055,60 @@
     });
   }
 
+  var sidebarControllers = {};
+
+  function reconcileSidebarWidths(prioritySide) {
+    var left = sidebarControllers.left;
+    var right = sidebarControllers.right;
+    if (!left || !right) return;
+
+    var leftOpen = left.isOpen();
+    var rightOpen = right.isOpen();
+    var leftWidth = left.preferredWidth();
+    var rightWidth = right.preferredWidth();
+
+    if (window.innerWidth > 768) {
+      var budget = window.innerWidth - 200 - 20;
+      var leftRail = left.getRail();
+      var rightRail = right.getRail();
+
+      if (leftOpen && rightOpen) {
+        var leftMin = left.minWidth();
+        var rightMin = right.minWidth();
+        if (leftWidth + rightWidth > budget) {
+          if (prioritySide === "left") {
+            leftWidth = Math.max(leftMin, Math.min(leftWidth, budget - rightMin));
+            rightWidth = Math.max(rightMin, Math.min(rightWidth, budget - leftWidth));
+            if (leftWidth + rightWidth > budget) rightWidth = budget - leftWidth;
+          } else if (prioritySide === "right") {
+            rightWidth = Math.max(rightMin, Math.min(rightWidth, budget - leftMin));
+            leftWidth = Math.max(leftMin, Math.min(leftWidth, budget - rightWidth));
+            if (leftWidth + rightWidth > budget) leftWidth = budget - rightWidth;
+          } else {
+            var extraBudget = Math.max(0, budget - leftMin - rightMin);
+            var leftExtra = Math.max(0, leftWidth - leftMin);
+            var rightExtra = Math.max(0, rightWidth - rightMin);
+            var totalExtra = leftExtra + rightExtra;
+            if (totalExtra > 0) {
+              leftWidth = Math.round(leftMin + extraBudget * leftExtra / totalExtra);
+              rightWidth = budget - leftWidth;
+            } else {
+              leftWidth = leftMin;
+              rightWidth = rightMin;
+            }
+          }
+        }
+      } else if (leftOpen) {
+        leftWidth = Math.max(left.minWidth(), Math.min(leftWidth, budget - rightRail));
+      } else if (rightOpen) {
+        rightWidth = Math.max(right.minWidth(), Math.min(rightWidth, budget - leftRail));
+      }
+    }
+
+    left.applyWidth(leftWidth);
+    right.applyWidth(rightWidth);
+  }
+
   function makeSidebar(opts) {
     var sidebar = document.getElementById(opts.sidebarId);
     var toggle  = document.getElementById(opts.toggleId);
@@ -1036,8 +1117,9 @@
     var cssVar  = side === "left" ? "--left-w" : "--right-w";
     var railVar = side === "left" ? "--left-rail" : "--right-rail";
     var MAIN_MIN = 200;
-    var DEFAULT = load(opts.storeKey, opts.defaultW);
+    var DEFAULT = loadNumber(opts.storeKey, opts.defaultW, opts.min, opts.max);
     var current = DEFAULT;
+    var preferred = DEFAULT;
     var isOpen  = false;
     var pinned  = false;
     var closeTimer = null;
@@ -1047,14 +1129,22 @@
       return parseInt(getComputedStyle(root).getPropertyValue(railVar), 10) || 56;
     }
     function isMobile() { return window.innerWidth <= 768; }
-    function setWidth(px) {
-      var viewportCap = window.innerWidth - MAIN_MIN - getRail() - 20;
-      var limit = Math.max(opts.min, Math.min(opts.max, viewportCap));
-      var w = Math.round(Math.min(limit, Math.max(opts.min, px)));
+    function applyWidth(px) {
+      var w = Math.round(Math.min(opts.max, Math.max(opts.min, px)));
       current = w;
       root.style.setProperty(cssVar, w + "px");
       resizer.setAttribute("aria-valuenow", w);
       resizer.setAttribute("aria-valuetext", w + " pixels");
+    }
+    function setWidth(px) {
+      var next = Number(px);
+      if (!Number.isFinite(next)) next = preferred;
+      preferred = Math.round(Math.min(opts.max, Math.max(opts.min, next)));
+      if (sidebarControllers.left && sidebarControllers.right) {
+        reconcileSidebarWidths(side);
+      } else {
+        applyWidth(preferred);
+      }
     }
     function applyOpen(open) {
       isOpen = open;
@@ -1063,6 +1153,9 @@
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       toggle.setAttribute("aria-label", (open ? "Collapse " : "Expand ") + side + " menu");
       resizer.classList.toggle("is-active", open);
+      if (sidebarControllers.left && sidebarControllers.right) {
+        reconcileSidebarWidths(open ? side : (side === "left" ? "right" : "left"));
+      }
     }
     function cancelClose() {
       if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
@@ -1115,7 +1208,7 @@
       max: opts.max,
       step: 16,
       reverse: side === "right",
-      onEnd: function () { save(opts.storeKey, current); }
+      onEnd: function () { save(opts.storeKey, preferred); }
     });
 
     setWidth(DEFAULT);
@@ -1123,11 +1216,18 @@
     resizer.setAttribute("aria-valuemin", opts.min);
     resizer.setAttribute("aria-valuemax", opts.max);
 
-    return {
-      open:  function () { pinned = true;  applyOpen(true);  },
+    var controller = {
+      open: function () { pinned = true; applyOpen(true); },
       close: function () { pinned = false; applyOpen(false); },
-      isOpen: function () { return isOpen; }
+      isOpen: function () { return isOpen; },
+      preferredWidth: function () { return preferred; },
+      minWidth: function () { return opts.min; },
+      getRail: getRail,
+      applyWidth: applyWidth
     };
+    sidebarControllers[side] = controller;
+    reconcileSidebarWidths();
+    return controller;
   }
 
   var leftSidebar = makeSidebar({
@@ -1152,7 +1252,7 @@
   });
 
   var SPLIT_MIN = 15, SPLIT_MAX = 85, SPLIT_DEFAULT = 50;
-  var splitVal = load("alfa-code:split", SPLIT_DEFAULT);
+  var splitVal = loadNumber("alfa-code:split", SPLIT_DEFAULT, SPLIT_MIN, SPLIT_MAX);
   function setSplit(percent) {
     var v = Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, percent));
     splitVal = v;
@@ -1227,6 +1327,7 @@
   window.addEventListener("resize", function () {
     if (leftSidebar.isOpen() && window.innerWidth < 900) leftSidebar.close();
     if (rightSidebar.isOpen() && window.innerWidth < 900) rightSidebar.close();
+    reconcileSidebarWidths();
   });
 })();
 </script>
@@ -1381,14 +1482,26 @@
   window.addEventListener("pagehide", flushPersist);
 
   /* ---------- HTML / CSS / JS splitting ---------- */
-  var CSS_SLOT = "__ALFACODE_CSS_SLOT_7F3A91__";
-  var JS_SLOT = "__ALFACODE_JS_SLOT_7F3A91__";
+  var slotSequence = 0;
+  function createSlotName(input, kind) {
+    var name;
+    do {
+      slotSequence += 1;
+      var randomPart = Math.random().toString(36).slice(2) || "0";
+      var token = Date.now().toString(36) + "_" +
+        slotSequence.toString(36) + "_" + randomPart;
+      name = "__ALFACODE_" + kind + "_SLOT_" + token + "__";
+    } while (input.indexOf(name) !== -1);
+    return name;
+  }
 
   function splitHTML(input) {
     if (!input) return { html: '', css: '', js: '' };
 
     var styles = [];
     var scripts = [];
+    var cssSlotName = null;
+    var jsSlotName = null;
     var parser = new DOMParser();
     var doc;
 
@@ -1399,16 +1512,31 @@
       return { html: input, css: '', js: '' };
     }
 
-    // Move a single plain HTML style element using a marker at its exact source position.
-    // Attributed styles (media, nonce, title, etc.) and multiple style blocks stay in HTML.
+    function isWithinNoscript(node) {
+      var parent = node.parentNode;
+      while (parent && parent !== doc) {
+        if (parent.nodeType === 1 &&
+            parent.namespaceURI === "http://www.w3.org/1999/xhtml" &&
+            String(parent.localName || "").toLowerCase() === "noscript") {
+          return true;
+        }
+        parent = parent.parentNode;
+      }
+      return false;
+    }
+
+    // Keep fallback-only content intact; DOMParser may expose noscript descendants
+    // as real elements because its HTML parsing context has scripting disabled.
     var styleNodes = Array.prototype.slice.call(doc.querySelectorAll('style')).filter(function (node) {
-      return node.namespaceURI === "http://www.w3.org/1999/xhtml";
+      return node.namespaceURI === "http://www.w3.org/1999/xhtml" &&
+        !isWithinNoscript(node);
     });
     if (styleNodes.length === 1 && styleNodes[0].attributes.length === 0) {
       var styleNode = styleNodes[0];
       styles.push(styleNode.textContent || '');
+      cssSlotName = createSlotName(input, "CSS");
       if (styleNode.parentNode) {
-        styleNode.parentNode.replaceChild(doc.createComment(CSS_SLOT), styleNode);
+        styleNode.parentNode.replaceChild(doc.createComment(cssSlotName), styleNode);
       }
     }
 
@@ -1416,7 +1544,8 @@
     // original head/body position. Multiple, attributed, module, data, and external
     // scripts remain untouched to preserve type, execution order, and timing.
     var scriptNodes = Array.prototype.slice.call(doc.querySelectorAll('script')).filter(function (node) {
-      return node.namespaceURI === "http://www.w3.org/1999/xhtml";
+      return node.namespaceURI === "http://www.w3.org/1999/xhtml" &&
+        !isWithinNoscript(node);
     });
     if (scriptNodes.length === 1) {
       var scriptNode = scriptNodes[0];
@@ -1425,8 +1554,9 @@
           scriptNode.textContent &&
           scriptNode.textContent.trim()) {
         scripts.push(scriptNode.textContent);
+        jsSlotName = createSlotName(input, "JS");
         if (scriptNode.parentNode) {
-          scriptNode.parentNode.replaceChild(doc.createComment(JS_SLOT), scriptNode);
+          scriptNode.parentNode.replaceChild(doc.createComment(jsSlotName), scriptNode);
         }
       }
     }
@@ -1445,13 +1575,23 @@
       }
       html = serialized.join('');
     } else {
-      var headContent = doc.head ? doc.head.innerHTML : '';
-      var bodyContent = doc.body ? doc.body.innerHTML : '';
-      html = headContent + bodyContent;
+      var fragmentNodes = [];
+      var serializer = new XMLSerializer();
+      for (var j = 0; j < doc.childNodes.length; j++) {
+        var fragmentNode = doc.childNodes[j];
+        if (fragmentNode === doc.documentElement) {
+          var headContent = doc.head ? doc.head.innerHTML : '';
+          var bodyContent = doc.body ? doc.body.innerHTML : '';
+          fragmentNodes.push(headContent + bodyContent);
+        } else {
+          fragmentNodes.push(serializer.serializeToString(fragmentNode));
+        }
+      }
+      html = fragmentNodes.join('');
     }
 
     return {
-      html: html.trim(),
+      html: html,
       css: styles.map(function (styleText) { return styleText.trim(); }).join('\n\n'),
       js: scripts.map(function (scriptText) { return scriptText.trim(); }).join('\n\n')
     };
@@ -1492,21 +1632,31 @@
       doc.head.appendChild(metaViewport);
     }
 
-    function findCommentSlot(slotName) {
+    function findCommentSlots(kind) {
+      var markerPattern = kind === "CSS"
+        ? /^__ALFACODE_CSS_SLOT_[a-z0-9]+_[a-z0-9]+_[a-z0-9]+__$/i
+        : /^__ALFACODE_JS_SLOT_[a-z0-9]+_[a-z0-9]+_[a-z0-9]+__$/i;
       var walker = doc.createTreeWalker(doc, 128);
+      var matches = [];
       var node;
       while ((node = walker.nextNode())) {
-        if (node.data === slotName) return node;
+        if (markerPattern.test(node.data)) matches.push(node);
       }
-      return null;
+      return matches;
     }
 
     var cssStyle = doc.createElement('style');
     cssStyle.textContent = safeCss;
-    var cssSlot = findCommentSlot(CSS_SLOT);
-    if (cssSlot && cssSlot.parentNode) {
-      if (css.trim()) cssSlot.parentNode.replaceChild(cssStyle, cssSlot);
-      else cssSlot.parentNode.removeChild(cssSlot);
+    var cssSlots = findCommentSlots("CSS");
+    if (cssSlots.length) {
+      var cssSlot = cssSlots[0];
+      if (cssSlot.parentNode) {
+        if (css.trim()) cssSlot.parentNode.replaceChild(cssStyle, cssSlot);
+        else cssSlot.parentNode.removeChild(cssSlot);
+      }
+      for (var c = 1; c < cssSlots.length; c++) {
+        if (cssSlots[c].parentNode) cssSlots[c].parentNode.removeChild(cssSlots[c]);
+      }
     } else if (css.trim()) {
       doc.head.appendChild(cssStyle);
     }
@@ -1521,10 +1671,16 @@
 
     var userScript = doc.createElement('script');
     userScript.textContent = safeJs;
-    var jsSlot = findCommentSlot(JS_SLOT);
-    if (jsSlot && jsSlot.parentNode) {
-      if (js.trim()) jsSlot.parentNode.replaceChild(userScript, jsSlot);
-      else jsSlot.parentNode.removeChild(jsSlot);
+    var jsSlots = findCommentSlots("JS");
+    if (jsSlots.length) {
+      var jsSlot = jsSlots[0];
+      if (jsSlot.parentNode) {
+        if (js.trim()) jsSlot.parentNode.replaceChild(userScript, jsSlot);
+        else jsSlot.parentNode.removeChild(jsSlot);
+      }
+      for (var s = 1; s < jsSlots.length; s++) {
+        if (jsSlots[s].parentNode) jsSlots[s].parentNode.removeChild(jsSlots[s]);
+      }
     } else if (js.trim()) {
       doc.body.appendChild(userScript);
     }
