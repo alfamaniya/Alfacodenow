@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alfa-Code — Footer Component</title>
+  <style>
+    :root {
+      --c-header-a: #061a22;
+      --c-header-b: #0d3845;
+      --c-turquoise: #45d8e8;
+      --c-glow: rgba(69, 216, 232, .42);
+      --c-muted: #7fc0d0;
+      --c-border: #215b6c;
+      --footer-h: 56px;
+      --bs: 1px;
+      --bs-neg: -1px;
+      --c-tint-05: rgba(69, 216, 232, .06);
+      --r-pill: 999px;
+      --sh-b-top: inset 0 var(--bs) 0 0 var(--c-border);
+    }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: #d6f5fb;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      background: #061a22;
+    }
+  </style>
+  <style data-component-styles="footer">
+    .footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--footer-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: linear-gradient(90deg, var(--c-header-a), var(--c-header-b) 60%, var(--c-header-a));
+      z-index: 100;
+      box-shadow: var(--sh-b-top);
+      font-size: 13px;
+      color: var(--c-muted);
+    }
+
+    .footer-brand {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .15em;
+      color: var(--c-turquoise);
+      text-shadow: 0 0 12px var(--c-glow);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: var(--c-muted);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: .04em;
+      transition: color .16s;
+    }
+
+    .footer-links a:hover { color: var(--c-turquoise); }
+
+    @media (max-width: 768px) {
+      .footer { padding: 0 12px; justify-content: center; }
+      .footer-brand { text-align: center; }
+    }
+
+    @media (max-width: 640px) {
+      .footer-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <footer class="footer" data-component-root="footer">
+    <span class="footer-brand">Alfa-Code</span>
+    <nav class="footer-links" aria-label="Footer links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Support</a>
+      <a href="#">Contact</a>
+    </nav>
+  </footer>
+</body>
+</html>

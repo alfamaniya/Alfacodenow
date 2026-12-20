@@ -758,6 +758,59 @@
     .tab{ padding: 8px 14px; }
     .preview-body{ padding: 16px; }
   }
+
+
+  /* COMPONENT: FOOTER: START */
+.footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--footer-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: linear-gradient(90deg, var(--c-header-a), var(--c-header-b) 60%, var(--c-header-a));
+      z-index: 100;
+      box-shadow: var(--sh-b-top);
+      font-size: 13px;
+      color: var(--c-muted);
+    }
+
+    .footer-brand {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .15em;
+      color: var(--c-turquoise);
+      text-shadow: 0 0 12px var(--c-glow);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: var(--c-muted);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: .04em;
+      transition: color .16s;
+    }
+
+    .footer-links a:hover { color: var(--c-turquoise); }
+
+    @media (max-width: 768px) {
+      .footer { padding: 0 12px; justify-content: center; }
+      .footer-brand { text-align: center; }
+    }
+
+    @media (max-width: 640px) {
+      .footer-links { display: none; }
+    }
+/* COMPONENT: FOOTER: END */
 </style>
 </head>
 <body>
