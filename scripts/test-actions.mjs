@@ -61,4 +61,86 @@ const recoveredResult = await actions.run("broken", "valid");
 assert.equal(recoveredResult.ok, true);
 assert.equal(recoveredResult.value, "ready");
 
-process.stdout.write("Action registry contract tests passed.\n");
+const runtimeCalls = [];
+sandbox.window.AlfaCodeEditorRuntime = {
+  schedulePreview: () => runtimeCalls.push("schedule"),
+  persist: () => runtimeCalls.push("persist"),
+  readHtmlFile: file => {
+    runtimeCalls.push("file:" + file.name);
+    return file.name;
+  }
+};
+
+const editorActionsSource = readFileSync(
+  new URL("../src/scripts/actions/editor-actions.js", import.meta.url),
+  "utf8"
+);
+runInNewContext(editorActionsSource, sandbox);
+
+const bufferResult = await actions.run("editor", "buffer-changed", { target: {} });
+assert.equal(bufferResult.ok, true);
+assert.equal(runtimeCalls.join(","), "schedule,persist");
+
+const eventHandlers = {};
+function makeElement() {
+  return {
+    value: "",
+    listeners: {},
+    classList: {
+      add() {},
+      remove() {}
+    },
+    addEventListener(name, handler) {
+      this.listeners[name] = handler;
+    },
+    click() {
+      this.clicked = true;
+    }
+  };
+}
+const importFileElement = makeElement();
+const importButtonElement = makeElement();
+const htmlEditorElement = makeElement();
+const fakeDocument = {
+  getElementById(id) {
+    if (id === "importFile") return importFileElement;
+    if (id === "importBtn") return importButtonElement;
+    return null;
+  },
+  querySelector() {
+    return htmlEditorElement;
+  },
+  addEventListener(name, handler) {
+    eventHandlers[name] = handler;
+  }
+};
+
+const fileActionsSource = readFileSync(
+  new URL("../src/scripts/actions/file-actions.js", import.meta.url),
+  "utf8"
+);
+runInNewContext(fileActionsSource, {
+  window: sandbox.window,
+  document: fakeDocument,
+  console
+});
+
+assert.equal(actions.has("file", "import-html"), true);
+const selectedFile = { name: "selected.html" };
+const inputTarget = { files: [selectedFile], value: "selected.html" };
+const importResult = await importFileElement.listeners.change({ target: inputTarget });
+assert.equal(importResult.ok, true);
+assert.equal(inputTarget.value, "");
+assert.equal(runtimeCalls.at(-1), "file:selected.html");
+
+let dropPrevented = false;
+const droppedFile = { name: "dropped.html" };
+const dropResult = await eventHandlers.drop({
+  dataTransfer: { files: [droppedFile] },
+  preventDefault() { dropPrevented = true; }
+});
+assert.equal(dropPrevented, true);
+assert.equal(dropResult.ok, true);
+assert.equal(runtimeCalls.at(-1), "file:dropped.html");
+
+process.stdout.write("Action registry and editor/file action tests passed.\n");

@@ -6,8 +6,6 @@
   var taHtml  = document.querySelector("#panel-html textarea");
   var taCss   = document.querySelector("#panel-css textarea");
   var taJs    = document.querySelector("#panel-js textarea");
-  var importBtn  = document.getElementById("importBtn");
-  var importFile = document.getElementById("importFile");
 
   function showToast(msg, isError) {
     var container = document.getElementById("toastContainer");
@@ -401,8 +399,18 @@
     timer = setTimeout(render, 250);
   }
 
+  function dispatchEditorAction(name, context) {
+    window.AlfaCodeActions.run("editor", name, context).then(function (result) {
+      if (!result.ok) {
+        console.error("[Alfa-Code] Editor action failed:", result.error.code, result.error.message);
+      }
+    });
+  }
+
   [taHtml, taCss, taJs].forEach(function (ta) {
-    ta.addEventListener("input", function () { schedule(); persist(); });
+    ta.addEventListener("input", function () {
+      dispatchEditorAction("buffer-changed", { target: ta });
+    });
   });
 
   /* ---------- Import: apply a full HTML file's content ---------- */
@@ -472,22 +480,6 @@
     }
   }
 
-  if (importFile) {
-    importFile.addEventListener("change", function (e) {
-      var file = e.target.files && e.target.files[0];
-      if (file) readHtmlFile(file);
-      e.target.value = "";
-    });
-  }
-
-  if (importBtn && importFile) {
-    importBtn.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
-        e.preventDefault();
-        importBtn.click();
-      }
-    });
-  }
 
   /* ---------- Paste: auto-split full HTML ---------- */
   function appendExtractedBlock(target, incoming) {
@@ -548,34 +540,10 @@
     showToast(message);
   });
 
-  /* ---------- Drag & drop HTML files anywhere in the app ---------- */
-  taHtml.addEventListener("dragover", function (e) {
-    if (e.dataTransfer && e.dataTransfer.types &&
-        Array.prototype.indexOf.call(e.dataTransfer.types, "Files") !== -1) {
-      e.preventDefault();
-      taHtml.classList.add("is-dragover");
-    }
-  });
-  ["dragleave", "dragend"].forEach(function (evt) {
-    taHtml.addEventListener(evt, function () {
-      taHtml.classList.remove("is-dragover");
-    });
-  });
-
-  document.addEventListener("dragover", function (e) {
-    if (e.dataTransfer && e.dataTransfer.types &&
-        Array.prototype.indexOf.call(e.dataTransfer.types, "Files") !== -1) {
-      e.preventDefault();
-      if (e.dataTransfer.dropEffect !== undefined) e.dataTransfer.dropEffect = "copy";
-    }
-  });
-
-  document.addEventListener("drop", function (e) {
-    var files = e.dataTransfer && e.dataTransfer.files;
-    if (!files || !files.length) return;
-    e.preventDefault();
-    taHtml.classList.remove("is-dragover");
-    readHtmlFile(files[0]);
+  window.AlfaCodeEditorRuntime = Object.freeze({
+    schedulePreview: schedule,
+    persist: persist,
+    readHtmlFile: readHtmlFile
   });
 
   /* ---------- Initial render ---------- */

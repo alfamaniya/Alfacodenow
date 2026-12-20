@@ -63,5 +63,9 @@ The first migrated actions are:
 - `ui:activate-tab`
 - `ui:show-settings`
 - `ui:show-editor`
+- `editor:buffer-changed`
+- `file:import-html`
+
+The editor and file actions use `window.AlfaCodeEditorRuntime` as a narrow bridge to the existing editor state, persistence, preview, and HTML-import implementation. Their event bindings now live in their respective action modules.
 
 The remaining groups are registered but will be populated as existing behavior is moved in controlled stages. No new HTML controls are required for an action-only operation.

@@ -36,12 +36,16 @@ let html=read("src/app-shell.html"), css=colorsCss+"\n"+read("src/styles/app.css
 const actionScripts = [
   "src/scripts/actions/index.js",
   "src/scripts/actions/ui-actions.js",
-  "src/scripts/actions/editor-actions.js",
-  "src/scripts/actions/file-actions.js",
   "src/scripts/actions/project-actions.js",
   "src/scripts/actions/settings-actions.js",
 ];
-const js=[...actionScripts,"src/scripts/ui-interactions.js","src/scripts/editor.js"].map(read).join("\n\n").replace(
+const js=[
+  ...actionScripts,
+  "src/scripts/ui-interactions.js",
+  "src/scripts/editor.js",
+  "src/scripts/actions/editor-actions.js",
+  "src/scripts/actions/file-actions.js",
+].map(read).join("\n\n").replace(
   'var PREVIEW_COLOR_TOKENS = "";',
   "var PREVIEW_COLOR_TOKENS = "+JSON.stringify(colorsCss)+";"
 );
