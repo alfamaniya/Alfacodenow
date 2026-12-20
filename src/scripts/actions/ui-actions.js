@@ -87,6 +87,11 @@
     "activate-tab": activateTab,
     "show-settings": function () { return showMainView("settings"); },
     "show-editor": function () { return showMainView("editor"); },
+    "reveal-sidebar": function (context) {
+      var item = getSidebarController(context);
+      item.controller.reveal();
+      return { side: item.side, open: item.controller.isOpen(), pinned: false };
+    },
     "toggle-sidebar": function (context) {
       var item = getSidebarController(context);
       item.controller.toggle();

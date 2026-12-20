@@ -212,7 +212,7 @@
       cancelClose();
       if (pinned) return;
       closeTimer = setTimeout(function () {
-        if (!pinned) applyOpen(false);
+        if (!pinned) runUIAction("close-sidebar", { side: side });
         closeTimer = null;
       }, 250);
     }
@@ -226,7 +226,7 @@
       if (isMobile()) return;
       if (Date.now() < suppressHoverUntil) return;
       cancelClose();
-      if (!isOpen) applyOpen(true);
+      if (!isOpen) runUIAction("reveal-sidebar", { side: side });
     });
     sidebar.addEventListener("pointerleave", function (e) {
       if (e.pointerType !== "mouse") return;
@@ -268,6 +268,7 @@
           applyOpen(true);
         }
       },
+      reveal: function () { applyOpen(true); },
       open: function () { pinned = true; applyOpen(true); },
       close: function () { pinned = false; applyOpen(false); },
       isOpen: function () { return isOpen; },

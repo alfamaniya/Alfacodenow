@@ -64,6 +64,7 @@ The first migrated actions are:
 - `ui:show-settings`
 - `ui:show-editor`
 - `ui:toggle-sidebar`
+- `ui:reveal-sidebar` (opens on hover without pinning)
 - `ui:close-sidebar`
 - `ui:close-open-sidebars`
 - `editor:buffer-changed`

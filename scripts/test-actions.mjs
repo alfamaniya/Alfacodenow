@@ -65,11 +65,13 @@ const sidebarState = { left: false, right: false };
 sandbox.window.AlfaCodeUI = {
   sidebars: {
     left: {
+      reveal() { sidebarState.left = true; },
       toggle() { sidebarState.left = !sidebarState.left; },
       close() { sidebarState.left = false; },
       isOpen() { return sidebarState.left; }
     },
     right: {
+      reveal() { sidebarState.right = true; },
       toggle() { sidebarState.right = !sidebarState.right; },
       close() { sidebarState.right = false; },
       isOpen() { return sidebarState.right; }
@@ -86,6 +88,11 @@ runInNewContext(uiActionsSource, {
   console
 });
 
+const revealSidebarResult = await actions.run("ui", "reveal-sidebar", { side: "left" });
+assert.equal(revealSidebarResult.ok, true);
+assert.equal(sidebarState.left, true);
+
+sidebarState.left = false;
 const toggleSidebarResult = await actions.run("ui", "toggle-sidebar", { side: "left" });
 assert.equal(toggleSidebarResult.ok, true);
 assert.equal(sidebarState.left, true);
