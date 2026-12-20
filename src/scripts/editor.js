@@ -41,6 +41,7 @@
   }
 
   /* ---------- Default demo content ---------- */
+  var PREVIEW_COLOR_TOKENS = "";
   var DEFAULT_HTML = [
     '<div class="demo-card">',
     '  <h1>Hello, Alfa-Code!</h1>',
@@ -54,19 +55,19 @@
     '  max-width: 420px;',
     '  margin: 0 auto;',
     '  padding: 24px;',
-    '  background: #0d3845;',
-    '  border: 1px solid #45d8e8;',
+    '  background: var(--c-header-b);',
+    '  border: 1px solid var(--c-turquoise);',
     '  border-radius: 12px;',
-    '  color: #d6f5fb;',
+    '  color: var(--c-text);',
     '  font-family: system-ui, sans-serif;',
-    '  box-shadow: 0 0 24px rgba(69,216,232,.18);',
+    '  box-shadow: var(--sh-glow-soft);',
     '}',
-    '.demo-card h1 { color: #45d8e8; margin: 0 0 12px; font-size: 20px; }',
-    '.demo-card p  { color: #7fc0d0; margin: 0 0 16px; font-size: 14px; }',
+    '.demo-card h1 { color: var(--c-turquoise); margin: 0 0 12px; font-size: 20px; }',
+    '.demo-card p  { color: var(--c-muted); margin: 0 0 16px; font-size: 14px; }',
     '[data-demo-btn] {',
     '  padding: 8px 20px;',
-    '  background: #45d8e8;',
-    '  color: #041620;',
+    '  background: var(--c-turquoise);',
+    '  color: var(--c-textarea);',
     '  border: 0;',
     '  border-radius: 8px;',
     '  font-weight: 700;',
@@ -309,6 +310,11 @@
       }
       return matches;
     }
+
+    var tokenStyle = doc.createElement('style');
+    tokenStyle.setAttribute('data-alfa-color-tokens', '');
+    tokenStyle.textContent = PREVIEW_COLOR_TOKENS;
+    doc.head.appendChild(tokenStyle);
 
     var cssStyle = doc.createElement('style');
     cssStyle.textContent = safeCss;
