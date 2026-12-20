@@ -413,7 +413,8 @@
     overflow: hidden;
   }
 
-  .pane.right{ flex: 1 1 auto; }
+/* COMPONENT: CODE-PREVIEW: START */
+.pane.right{ flex: 1 1 auto; }
 
 
 
@@ -466,8 +467,7 @@
     color: var(--c-muted);
     font-size: 13px;
   }
-
-  .split-divider{
+/* COMPONENT: CODE-PREVIEW: END */  .split-divider{
     flex: 0 0 var(--split-divider);
     position: relative;
     cursor: col-resize;
@@ -1044,7 +1044,7 @@
       <div class="split-divider" id="splitDivider" role="separator" aria-orientation="vertical" aria-label="Resize main sections" tabindex="0" title="Drag to resize · Double-click to reset"></div>
 
       <!-- ==================== 5. CODE PREVIEW: START ==================== -->
-      <section class="pane right">
+  <section class="pane right">
         <div class="preview-header">
           <div class="preview-actions" role="toolbar" aria-label="Preview actions">
             <button class="btn btn--preview" type="button" aria-label="Refresh" title="Refresh">
@@ -1073,7 +1073,7 @@
           ></iframe>
         </div>
       </section>
-      <!-- ==================== 5. CODE PREVIEW: END ==================== -->
+        <!-- ==================== 5. CODE PREVIEW: END ==================== -->
     </div>
   </main>
 

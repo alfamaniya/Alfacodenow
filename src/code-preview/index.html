@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Alfa-Code Preview Component</title>
+<style data-component-styles="code-preview">
+.pane.right{ flex: 1 1 auto; }
+
+
+
+  .preview-header{
+    flex: 0 0 auto;
+    height: var(--preview-header-h);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    background: linear-gradient(90deg, var(--c-header-a), var(--c-header-b) 70%, var(--c-header-a));
+    box-shadow: var(--sh-b-bottom);
+    overflow: hidden;
+  }
+  .preview-actions{
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-border) transparent;
+  }
+  .preview-actions::-webkit-scrollbar{ height: 3px; }
+  .preview-actions::-webkit-scrollbar-track{ background: transparent; }
+  .preview-actions::-webkit-scrollbar-thumb{
+    background: var(--c-border);
+    border-radius: var(--r-pill);
+  }
+  .preview-btn-label{ white-space: nowrap; }
+
+  .preview-body{
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 22px;
+    background: var(--c-bg);
+  }
+  .preview-body h2{
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: var(--c-turquoise);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .preview-body p{
+    margin: 0 0 10px;
+    color: var(--c-muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<section class="pane right" data-component-root="code-preview">
+        <div class="preview-header">
+          <div class="preview-actions" role="toolbar" aria-label="Preview actions">
+            <button class="btn btn--preview" type="button" aria-label="Refresh" title="Refresh">
+              <svg class="icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg><span class="preview-btn-label">Refresh</span>
+            </button>
+            <button class="btn btn--preview" type="button" aria-label="Run" title="Run">
+              <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span class="preview-btn-label">Run</span>
+            </button>
+            <button class="btn btn--preview" type="button" aria-label="Copy" title="Copy">
+              <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="preview-btn-label">Copy</span>
+            </button>
+            <button class="btn btn--preview" type="button" aria-label="Share" title="Share">
+              <svg class="icon" aria-hidden="true"><use href="#i-share-2"/></svg><span class="preview-btn-label">Share</span>
+            </button>
+            <button class="btn btn--preview" type="button" aria-label="Fullscreen" title="Fullscreen">
+              <svg class="icon" aria-hidden="true"><use href="#i-maximize-2"/></svg><span class="preview-btn-label">Fullscreen</span>
+            </button>
+          </div>
+        </div>
+        <div class="preview-body">
+          <iframe
+            id="previewFrame"
+            title="Live preview"
+            sandbox="allow-scripts allow-modals allow-forms allow-popups"
+            style="width:100%;height:100%;border:0;border-radius:var(--r-md);background:#041620;display:block;"
+          ></iframe>
+        </div>
+      </section>
+</body>
+</html>
