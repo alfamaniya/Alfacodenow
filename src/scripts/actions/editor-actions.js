@@ -443,6 +443,7 @@
 
     var cssAdded = appendExtractedBlock(taCss, parts.css);
     var jsAdded = appendExtractedBlock(taJs, parts.js);
+    if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.syncFromBuffers();
 
     persist();
     render();
@@ -481,6 +482,7 @@
       targets.forEach(function (target) {
         target.value = "";
       });
+      if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.syncFromBuffers();
 
       if (timer) {
         clearTimeout(timer);

@@ -25,6 +25,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install dependencies
+        run: npm ci
       - name: Validate modular and standalone builds
         run: node scripts/build.mjs --once
       - name: Test action registry contract

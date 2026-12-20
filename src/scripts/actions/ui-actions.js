@@ -27,6 +27,7 @@
 
     var target = document.getElementById("panel-" + tab.dataset.tab);
     if (target) target.classList.add("active");
+    if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.refresh();
 
     try {
       localStorage.setItem("alfa-code:active-tab", JSON.stringify(tab.dataset.tab));

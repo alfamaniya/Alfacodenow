@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync, watch } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = p => readFileSync(resolve(root, p), "utf8");
 const write = (p, value) => { const f=resolve(root,p); mkdirSync(dirname(f),{recursive:true}); writeFileSync(f,value,"utf8"); };
@@ -31,6 +32,9 @@ function validateCentralizedColors() {
 
 function build(){
 validateCentralizedColors();
+execFileSync(process.execPath, [resolve(root, "node_modules/esbuild/bin/esbuild"), "src/editors/codemirror/index.js", "--bundle", "--format=iife", "--global-name=AlfaCodeCodeMirror", "--outfile=assets/codemirror.js"], { cwd: root, stdio: "pipe" });
+const codeMirrorJs = read("assets/codemirror.js");
+const codeMirrorCss = read("src/editors/codemirror/styles.css");
 const colorsCss = read("src/styles/tokens/colors.css");
 let html=read("src/app-shell.html"), css=colorsCss+"\n"+read("src/styles/app.css");
 const actionScripts = [
@@ -45,6 +49,8 @@ const js=[
   "src/scripts/editor.js",
   "src/scripts/actions/editor-actions.js",
   "src/scripts/actions/file-actions.js",
+  "src/editors/simple/index.js",
+  "src/editors/editor-manager.js",
 ].map(read).join("\n\n").replace(
   'var PREVIEW_COLOR_TOKENS = "";',
   "var PREVIEW_COLOR_TOKENS = "+JSON.stringify(colorsCss)+";"
@@ -62,9 +68,9 @@ for(const c of components){
  html=replaceMarked(html,c.start,c.end,markup,c.name+" HTML");
 }
 if((html.match(/<header\b/g)||[]).length!==1||(html.match(/<footer\b/g)||[]).length!==1||(html.match(/<textarea\b/g)||[]).length!==3||(html.match(/data-tab=/g)||[]).length!==3||(html.match(/id="previewFrame"/g)||[]).length!==1||(html.match(/id="settingsView"/g)||[]).length!==1)throw Error("Generated HTML validation failed.");
-const standalone=html.replace('<link rel="stylesheet" href="assets/app.css" />',"<style>\n"+css+"\n</style>").replace('<script src="assets/app.js" defer></script>',"<script>\n"+js+"\n</script>");
+const standalone=html.replace('<link rel="stylesheet" href="assets/app.css" />\n<link rel="stylesheet" href="assets/codemirror.css" />',"<style>\n"+css+"\n"+codeMirrorCss+"\n</style>").replace('<script src="assets/codemirror.js" defer></script>\n<script src="assets/app.js" defer></script>',"<script>\n"+codeMirrorJs+"\n</script>\n<script>\n"+js+"\n</script>");
 if(/<script[^>]+src=|<link[^>]+href=/i.test(standalone))throw Error("Standalone build has external dependencies.");
-write("index.html",html); write("assets/app.css",css+"\n"); write("assets/app.js",js+"\n"); write("dist/Alfa-Code-standalone.html",standalone);
+write("index.html",html); write("assets/app.css",css+"\n"); write("assets/codemirror.css",codeMirrorCss+"\n"); write("assets/codemirror.js",codeMirrorJs+"\n"); write("assets/app.js",js+"\n"); write("dist/Alfa-Code-standalone.html",standalone);
 process.stdout.write("Built modular web output and offline standalone HTML.\n");
 }
 
@@ -79,6 +85,9 @@ if (watchMode) {
     "src/left-menu",
     "src/right-menu",
     "src/editor",
+    "src/editors",
+    "src/editors/simple",
+    "src/editors/codemirror",
     "src/code-preview",
     "src/settings",
     "src/styles",
