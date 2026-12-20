@@ -49,7 +49,7 @@ The following capabilities were identified in the source during the current proj
 
 ### 1.4 Persistence
 21. Automatically saving HTML, CSS, and JavaScript content to LocalStorage.
-22. Restoring saved editor content when returning to the application.
+22. Restoring saved editor content from LocalStorage when the application starts or reloads.
 23. Debouncing persistence writes.
 24. Handling storage failures and showing a warning.
 
@@ -66,6 +66,8 @@ The following capabilities were identified in the source during the current proj
 34. Closing sidebars with Escape and, on mobile, by touching outside.
 35. Navigating from the editor to Settings using the lower-left navigation item.
 36. Returning from Settings to the editor using the Back to Editor control.
+
+> **Settings limitation:** the Settings view currently contains only placeholder text ("Settings options will be added here."). Navigation works, but actual preference/settings controls are not implemented.
 
 ### 1.6 Build and project structure
 37. Separating the application into modular source components.
@@ -127,54 +129,59 @@ Implement and test the controls that directly affect editing, execution, and get
 
 ### P2 — Secondary controls and workflow completion
 
-5. **Copy**
+5. **Correct keyboard resizing direction for the right sidebar**
+   - The shared resize handler currently applies ArrowLeft as a decrease and ArrowRight as an increase for both sidebars.
+   - Pointer resizing reverses the horizontal coordinate for the right sidebar, but keyboard resizing does not reverse the key direction.
+   - Align keyboard behavior with the right sidebar's physical resize direction and add keyboard tests for both sidebars, including Home/End bounds.
+
+6. **Copy**
    - Define whether Copy copies the rendered preview, the generated HTML, or the active editor tab.
    - Provide clear success/failure feedback.
 
-6. **Fullscreen**
+7. **Fullscreen**
    - Define the target surface (Preview or application workspace).
    - Support Escape and browser fullscreen failures gracefully.
 
-7. **Search**
+8. **Search**
    - Define search scope (active tab or all editor contents) and navigation behavior.
    - Avoid adding or moving UI elements without approval.
 
-8. **Help**
+9. **Help**
    - Provide concise documentation for existing editor, import, preview, and keyboard behavior.
    - Keep all user-facing help text in English.
 
-9. **Header Settings**
+10. **Header Settings**
    - Decide whether it should open the existing Settings view or a specific settings section.
    - Reuse the existing Settings navigation rather than creating a second navigation model.
 
-10. **Share**
+11. **Share**
     - Define what is shared, how it is hosted, and the privacy/security implications before implementation.
     - Do not imply that local code is uploaded or publicly accessible without an explicit user action.
 
 ### P3 — Robustness, accessibility, and advanced workflows
 
-11. **Import fidelity**
+12. **Import fidelity**
     - Expand tests for script types and attributes, script order and placement, style media attributes, `noscript`, `template`, comments, and fragment whitespace.
     - Preserve content that cannot be safely extracted rather than silently changing it.
     - Refer to `docs/code-review/CONSOLIDATED-REVIEW.md` for known findings and their recorded status.
 
-12. **Preview security**
+13. **Preview security**
     - Perform a threat-model review of iframe isolation and the trust level of user-provided code.
     - Do not weaken or broaden iframe permissions without compatibility and security tests.
 
-13. **Persistence resilience**
+14. **Persistence resilience**
     - Test quota errors, malformed stored values, browser storage restrictions, and recovery behavior.
     - Make it clear when content could not be saved.
 
-14. **Accessibility and responsive behavior**
+15. **Accessibility and responsive behavior**
     - Test keyboard-only operation, focus restoration, ARIA state, screen readers, touch interactions, and narrow viewports.
     - Fix only demonstrated issues and preserve visual fidelity.
 
-15. **Error observability**
+16. **Error observability**
     - Make Import, storage, and preview failures diagnosable.
     - Keep console forwarding distinct from a dedicated Console UI feature.
 
-16. **Advanced editor capabilities**
+17. **Advanced editor capabilities**
     - Consider syntax highlighting, line numbers, formatting, and other editor enhancements only after core workflows are stable.
     - Treat these as product features, not existing capabilities.
 
@@ -211,3 +218,21 @@ For each roadmap item:
 8. Commit each completed change to the agreed branch and record the commit reference.
 
 **Important:** A source-code inventory is not a substitute for runtime testing. Do not mark a feature browser-verified until it has actually been exercised in a supported browser.
+
+
+## 6. Source audit corrections — 2026-12-20
+
+A second pass compared this inventory against the current source files on `main`, including `src/scripts/editor.js`, `src/scripts/ui-interactions.js`, the component HTML files, the Actions modules, and `scripts/build.mjs`.
+
+### Confirmed corrections and clarifications
+
+- The active editor tab and editor buffers are restored during application initialization from LocalStorage; they are not restored by a separate in-app session-resume workflow.
+- The Settings navigation works, but the Settings view itself is still a placeholder and does not yet contain functional settings controls.
+- The right sidebar's keyboard resize direction is inconsistent with its pointer resize direction: ArrowLeft/ArrowRight are handled identically for both sides, while pointer coordinates are reversed for the right sidebar. This is a source-visible issue and should be fixed/tested as a P2 accessibility/interaction task.
+- Import extraction is deliberately conservative: one un-attributed style element may be extracted; one bare inline classic script may be extracted; multiple or attributed script/style elements are retained in HTML. This behavior preserves more original semantics, but it is not full-fidelity round-trip support.
+- Drag-and-drop handling listens at document level and passes the first dropped file to the same HTML type/size validation as file-picker import. The textarea-specific drag styling is only applied when dragging over the HTML textarea.
+- The Actions registry and five category modules exist, but the category modules register empty groups. Existing editor, import, preview, and UI handlers remain in their current controller files; the registry is not yet the implementation layer for those actions.
+
+### Source presence vs. runtime verification
+
+This pass was a static source review. It did not execute the application in Chrome, Firefox, Safari, or a mobile browser. Therefore all 41 inventory entries remain **source-present claims**, not end-to-end browser-verified claims. In particular, pointer/keyboard resizing, drag-and-drop, LocalStorage recovery, iframe messaging, import round-trips, and responsive behavior still require browser acceptance tests.
