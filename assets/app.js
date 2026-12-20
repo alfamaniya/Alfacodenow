@@ -368,6 +368,7 @@
   });
 })();
 
+
 /* ============ Editor, Import, Paste & Live Preview ============ */
 (function () {
   "use strict";
@@ -411,6 +412,7 @@
   }
 
   /* ---------- Default demo content ---------- */
+  var PREVIEW_COLOR_TOKENS = "/* Centralized project color and color-derived shadow tokens. */\n:root {\n  --c-bg: #061a22;\n  --c-panel: #0a2830;\n  --c-panel-deep: #04141a;\n  --c-drawer: #0c2a35;\n  --c-drawer-deep: #040f14;\n  --c-editor: #082630;\n  --c-textarea: #041620;\n  --c-header-a: #061a22;\n  --c-header-b: #0d3845;\n  --c-turquoise: #45d8e8;\n  --c-turquoise-soft: #1faabb;\n  --c-glow: rgba(69, 216, 232, .42);\n  --c-glow-soft: rgba(69, 216, 232, .18);\n  --c-text: #d6f5fb;\n  --c-muted: #7fc0d0;\n  --c-border: #215b6c;\n  --c-overlay: rgba(2, 12, 18, .72);\n  --c-drawer-shadow: rgba(0, 0, 0, .65);\n  --c-shadow-toast: rgba(0, 0, 0, .4);\n  --c-shadow-overlay: rgba(0, 0, 0, .35);\n  --c-shadow-deep: rgba(0, 0, 0, .7);\n  --c-error: #c44;\n  --c-error-text: #ffb3b3;\n  --c-tint-02: rgba(69, 216, 232, .03);\n  --c-tint-05: rgba(69, 216, 232, .06);\n  --c-tint-06: rgba(69, 216, 232, .08);\n  --c-tint-09: rgba(69, 216, 232, .12);\n  --c-tint-14: rgba(69, 216, 232, .18);\n  --sh-b: inset 0 0 0 var(--bs) var(--c-border);\n  --sh-b-top: inset 0 var(--bs) 0 0 var(--c-border);\n  --sh-b-bottom: inset 0 var(--bs-neg) 0 0 var(--c-border);\n  --sh-b-left: inset var(--bs) 0 0 0 var(--c-border);\n  --sh-b-right: inset var(--bs-neg) 0 0 0 var(--c-border);\n  --sh-b-accent: inset 0 0 0 var(--bs) var(--c-turquoise-soft);\n  --sh-glow: 0 0 16px var(--c-glow);\n  --sh-glow-soft: 0 0 16px var(--c-glow-soft);\n  --sh-tab-active:\n      inset var(--bs) 0 0 0 var(--c-border),\n      inset var(--bs-neg) 0 0 0 var(--c-border),\n      inset 0 var(--accent-w) 0 0 var(--c-turquoise),\n      inset 0 var(--bs-neg) 0 0 var(--c-editor);\n}\n";
   var DEFAULT_HTML = [
     '<div class="demo-card">',
     '  <h1>Hello, Alfa-Code!</h1>',
@@ -424,19 +426,19 @@
     '  max-width: 420px;',
     '  margin: 0 auto;',
     '  padding: 24px;',
-    '  background: #0d3845;',
-    '  border: 1px solid #45d8e8;',
+    '  background: var(--c-header-b);',
+    '  border: 1px solid var(--c-turquoise);',
     '  border-radius: 12px;',
-    '  color: #d6f5fb;',
+    '  color: var(--c-text);',
     '  font-family: system-ui, sans-serif;',
-    '  box-shadow: 0 0 24px rgba(69,216,232,.18);',
+    '  box-shadow: var(--sh-glow-soft);',
     '}',
-    '.demo-card h1 { color: #45d8e8; margin: 0 0 12px; font-size: 20px; }',
-    '.demo-card p  { color: #7fc0d0; margin: 0 0 16px; font-size: 14px; }',
+    '.demo-card h1 { color: var(--c-turquoise); margin: 0 0 12px; font-size: 20px; }',
+    '.demo-card p  { color: var(--c-muted); margin: 0 0 16px; font-size: 14px; }',
     '[data-demo-btn] {',
     '  padding: 8px 20px;',
-    '  background: #45d8e8;',
-    '  color: #041620;',
+    '  background: var(--c-turquoise);',
+    '  color: var(--c-textarea);',
     '  border: 0;',
     '  border-radius: 8px;',
     '  font-weight: 700;',
@@ -679,6 +681,11 @@
       }
       return matches;
     }
+
+    var tokenStyle = doc.createElement('style');
+    tokenStyle.setAttribute('data-alfa-color-tokens', '');
+    tokenStyle.textContent = PREVIEW_COLOR_TOKENS;
+    doc.head.appendChild(tokenStyle);
 
     var cssStyle = doc.createElement('style');
     cssStyle.textContent = safeCss;
@@ -945,3 +952,4 @@
   /* ---------- Initial render ---------- */
   render();
 })();
+
