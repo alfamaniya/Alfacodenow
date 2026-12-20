@@ -840,6 +840,36 @@
 
 .sidebar-resizer--left::after{ right: 0; }
 /* COMPONENT: LEFT-MENU: END */
+
+
+  /* COMPONENT: RIGHT-MENU: START */
+.sidebar--right{
+    right: 0;
+    --rail-w: var(--right-rail);
+    background: linear-gradient(180deg, var(--c-drawer), var(--c-drawer-deep));
+    box-shadow: var(--sh-b-left);
+  }
+
+.sidebar--right.is-open { --full-w: var(--right-w); }
+
+.sidebar--right .sidebar-head{ justify-content: flex-end; }
+
+.sidebar-resizer--right{
+    right: calc(var(--right-w) - 5px);
+  }
+
+.sidebar-resizer--right::after{ left: 0; }
+
+@media (max-width: 768px){
+.sidebar--right.is-open{
+      border-radius: var(--r-md) 0 0 var(--r-md);
+      box-shadow:
+        var(--sh-b-left),
+        0 0 0 100vmax rgba(0, 0, 0, .35),
+        0 0 48px rgba(0, 0, 0, .7);
+    }
+}
+/* COMPONENT: RIGHT-MENU: END */
 </style>
 </head>
 <body>
@@ -969,7 +999,6 @@
       <li><a href="#" title="Log out"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-log-out"/></svg><span class="nav-label">Log out</span></a></li>
     </ul>
   </aside>
-
   <div class="sidebar-resizer sidebar-resizer--right" id="rightResizer" role="separator" aria-orientation="vertical" aria-label="Resize right sidebar" tabindex="0" title="Drag to resize · Double-click to reset"></div>
   <!-- ==================== 3. RIGHT MENU: END ==================== -->
 
