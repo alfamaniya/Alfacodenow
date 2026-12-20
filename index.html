@@ -1642,8 +1642,6 @@
         importBtn.click();
       }
     });
-    importBtn.addEventListener("click", function () {
-    });
   }
 
   /* ---------- Paste: auto-split full HTML ---------- */
@@ -1652,10 +1650,12 @@
     if (!block) return false;
 
     var current = target.value || "";
-    var existingBlocks = current.split(/\n\s*\n/).map(function (part) {
-      return part.trim();
-    });
-    if (existingBlocks.indexOf(block) !== -1) return false;
+    var normalizedCurrent = current.replace(/\r\n/g, "\n").trim();
+    var normalizedBlock = block.replace(/\r\n/g, "\n");
+    var paddedCurrent = "\n\n" + normalizedCurrent + "\n\n";
+    if (paddedCurrent.indexOf("\n\n" + normalizedBlock + "\n\n") !== -1) {
+      return false;
+    }
 
     target.value = current
       ? current.replace(/\s+$/, "") + "\n\n" + block
