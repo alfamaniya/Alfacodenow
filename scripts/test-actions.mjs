@@ -38,9 +38,17 @@ sandbox.window.AlfaCodeUI = {
     }
   }
 };
+let activeTabForClear = null;
+const clearConfirmAnswers = [];
+sandbox.window.confirm = () => clearConfirmAnswers.shift();
+const uiTestDocument = {
+  querySelector(selector) {
+    return selector === ".tab.active" ? activeTabForClear : null;
+  }
+};
 runInNewContext(read("../src/scripts/actions/ui-actions.js"), {
   window: sandbox.window,
-  document: { querySelector: () => null },
+  document: uiTestDocument,
   console
 });
 assert.equal((await actions.run("ui", "reveal-sidebar", { side: "left" })).ok, true);
@@ -198,6 +206,29 @@ const pasteResult = await htmlEditor.listeners.paste({
 assert.equal(pastePrevented, true);
 assert.equal(pasteResult.ok, true);
 assert.equal(htmlEditor.value, "before" + pastedDocument + "-after");
+
+activeTabForClear = { dataset: { tab: "css" } };
+htmlEditor.value = "preserve html";
+cssEditor.value = "clear css";
+jsEditor.value = "preserve js";
+clearConfirmAnswers.push(true);
+const confirmedActiveClear = await actions.run("ui", "request-clear");
+assert.equal(confirmedActiveClear.ok, true);
+assert.equal(confirmedActiveClear.value.scope, "active");
+assert.equal(htmlEditor.value, "preserve html");
+assert.equal(cssEditor.value, "");
+assert.equal(jsEditor.value, "preserve js");
+
+htmlEditor.value = "clear all html";
+cssEditor.value = "clear all css";
+jsEditor.value = "clear all js";
+clearConfirmAnswers.push(false, true);
+const confirmedAllClear = await actions.run("ui", "request-clear");
+assert.equal(confirmedAllClear.ok, true);
+assert.equal(confirmedAllClear.value.scope, "all");
+assert.equal(htmlEditor.value, "");
+assert.equal(cssEditor.value, "");
+assert.equal(jsEditor.value, "");
 
 const importedDocument = "<!doctype html><html><body>imported</body></html>";
 const editorImportResult = await actions.run("editor", "import-html-document", {
