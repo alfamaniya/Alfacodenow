@@ -7,6 +7,9 @@
 
 
 
+<meta name="application-version" content="1.0.0+44" />
+<meta name="application-build" content="44" />
+<meta name="application-updated-at" content="2026-12-20T20:15:23.601Z" />
 <style>
 /* Centralized project color and color-derived shadow tokens. */
 :root {
@@ -730,7 +733,17 @@
     flex: 0 0 auto;
   }
 
-.header-actions{
+.build-info{
+    flex: 0 0 auto;
+    color: var(--c-muted);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  .header-actions{
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
@@ -777,6 +790,7 @@
 
   @media (max-width: 640px){
     .brand{ font-size: 13px; letter-spacing: .1em; }
+    .build-info{ font-size: 9px; }
   }
 /* COMPONENT: HEADER: END */
 
@@ -995,6 +1009,7 @@
   <!-- ==================== 1. HEADER: START ==================== -->
 <header class="header">
     <span class="brand">Alfa-Code</span>
+    <span class="build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 44 · 2026-12-20 20:15 UTC</span>
 
     <div class="header-actions" role="toolbar" aria-label="Header actions">
       <button class="btn btn--header" type="button" aria-label="Undo" title="Undo">
