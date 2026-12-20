@@ -976,7 +976,13 @@
     } catch (e) { return fallback; }
   }
   function save(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+      return true;
+    } catch (e) {
+      console.warn("[Alfa-Code] Could not save preference:", key, e);
+      return false;
+    }
   }
 
   function makeResizer(handle, opts) {
@@ -1178,6 +1184,7 @@
     panels.forEach(function (p) { p.classList.remove("active"); });
     var target = document.getElementById("panel-" + tab.dataset.tab);
     if (target) target.classList.add("active");
+    save("alfa-code:active-tab", tab.dataset.tab);
   }
   tabs.forEach(function (tab, index) {
     tab.addEventListener("click", function () { activateTab(tab); });
@@ -1185,14 +1192,26 @@
       var next = null;
       if (e.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
       if (e.key === "ArrowLeft")  next = tabs[(index - 1 + tabs.length) % tabs.length];
+      if (e.key === "Home")       next = tabs[0];
+      if (e.key === "End")        next = tabs[tabs.length - 1];
       if (next) { next.focus(); activateTab(next); e.preventDefault(); }
     });
   });
+  var savedTabName = load("alfa-code:active-tab", "html");
+  var initialTab = tabs.filter(function (tab) {
+    return tab.dataset.tab === savedTabName;
+  })[0] || tabs[0];
+  if (initialTab) activateTab(initialTab);
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
-      if (rightSidebar.isOpen()) rightSidebar.close();
-      else if (leftSidebar.isOpen()) leftSidebar.close();
+      if (rightSidebar.isOpen()) {
+        rightSidebar.close();
+        document.getElementById("rightToggle").focus();
+      } else if (leftSidebar.isOpen()) {
+        leftSidebar.close();
+        document.getElementById("leftToggle").focus();
+      }
     }
   });
 
@@ -1225,15 +1244,27 @@
   function showToast(msg, isError) {
     var container = document.getElementById("toastContainer");
     if (!container) return;
+
+    while (container.children.length >= 4) {
+      container.removeChild(container.firstChild);
+    }
+
     var el = document.createElement("div");
     el.className = "toast" + (isError ? " toast--error" : "");
-    el.textContent = msg;
+    el.setAttribute("role", isError ? "alert" : "status");
+    el.textContent = String(msg);
     container.appendChild(el);
+
+    var duration = isError
+      ? 5000
+      : Math.min(4500, Math.max(2600, String(msg).length * 32));
     setTimeout(function () {
       el.style.opacity = "0";
       el.style.transition = "opacity .25s";
-      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 250);
-    }, 2600);
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 250);
+    }, duration);
   }
 
   if (!frame || !taHtml || !taCss || !taJs) {
@@ -1293,7 +1324,12 @@
     } catch (e) { return fallback; }
   }
   function save(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
   function loadString(key, fallback) {
     var v = load(key, null);
@@ -1305,24 +1341,47 @@
   taJs.value   = loadString("alfa-code:js",   DEFAULT_JS);
 
   var saveTimer = null;
+  var storageWarningShown = false;
+
+  function persistNow() {
+    var htmlSaved = save("alfa-code:html", taHtml.value);
+    var cssSaved = save("alfa-code:css", taCss.value);
+    var jsSaved = save("alfa-code:js", taJs.value);
+    var success = htmlSaved && cssSaved && jsSaved;
+
+    if (!success && !storageWarningShown) {
+      showToast(
+        "Changes could not be saved in this browser. Copy or export your code before closing.",
+        true
+      );
+      storageWarningShown = true;
+      console.warn("[Alfa-Code] One or more editor buffers could not be saved.");
+    } else if (success) {
+      storageWarningShown = false;
+    }
+    return success;
+  }
+
   function persist() {
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
-      save("alfa-code:html", taHtml.value);
-      save("alfa-code:css",  taCss.value);
-      save("alfa-code:js",   taJs.value);
+      persistNow();
       saveTimer = null;
     }, 400);
   }
+
   function flushPersist() {
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
-    save("alfa-code:html", taHtml.value);
-    save("alfa-code:css",  taCss.value);
-    save("alfa-code:js",   taJs.value);
+    return persistNow();
   }
+
   window.addEventListener("beforeunload", flushPersist);
+  window.addEventListener("pagehide", flushPersist);
 
   /* ---------- HTML / CSS / JS splitting ---------- */
+  var CSS_SLOT = "__ALFACODE_CSS_SLOT_7F3A91__";
+  var JS_SLOT = "__ALFACODE_JS_SLOT_7F3A91__";
+
   function splitHTML(input) {
     if (!input) return { html: '', css: '', js: '' };
 
@@ -1338,30 +1397,40 @@
       return { html: input, css: '', js: '' };
     }
 
-    // Extract and remove actual style elements from the parsed DOM.
-    // This does not match text inside comments, textarea, template content, etc.
-    var styleNodes = Array.prototype.slice.call(doc.querySelectorAll('style'));
-    styleNodes.forEach(function (styleNode) {
-      var text = styleNode.textContent || '';
-      if (text.trim()) styles.push(text);
-      if (styleNode.parentNode) styleNode.parentNode.removeChild(styleNode);
+    // Move a single plain HTML style element using a marker at its exact source position.
+    // Attributed styles (media, nonce, title, etc.) and multiple style blocks stay in HTML.
+    var styleNodes = Array.prototype.slice.call(doc.querySelectorAll('style')).filter(function (node) {
+      return node.namespaceURI === "http://www.w3.org/1999/xhtml";
     });
+    if (styleNodes.length === 1 && styleNodes[0].attributes.length === 0) {
+      var styleNode = styleNodes[0];
+      styles.push(styleNode.textContent || '');
+      if (styleNode.parentNode) {
+        styleNode.parentNode.replaceChild(doc.createComment(CSS_SLOT), styleNode);
+      }
+    }
 
-    // Move only bare inline classic scripts. Attributed scripts remain intact.
-    var scriptNodes = Array.prototype.slice.call(doc.querySelectorAll('script'));
-    scriptNodes.forEach(function (scriptNode) {
+    // A single bare inline classic script may move to JS, but its marker keeps its
+    // original head/body position. Multiple, attributed, module, data, and external
+    // scripts remain untouched to preserve type, execution order, and timing.
+    var scriptNodes = Array.prototype.slice.call(doc.querySelectorAll('script')).filter(function (node) {
+      return node.namespaceURI === "http://www.w3.org/1999/xhtml";
+    });
+    if (scriptNodes.length === 1) {
+      var scriptNode = scriptNodes[0];
       if (scriptNode.attributes.length === 0 &&
           !scriptNode.src &&
           scriptNode.textContent &&
           scriptNode.textContent.trim()) {
         scripts.push(scriptNode.textContent);
-        if (scriptNode.parentNode) scriptNode.parentNode.removeChild(scriptNode);
+        if (scriptNode.parentNode) {
+          scriptNode.parentNode.replaceChild(doc.createComment(JS_SLOT), scriptNode);
+        }
       }
-    });
+    }
 
     var html;
     if (looksLikeFullDocument(input)) {
-      // Serialize the parsed document tree instead of editing source with regex.
       var serialized = [];
       var serializer = new XMLSerializer();
       for (var i = 0; i < doc.childNodes.length; i++) {
@@ -1374,7 +1443,6 @@
       }
       html = serialized.join('');
     } else {
-      // Keep fragment imports as fragments; include head content relocated by HTML parsing.
       var headContent = doc.head ? doc.head.innerHTML : '';
       var bodyContent = doc.body ? doc.body.innerHTML : '';
       html = headContent + bodyContent;
@@ -1404,21 +1472,17 @@
     var css  = taCss.value  || '';
     var js   = taJs.value   || '';
 
-    // Escape closing tags so the parser doesn't close the outer <style>/<script>
     var safeCss = css.replace(/<\/style/gi, '<\\/style');
     var safeJs  = js.replace(/<\/script/gi, '<\\/script');
 
-    // Normalize HTML into a full document (adds <html>/<head>/<body> if missing)
     var parser = new DOMParser();
     var doc = parser.parseFromString(html, 'text/html');
 
-    // Ensure charset
     if (!doc.querySelector('meta[charset]')) {
       var metaCharset = doc.createElement('meta');
       metaCharset.setAttribute('charset', 'utf-8');
       doc.head.insertBefore(metaCharset, doc.head.firstChild);
     }
-    // Ensure viewport
     if (!doc.querySelector('meta[name="viewport"]')) {
       var metaViewport = doc.createElement('meta');
       metaViewport.setAttribute('name', 'viewport');
@@ -1426,22 +1490,69 @@
       doc.head.appendChild(metaViewport);
     }
 
-    // Inject CSS into <head>
-    var styleEl = doc.createElement('style');
-    styleEl.textContent = safeCss;
-    doc.head.appendChild(styleEl);
+    function findCommentSlot(slotName) {
+      var walker = doc.createTreeWalker(doc, 128);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (node.data === slotName) return node;
+      }
+      return null;
+    }
 
-    // Inject JS at end of <body>
-    var scriptEl = doc.createElement('script');
-    scriptEl.textContent = safeJs;
-    doc.body.appendChild(scriptEl);
+    var cssStyle = doc.createElement('style');
+    cssStyle.textContent = safeCss;
+    var cssSlot = findCommentSlot(CSS_SLOT);
+    if (cssSlot && cssSlot.parentNode) {
+      if (css.trim()) cssSlot.parentNode.replaceChild(cssStyle, cssSlot);
+      else cssSlot.parentNode.removeChild(cssSlot);
+    } else if (css.trim()) {
+      doc.head.appendChild(cssStyle);
+    }
+
+    var previewScript = doc.createElement('script');
+    previewScript.textContent =
+      "window.addEventListener('error',function(e){try{parent.postMessage({__alfaPreview:1,kind:'error',message:String(e.message||'Script error').slice(0,400)},'*');}catch(_){}});" +
+      "window.addEventListener('unhandledrejection',function(e){var r=e.reason;var m=r&&r.message?r.message:r;try{parent.postMessage({__alfaPreview:1,kind:'error',message:String(m||'Unhandled promise rejection').slice(0,400)},'*');}catch(_){}});";
+    doc.head.insertBefore(previewScript, doc.head.firstChild);
+
+    var userScript = doc.createElement('script');
+    userScript.textContent = safeJs;
+    var jsSlot = findCommentSlot(JS_SLOT);
+    if (jsSlot && jsSlot.parentNode) {
+      if (js.trim()) jsSlot.parentNode.replaceChild(userScript, jsSlot);
+      else jsSlot.parentNode.removeChild(jsSlot);
+    } else if (js.trim()) {
+      doc.body.appendChild(userScript);
+    }
 
     return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
   }
 
+  window.addEventListener("message", function (event) {
+    if (event.source !== frame.contentWindow) return;
+    var data = event.data;
+    if (!data || data.__alfaPreview !== 1 || data.kind !== "error") return;
+    showToast("Preview error: " + String(data.message || "Script execution failed").slice(0, 300), true);
+  });
+
   var timer = null;
+  var lastRenderedDocument = null;
+  var renderErrorShown = false;
   function render() {
-    frame.srcdoc = buildDocument();
+    try {
+      var output = buildDocument();
+      if (output !== lastRenderedDocument) {
+        frame.srcdoc = output;
+        lastRenderedDocument = output;
+      }
+      renderErrorShown = false;
+    } catch (err) {
+      console.error("[Alfa-Code] Preview build failed:", err);
+      if (!renderErrorShown) {
+        showToast("Preview could not be updated. Check the HTML, CSS, and JavaScript input.", true);
+        renderErrorShown = true;
+      }
+    }
   }
   function schedule() {
     if (timer) clearTimeout(timer);
@@ -1454,7 +1565,6 @@
 
   /* ---------- Import: apply a full HTML file's content ---------- */
   function applyImportedFile(text, fileName) {
-    console.log("[Alfa-Code] Importing file:", fileName || "(pasted)");
     var parts = splitHTML(text);
 
     taHtml.value = parts.html || '';
@@ -1474,28 +1584,53 @@
     showToast(summary + parts_list.join(" · "));
   }
 
+  var MAX_IMPORT_FILE_BYTES = 10 * 1024 * 1024;
+
+  function readHtmlFile(file) {
+    if (!file) return;
+
+    var isHtml = /\.html?$/i.test(file.name || "") ||
+      file.type === "text/html" ||
+      file.type === "application/xhtml+xml";
+    if (!isHtml) {
+      showToast("Please import an HTML file (.html or .htm).", true);
+      return;
+    }
+
+    if (file.size > MAX_IMPORT_FILE_BYTES) {
+      showToast("The HTML file is larger than the 10 MB import limit.", true);
+      return;
+    }
+
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        applyImportedFile(String(reader.result || ""), file.name);
+      } catch (err) {
+        console.error("[Alfa-Code] Import failed:", err);
+        showToast("Import failed: " + (err && err.message ? err.message : "unknown error"), true);
+      }
+    };
+    reader.onerror = function () {
+      console.error("[Alfa-Code] FileReader error:", reader.error);
+      showToast("Could not read the HTML file.", true);
+    };
+    reader.onabort = function () {
+      showToast("HTML file reading was cancelled.", true);
+    };
+
+    try {
+      reader.readAsText(file);
+    } catch (err) {
+      console.error("[Alfa-Code] FileReader could not start:", err);
+      showToast("Could not open the HTML file.", true);
+    }
+  }
+
   if (importFile) {
     importFile.addEventListener("change", function (e) {
-      console.log("[Alfa-Code] File input change fired");
       var file = e.target.files && e.target.files[0];
-      if (!file) return;
-
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          applyImportedFile(String(reader.result || ""), file.name);
-        } catch (err) {
-          console.error("[Alfa-Code] Import failed:", err);
-          showToast("Import failed: " + (err && err.message ? err.message : "unknown error"), true);
-        }
-      };
-      reader.onerror = function () {
-        console.error("[Alfa-Code] FileReader error:", reader.error);
-        showToast("Could not read the file.", true);
-      };
-      reader.readAsText(file);
-
-      // Allow re-importing the same file
+      if (file) readHtmlFile(file);
       e.target.value = "";
     });
   }
@@ -1508,11 +1643,26 @@
       }
     });
     importBtn.addEventListener("click", function () {
-      console.log("[Alfa-Code] Import button clicked (dialog should open)");
     });
   }
 
   /* ---------- Paste: auto-split full HTML ---------- */
+  function appendExtractedBlock(target, incoming) {
+    var block = String(incoming || "").trim();
+    if (!block) return false;
+
+    var current = target.value || "";
+    var existingBlocks = current.split(/\n\s*\n/).map(function (part) {
+      return part.trim();
+    });
+    if (existingBlocks.indexOf(block) !== -1) return false;
+
+    target.value = current
+      ? current.replace(/\s+$/, "") + "\n\n" + block
+      : block;
+    return true;
+  }
+
   taHtml.addEventListener("paste", function (e) {
     var cd = e.clipboardData || window.clipboardData;
     if (!cd) return;
@@ -1521,63 +1671,68 @@
 
     e.preventDefault();
 
-    var parts = splitHTML(text);
+    var parts;
+    try {
+      parts = splitHTML(text);
+    } catch (err) {
+      console.error("[Alfa-Code] Paste parsing failed:", err);
+      showToast("Could not process the pasted HTML document.", true);
+      return;
+    }
 
     var start = taHtml.selectionStart;
-    var end   = taHtml.selectionEnd;
+    var end = taHtml.selectionEnd;
     var before = taHtml.value.substring(0, start);
-    var after  = taHtml.value.substring(end);
+    var after = taHtml.value.substring(end);
     var inserted = parts.html;
     taHtml.value = before + inserted + after;
     var newPos = before.length + inserted.length;
     taHtml.selectionStart = taHtml.selectionEnd = newPos;
 
-    if (parts.css) {
-      taCss.value = taCss.value ? (taCss.value.replace(/\s+$/, '') + '\n\n' + parts.css) : parts.css;
-    }
-    if (parts.js) {
-      taJs.value = taJs.value ? (taJs.value.replace(/\s+$/, '') + '\n\n' + parts.js) : parts.js;
-    }
+    var cssAdded = appendExtractedBlock(taCss, parts.css);
+    var jsAdded = appendExtractedBlock(taJs, parts.js);
 
     persist();
     render();
-    showToast("Pasted HTML split — CSS & JS moved to their tabs");
+    var message = "Pasted HTML split";
+    if ((parts.css || parts.js) && !cssAdded && !jsAdded) {
+      message += " — duplicate CSS/JS blocks were not added again";
+    }
+    showToast(message);
   });
 
-  /* ---------- Drag & drop an HTML file onto the HTML textarea ---------- */
-  ["dragover", "dragenter"].forEach(function (evt) {
-    taHtml.addEventListener(evt, function (e) {
+  /* ---------- Drag & drop HTML files anywhere in the app ---------- */
+  taHtml.addEventListener("dragover", function (e) {
+    if (e.dataTransfer && e.dataTransfer.types &&
+        Array.prototype.indexOf.call(e.dataTransfer.types, "Files") !== -1) {
       e.preventDefault();
-      e.stopPropagation();
       taHtml.classList.add("is-dragover");
-    });
+    }
   });
   ["dragleave", "dragend"].forEach(function (evt) {
     taHtml.addEventListener(evt, function () {
       taHtml.classList.remove("is-dragover");
     });
   });
-  taHtml.addEventListener("drop", function (e) {
+
+  document.addEventListener("dragover", function (e) {
+    if (e.dataTransfer && e.dataTransfer.types &&
+        Array.prototype.indexOf.call(e.dataTransfer.types, "Files") !== -1) {
+      e.preventDefault();
+      if (e.dataTransfer.dropEffect !== undefined) e.dataTransfer.dropEffect = "copy";
+    }
+  });
+
+  document.addEventListener("drop", function (e) {
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (!files || !files.length) return;
     e.preventDefault();
-    e.stopPropagation();
     taHtml.classList.remove("is-dragover");
-    var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try { applyImportedFile(String(reader.result || ""), file.name); }
-      catch (err) {
-        console.error("[Alfa-Code] Drop import failed:", err);
-        showToast("Could not import dropped file.", true);
-      }
-    };
-    reader.onerror = function () { showToast("Could not read the dropped file.", true); };
-    reader.readAsText(file);
+    readHtmlFile(files[0]);
   });
 
   /* ---------- Initial render ---------- */
   render();
-  console.log("[Alfa-Code] Editor initialized");
 })();
 </script>
 </body>
