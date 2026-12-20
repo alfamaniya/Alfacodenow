@@ -106,7 +106,7 @@
 
   function persist() {
     if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(function (global) {
+    saveTimer = setTimeout(function () {
       persistNow();
       saveTimer = null;
     }, 400);
@@ -374,20 +374,6 @@
     timer = setTimeout(render, 250);
   }
 
-  function dispatchEditorAction(name, context) {
-    window.AlfaCodeActions.run("editor", name, context).then(function (result) {
-      if (!result.ok) {
-        console.error("[Alfa-Code] Editor action failed:", result.error.code, result.error.message);
-      }
-    });
-  }
-
-  [taHtml, taCss, taJs].forEach(function (ta) {
-    ta.addEventListener("input", function () {
-      dispatchEditorAction("buffer-changed", { target: ta });
-    });
-  });
-
   function applyImportedFile(text, fileName) {
     var parts = splitHTML(text);
 
@@ -405,7 +391,7 @@
     if (parts.css) parts_list.push("CSS: " + parts.css.length + " chars");
     if (parts.js) parts_list.push("JS: " + parts.js.length + " chars");
     parts_list.push("HTML: " + parts.html.length + " chars");
-    if (/<(?:style|script)\\b/i.test(parts.html)) {
+    if (/<(?:style|script)\b/i.test(parts.html)) {
       parts_list.push("attributed or multiple Style/Script elements kept in HTML");
     }
     showToast(summary + parts_list.join(" · "));

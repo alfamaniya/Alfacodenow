@@ -16,7 +16,7 @@
   function readHtmlFile(file) {
     if (!file) return Promise.resolve({ imported: false, reason: "missing-file" });
 
-    var isHtml = /\\.html?$/i.test(file.name || "") ||
+    var isHtml = /\.html?$/i.test(file.name || "") ||
       file.type === "text/html" ||
       file.type === "application/xhtml+xml";
     if (!isHtml) {

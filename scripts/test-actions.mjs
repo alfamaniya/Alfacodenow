@@ -127,6 +127,10 @@ class FakeDOMParser {
   }
 }
 
+class FakeXMLSerializer {
+  serializeToString(node) { return String(node || ""); }
+}
+
 class FakeFileReader {
   readAsText(file) {
     this.result = file.text || "";
@@ -139,6 +143,7 @@ const actionSandbox = {
   document: fakeDocument,
   localStorage,
   DOMParser: FakeDOMParser,
+  XMLSerializer: FakeXMLSerializer,
   FileReader: FakeFileReader,
   console,
   setTimeout(callback, delay) {
