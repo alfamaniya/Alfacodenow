@@ -37,3 +37,10 @@ Edit component files under `src/` and JavaScript modules under `src/scripts/`. K
 ## Centralized color tokens
 
 All project UI colors and color-derived shadows are defined in `src/styles/tokens/colors.css`. The build includes this file in the web and standalone stylesheets and injects the same tokens into the sandboxed live preview so the default example uses the shared palette. Avoid adding literal UI colors elsewhere; add or reuse a token instead. User-authored preview content may define its own colors independently.
+
+
+## Automated versioning and browser cache
+
+The application release version is maintained in `package.json`. GitHub Actions adds its automatically increasing workflow run number and the UTC build timestamp to the header and document metadata.
+
+Each generated CSS and JavaScript asset receives its own short SHA-256 content hash in the URL (for example, `assets/app.js?v=<content-hash>`). A URL changes only when that asset's contents change, so unchanged assets remain browser-cacheable. The standalone HTML build embeds all CSS and JavaScript and remains fully usable offline without versioned external asset requests.

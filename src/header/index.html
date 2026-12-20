@@ -69,7 +69,17 @@
     flex: 0 0 auto;
   }
 
-.header-actions{
+.build-info{
+    flex: 0 0 auto;
+    color: var(--c-muted);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  .header-actions{
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
@@ -116,6 +126,7 @@
 
   @media (max-width: 640px){
     .brand{ font-size: 13px; letter-spacing: .1em; }
+    .build-info{ font-size: 9px; }
   }
   </style>
   <link rel="stylesheet" href="../styles/tokens/colors.css" />
@@ -134,6 +145,7 @@
   </svg>
   <header class="header" data-component-root="header">
     <span class="brand">Alfa-Code</span>
+    <span class="build-info" id="appBuildInfo" aria-label="Application version and last update">__APP_BUILD_INFO__</span>
 
     <div class="header-actions" role="toolbar" aria-label="Header actions">
       <button class="btn btn--header" type="button" aria-label="Undo" title="Undo">
