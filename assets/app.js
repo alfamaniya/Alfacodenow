@@ -5,6 +5,10 @@
   var main    = document.getElementById("main");
   var split   = document.getElementById("split");
   var splitDiv = document.getElementById("splitDivider");
+  var editorView = document.getElementById("editorView");
+  var settingsView = document.getElementById("settingsView");
+  var settingsNavButton = document.getElementById("settingsNavButton");
+  var backToEditorButton = document.getElementById("backToEditorButton");
 
   function load(key, fallback) {
     try {
@@ -341,6 +345,43 @@
     return tab.dataset.tab === savedTabName;
   })[0] || tabs[0];
   if (initialTab) activateTab(initialTab);
+
+  var dashboardNavButton = document.querySelector(".sidebar-nav:not(.sidebar-nav--bottom) a.active");
+
+  function showMainView(view) {
+    var showSettings = view === "settings";
+    if (!editorView || !settingsView) return;
+
+    editorView.hidden = showSettings;
+    settingsView.hidden = !showSettings;
+    editorView.setAttribute("aria-hidden", showSettings ? "true" : "false");
+    settingsView.setAttribute("aria-hidden", showSettings ? "false" : "true");
+
+    if (settingsNavButton) {
+      settingsNavButton.classList.toggle("active", showSettings);
+      if (showSettings) settingsNavButton.setAttribute("aria-current", "page");
+      else settingsNavButton.removeAttribute("aria-current");
+    }
+    if (dashboardNavButton) dashboardNavButton.classList.toggle("active", !showSettings);
+
+    if (showSettings) {
+      var settingsTitle = document.getElementById("settingsTitle");
+      if (settingsTitle) settingsTitle.focus();
+    }
+  }
+
+  if (settingsNavButton) {
+    settingsNavButton.addEventListener("click", function (event) {
+      event.preventDefault();
+      showMainView("settings");
+    });
+  }
+  if (backToEditorButton) {
+    backToEditorButton.addEventListener("click", function () {
+      showMainView("editor");
+    });
+  }
+  showMainView("editor");
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
