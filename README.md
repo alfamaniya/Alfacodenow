@@ -10,17 +10,19 @@
 
 Requires Node.js. No third-party packages are required.
 
+Run the build in automatic watch mode:
+
 ```bash
 node scripts/build.mjs
 ```
 
-For automatic rebuilding while you edit source files, start watch mode:
+This performs an initial build, then automatically regenerates all outputs whenever a source file under `src/` changes. Keep the command running while you work; press `Ctrl+C` to stop it.
+
+To perform only one build and exit:
 
 ```bash
-node scripts/build.mjs --watch
+node scripts/build.mjs --once
 ```
-
-Watch mode performs an initial build, then regenerates all outputs after changes to files under `src/`. It ignores generated output folders. Keep this command running while you work; press `Ctrl+C` to stop it.
 
 Generated outputs:
 
@@ -29,4 +31,4 @@ Generated outputs:
 - `assets/app.js` — generated application logic.
 - `dist/Alfa-Code-standalone.html` — single-file build with embedded CSS and JavaScript for offline testing.
 
-The standalone file has no external stylesheet or script dependencies. Edit component files under `src/` and JavaScript modules under `src/scripts/`, then run the build command to refresh all outputs, or keep watch mode running to rebuild automatically after each source change. The JavaScript bundle is assembled in this order: UI interactions, then editor/import/live preview.
+Edit component files under `src/` and JavaScript modules under `src/scripts/`. Watch mode monitors the source directories and ignores generated output folders, preventing rebuild loops. The JavaScript bundle is assembled in this order: UI interactions, then editor/import/live preview.
