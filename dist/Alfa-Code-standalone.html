@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Alfa-Code Layout</title>
 
-<style>/* Centralized project color and color-derived shadow tokens. */
+<style>
+/* Centralized project color and color-derived shadow tokens. */
 :root {
   --c-bg: #061a22;
   --c-panel: #0a2830;
@@ -25,9 +26,9 @@
   --c-border: #215b6c;
   --c-overlay: rgba(2, 12, 18, .72);
   --c-drawer-shadow: rgba(0, 0, 0, .65);
-  --c-shadow-toast: var(--c-shadow-toast);
-  --c-shadow-overlay: var(--c-shadow-overlay);
-  --c-shadow-deep: var(--c-shadow-deep);
+  --c-shadow-toast: rgba(0, 0, 0, .4);
+  --c-shadow-overlay: rgba(0, 0, 0, .35);
+  --c-shadow-deep: rgba(0, 0, 0, .7);
   --c-error: #c44;
   --c-error-text: #ffb3b3;
   --c-tint-02: rgba(69, 216, 232, .03);
@@ -49,7 +50,6 @@
       inset 0 var(--accent-w) 0 0 var(--c-turquoise),
       inset 0 var(--bs-neg) 0 0 var(--c-editor);
 }
-
 
   :root {
     --bs: 1px;
@@ -409,6 +409,53 @@
     background: var(--c-bg);
   }
 
+/* COMPONENT: SETTINGS: START */
+.settings-view{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  width:100%;
+  height:calc(100vh - var(--header-h) - var(--footer-h));
+  min-height:0;
+  overflow:auto;
+  padding:28px;
+  background:var(--c-bg);
+  color:var(--c-text);
+}
+.settings-view[hidden]{display:none!important;}
+.settings-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding-bottom:16px;
+  box-shadow:var(--sh-b-bottom);
+}
+.settings-title{
+  margin:0;
+  color:var(--c-turquoise);
+  font-size:20px;
+  letter-spacing:.08em;
+}
+.settings-description{
+  margin:0;
+  color:var(--c-muted);
+  font-size:13px;
+}
+.settings-placeholder{
+  padding:20px;
+  border-radius:var(--r-md);
+  background:var(--c-panel);
+  color:var(--c-muted);
+  box-shadow:var(--sh-b);
+  font-size:13px;
+}
+@media(max-width:640px){
+  .settings-view{padding:18px;}
+  .settings-header{align-items:flex-start;flex-direction:column;}
+}
+/* COMPONENT: SETTINGS: END */
+
   .pane{
     min-width: 0;
     display: flex;
@@ -741,6 +788,11 @@
 
 .sidebar--left.is-open  { --full-w: var(--left-w); }
 
+.sidebar-nav--bottom{
+    flex: 0 0 auto;
+    border-top: 1px solid var(--c-border);
+  }
+
 .sidebar-resizer--left{
     left: calc(var(--left-w) - 5px);
   }
@@ -883,6 +935,8 @@
   .tab{ padding: 8px 14px; }
 }
 /* COMPONENT: EDITOR: END */
+
+
 </style>
 </head>
 <body>
@@ -980,12 +1034,16 @@
       <li><a href="#" title="Projects"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-folder"/></svg><span class="nav-label">Projects</span></a></li>
       <li><a href="#" title="Analytics"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-chart-line"/></svg><span class="nav-label">Analytics</span></a></li>
       <li><a href="#" title="Reports"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-file-text"/></svg><span class="nav-label">Reports</span></a></li>
-      <li><a href="#" title="Settings"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="nav-label">Settings</span></a></li>
       <li><a href="#" title="Team"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-users"/></svg><span class="nav-label">Team</span></a></li>
       <li><a href="#" title="Files"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-files"/></svg><span class="nav-label">Files</span></a></li>
       <li><a href="#" title="Calendar"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-calendar"/></svg><span class="nav-label">Calendar</span></a></li>
       <li><a href="#" title="Automations"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-workflow"/></svg><span class="nav-label">Automations</span></a></li>
       <li><a href="#" title="Integrations"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-blocks"/></svg><span class="nav-label">Integrations</span></a></li>
+    </ul>
+    <ul class="sidebar-nav sidebar-nav--bottom" aria-label="Preferences">
+      <li><a href="#settings" id="settingsNavButton" title="Settings" aria-label="Settings" aria-controls="settingsView">
+        <svg class="icon nav-icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="nav-label">Settings</span>
+      </a></li>
     </ul>
   </aside>
   <div class="sidebar-resizer sidebar-resizer--left" id="leftResizer" role="separator" aria-orientation="vertical" aria-label="Resize left sidebar" tabindex="0" title="Drag to resize · Double-click to reset"></div>
@@ -1016,6 +1074,7 @@
 <!-- ==================== 3. RIGHT MENU: END ==================== -->
 
   <main class="main" id="main">
+    <div class="app-view" id="editorView">
     <div class="split" id="split">
       <!-- ==================== 4. CODE EDITOR: START ==================== -->
 <section class="pane left">
@@ -1078,6 +1137,25 @@
       </section>
       <!-- ==================== 5. CODE PREVIEW: END ==================== -->
     </div>
+    </div>
+
+    <!-- ==================== 7. SETTINGS PAGE: START ==================== -->
+<section class="settings-view" id="settingsView" aria-labelledby="settingsTitle" hidden>
+  <div class="settings-header">
+    <div>
+      <h1 class="settings-title" id="settingsTitle" tabindex="-1">Settings</h1>
+      <p class="settings-description">Manage your Alfa-Code workspace preferences.</p>
+    </div>
+    <button class="btn" id="backToEditorButton" type="button" aria-label="Back to editor">
+      <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>
+      <span>Back to Editor</span>
+    </button>
+  </div>
+  <div class="settings-placeholder">
+    Settings options will be added here.
+  </div>
+</section>
+<!-- ==================== 7. SETTINGS PAGE: END ==================== -->
   </main>
 
   <!-- ==================== 6. FOOTER: START ==================== -->
@@ -1103,6 +1181,10 @@
   var main    = document.getElementById("main");
   var split   = document.getElementById("split");
   var splitDiv = document.getElementById("splitDivider");
+  var editorView = document.getElementById("editorView");
+  var settingsView = document.getElementById("settingsView");
+  var settingsNavButton = document.getElementById("settingsNavButton");
+  var backToEditorButton = document.getElementById("backToEditorButton");
 
   function load(key, fallback) {
     try {
@@ -1439,6 +1521,43 @@
     return tab.dataset.tab === savedTabName;
   })[0] || tabs[0];
   if (initialTab) activateTab(initialTab);
+
+  var dashboardNavButton = document.querySelector(".sidebar-nav:not(.sidebar-nav--bottom) a.active");
+
+  function showMainView(view) {
+    var showSettings = view === "settings";
+    if (!editorView || !settingsView) return;
+
+    editorView.hidden = showSettings;
+    settingsView.hidden = !showSettings;
+    editorView.setAttribute("aria-hidden", showSettings ? "true" : "false");
+    settingsView.setAttribute("aria-hidden", showSettings ? "false" : "true");
+
+    if (settingsNavButton) {
+      settingsNavButton.classList.toggle("active", showSettings);
+      if (showSettings) settingsNavButton.setAttribute("aria-current", "page");
+      else settingsNavButton.removeAttribute("aria-current");
+    }
+    if (dashboardNavButton) dashboardNavButton.classList.toggle("active", !showSettings);
+
+    if (showSettings) {
+      var settingsTitle = document.getElementById("settingsTitle");
+      if (settingsTitle) settingsTitle.focus();
+    }
+  }
+
+  if (settingsNavButton) {
+    settingsNavButton.addEventListener("click", function (event) {
+      event.preventDefault();
+      showMainView("settings");
+    });
+  }
+  if (backToEditorButton) {
+    backToEditorButton.addEventListener("click", function () {
+      showMainView("editor");
+    });
+  }
+  showMainView("editor");
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
