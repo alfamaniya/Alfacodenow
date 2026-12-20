@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, watch } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -7,6 +7,7 @@ const read = p => readFileSync(resolve(root, p), "utf8");
 const write = (p, value) => { const f=resolve(root,p); mkdirSync(dirname(f),{recursive:true}); writeFileSync(f,value,"utf8"); };
 const components = [{"name":"header","path":"src/header/index.html","style":"<style data-component-styles=\"header\">","root":"<header class=\"header\" data-component-root=\"header\">","close":"</header>","comp":"<input type=\"file\" id=\"importFile\" class=\"visually-hidden\" accept=\".html,.htm,text/html\" data-component-companion=\"header\" />","start":"<!-- ==================== 1. HEADER: START ==================== -->","end":"<!-- ==================== 1. HEADER: END ==================== -->"},{"name":"left-menu","path":"src/left-menu/index.html","style":"<style data-component-styles=\"left-menu\">","root":"<aside class=\"sidebar sidebar--left\"","close":"</aside>","comp":"<div class=\"sidebar-resizer sidebar-resizer--left\" id=\"leftResizer\" role=\"separator\" aria-orientation=\"vertical\" aria-label=\"Resize left sidebar\" tabindex=\"0\" title=\"Drag to resize · Double-click to reset\"></div>","start":"<!-- ==================== 2. LEFT MENU: START ==================== -->","end":"<!-- ==================== 2. LEFT MENU: END ==================== -->"},{"name":"right-menu","path":"src/right-menu/index.html","style":"<style data-component-styles=\"right-menu\">","root":"<aside class=\"sidebar sidebar--right\" data-component-root=\"right-menu\"","close":"</aside>","comp":"<div class=\"sidebar-resizer sidebar-resizer--right\" id=\"rightResizer\" data-component-companion=\"right-menu\" role=\"separator\" aria-orientation=\"vertical\" aria-label=\"Resize right sidebar\" tabindex=\"0\" title=\"Drag to resize · Double-click to reset\"></div>","start":"<!-- ==================== 3. RIGHT MENU: START ==================== -->","end":"<!-- ==================== 3. RIGHT MENU: END ==================== -->"},{"name":"code-preview","path":"src/code-preview/index.html","style":"<style data-component-styles=\"code-preview\">","root":"<section class=\"pane right\" data-component-root=\"code-preview\">","close":"</section>","comp":null,"start":"      <!-- ==================== 5. CODE PREVIEW: START ==================== -->","end":"      <!-- ==================== 5. CODE PREVIEW: END ==================== -->"},{"name":"editor","path":"src/editor/index.html","style":"<style data-component-styles=\"editor\">","root":"<section class=\"pane left\" data-component-root=\"editor\">","close":"</section>","comp":null,"start":"<!-- ==================== 4. CODE EDITOR: START ==================== -->","end":"<!-- ==================== 4. CODE EDITOR: END ==================== -->"},{"name":"footer","path":"src/footer/index.html","style":"<style data-component-styles=\"footer\">","root":"<footer class=\"footer\" data-component-root=\"footer\">","close":"</footer>","comp":null,"start":"<!-- ==================== 6. FOOTER: START ==================== -->","end":"<!-- ==================== 6. FOOTER: END ==================== -->"}];
 function replaceMarked(s,a,b,v,label){const x=s.indexOf(a),y=s.indexOf(b,x+a.length);if(x<0||y<x||s.indexOf(a,x+a.length)>=0)throw Error("Invalid markers: "+label);return s.slice(0,x+a.length)+"\n"+v+"\n"+s.slice(y);}
+function build(){
 let html=read("src/app-shell.html"), css=read("src/styles/app.css");
 const js=["src/scripts/ui-interactions.js","src/scripts/editor.js"].map(read).join("\n\n");
 for(const c of components){
@@ -23,3 +24,54 @@ const standalone=html.replace('<link rel="stylesheet" href="assets/app.css" />',
 if(/<script[^>]+src=|<link[^>]+href=/i.test(standalone))throw Error("Standalone build has external dependencies.");
 write("index.html",html); write("assets/app.css",css+"\n"); write("assets/app.js",js+"\n"); write("dist/Alfa-Code-standalone.html",standalone);
 process.stdout.write("Built modular web output and offline standalone HTML.\n");
+}
+
+const watchMode = process.argv.includes("--watch");
+build();
+
+if (watchMode) {
+  const sourceDirectories = [
+    "src",
+    "src/header",
+    "src/footer",
+    "src/left-menu",
+    "src/right-menu",
+    "src/editor",
+    "src/code-preview",
+    "src/styles",
+    "src/scripts",
+  ];
+  let rebuildTimer;
+  let isBuilding = false;
+  let rebuildPending = false;
+
+  const rebuild = () => {
+    if (isBuilding) {
+      rebuildPending = true;
+      return;
+    }
+    isBuilding = true;
+    try {
+      build();
+    } catch (error) {
+      process.stderr.write("Build failed: " + error.message + "\n");
+    } finally {
+      isBuilding = false;
+      if (rebuildPending) {
+        rebuildPending = false;
+        rebuild();
+      }
+    }
+  };
+
+  for (const directory of sourceDirectories) {
+    watch(resolve(root, directory), { persistent: true }, (eventType, filename) => {
+      if (!filename || filename.toString().startsWith(".")) return;
+      clearTimeout(rebuildTimer);
+      rebuildTimer = setTimeout(rebuild, 150);
+    });
+  }
+
+  process.stdout.write("Watching source files. Press Ctrl+C to stop.\n");
+}
+
