@@ -1,5 +1,6 @@
 /* Centralized project color and color-derived shadow tokens. */
 :root {
+  --c-preview-canvas: #fff;
   --c-bg: #061a22;
   --c-panel: #0a2830;
   --c-panel-deep: #04141a;
