@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Alfa-Code Right Menu Component</title>
+<style data-component-styles="right-menu">
+.sidebar--right{
+    right: 0;
+    --rail-w: var(--right-rail);
+    background: linear-gradient(180deg, var(--c-drawer), var(--c-drawer-deep));
+    box-shadow: var(--sh-b-left);
+  }
+
+.sidebar--right.is-open { --full-w: var(--right-w); }
+
+.sidebar--right .sidebar-head{ justify-content: flex-end; }
+
+.sidebar-resizer--right{
+    right: calc(var(--right-w) - 5px);
+  }
+
+.sidebar-resizer--right::after{ left: 0; }
+
+@media (max-width: 768px){
+.sidebar--right.is-open{
+      border-radius: var(--r-md) 0 0 var(--r-md);
+      box-shadow:
+        var(--sh-b-left),
+        0 0 0 100vmax rgba(0, 0, 0, .35),
+        0 0 48px rgba(0, 0, 0, .7);
+    }
+}
+</style>
+</head>
+<body>
+<aside class="sidebar sidebar--right" data-component-root="right-menu" id="sidebarRight" aria-label="Right sidebar" tabindex="-1" aria-hidden="false">
+    <div class="sidebar-head">
+      <span class="sidebar-title">Menu</span>
+      <button class="btn btn--icon sidebar-toggle" id="rightToggle" type="button" aria-label="Expand right menu" aria-expanded="false" aria-controls="sidebarRight">
+        <svg class="icon" aria-hidden="true"><use href="#i-panel-right"/></svg>
+      </button>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="#" title="Home"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-house"/></svg><span class="nav-label">Home</span></a></li>
+      <li><a href="#" title="Messages"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-message-circle"/></svg><span class="nav-label">Messages</span></a></li>
+      <li><a href="#" title="Notifications"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="nav-label">Notifications</span></a></li>
+      <li><a href="#" title="Bookmarks"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span class="nav-label">Bookmarks</span></a></li>
+      <li><a href="#" title="Help"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-circle-question-mark"/></svg><span class="nav-label">Help</span></a></li>
+      <li><a href="#" title="Activity"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-activity"/></svg><span class="nav-label">Activity</span></a></li>
+      <li><a href="#" title="Favorites"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-star"/></svg><span class="nav-label">Favorites</span></a></li>
+      <li><a href="#" title="Archive"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-archive"/></svg><span class="nav-label">Archive</span></a></li>
+      <li><a href="#" title="Trash"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-trash-2"/></svg><span class="nav-label">Trash</span></a></li>
+      <li><a href="#" title="Log out"><svg class="icon nav-icon" aria-hidden="true"><use href="#i-log-out"/></svg><span class="nav-label">Log out</span></a></li>
+    </ul>
+  </aside>
+<div class="sidebar-resizer sidebar-resizer--right" id="rightResizer" data-component-companion="right-menu" role="separator" aria-orientation="vertical" aria-label="Resize right sidebar" tabindex="0" title="Drag to resize · Double-click to reset"></div>
+</body>
+</html>
