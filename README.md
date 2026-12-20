@@ -32,3 +32,8 @@ Generated outputs:
 - `dist/Alfa-Code-standalone.html` — single-file build with embedded CSS and JavaScript for offline testing.
 
 Edit component files under `src/` and JavaScript modules under `src/scripts/`. Keep project-wide color tokens in `src/styles/tokens/colors.css`; the build prepends this file to the shared stylesheet so both web and standalone outputs use the same color definitions. Watch mode monitors the source directories, including `src/styles/tokens/`, and ignores generated output folders, preventing rebuild loops. The JavaScript bundle is assembled in this order: UI interactions, then editor/import/live preview.
+
+
+## Centralized color tokens
+
+All project UI colors and color-derived shadows are defined in `src/styles/tokens/colors.css`. The build includes this file in the web and standalone stylesheets and injects the same tokens into the sandboxed live preview so the default example uses the shared palette. Avoid adding literal UI colors elsewhere; add or reuse a token instead. User-authored preview content may define its own colors independently.
