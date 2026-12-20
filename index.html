@@ -1054,6 +1054,7 @@
       current = w;
       root.style.setProperty(cssVar, w + "px");
       resizer.setAttribute("aria-valuenow", w);
+      resizer.setAttribute("aria-valuetext", w + " pixels");
     }
     function applyOpen(open) {
       isOpen = open;
@@ -1157,6 +1158,7 @@
     splitVal = v;
     split.style.setProperty("--split", v);
     splitDiv.setAttribute("aria-valuenow", Math.round(v));
+    splitDiv.setAttribute("aria-valuetext", Math.round(v) + " percent");
   }
   makeResizer(splitDiv, {
     percentOf: split,
@@ -1511,6 +1513,8 @@
 
     var previewScript = doc.createElement('script');
     previewScript.textContent =
+      "(function(){function textOf(v){try{if(typeof v==='string')return v;if(v&&v.stack)return v.stack;var j=JSON.stringify(v);return j===undefined?String(v):j;}catch(_){return String(v);}}" +
+      "['log','info','warn','error'].forEach(function(level){var original=console[level];console[level]=function(){var message=Array.prototype.map.call(arguments,textOf).join(' ').slice(0,1000);try{parent.postMessage({__alfaPreview:1,kind:'console',level:level,message:message},'*');}catch(_){}if(original)original.apply(console,arguments);};});})();" +
       "window.addEventListener('error',function(e){try{parent.postMessage({__alfaPreview:1,kind:'error',message:String(e.message||'Script error').slice(0,400)},'*');}catch(_){}});" +
       "window.addEventListener('unhandledrejection',function(e){var r=e.reason;var m=r&&r.message?r.message:r;try{parent.postMessage({__alfaPreview:1,kind:'error',message:String(m||'Unhandled promise rejection').slice(0,400)},'*');}catch(_){}});";
     doc.head.insertBefore(previewScript, doc.head.firstChild);
@@ -1531,8 +1535,19 @@
   window.addEventListener("message", function (event) {
     if (event.source !== frame.contentWindow) return;
     var data = event.data;
-    if (!data || data.__alfaPreview !== 1 || data.kind !== "error") return;
-    showToast("Preview error: " + String(data.message || "Script execution failed").slice(0, 300), true);
+    if (!data || data.__alfaPreview !== 1) return;
+
+    if (data.kind === "console") {
+      var level = ["log", "info", "warn", "error"].indexOf(data.level) !== -1
+        ? data.level
+        : "log";
+      console[level]("[Alfa-Code Preview]", String(data.message || "").slice(0, 1000));
+      return;
+    }
+
+    if (data.kind === "error") {
+      showToast("Preview error: " + String(data.message || "Script execution failed").slice(0, 300), true);
+    }
   });
 
   var timer = null;
@@ -1581,6 +1596,9 @@
     if (parts.css)  parts_list.push("CSS: " + parts.css.length + " chars");
     if (parts.js)   parts_list.push("JS: " + parts.js.length + " chars");
     parts_list.push("HTML: " + parts.html.length + " chars");
+    if (/<(?:style|script)\b/i.test(parts.html)) {
+      parts_list.push("attributed or multiple Style/Script elements kept in HTML");
+    }
     showToast(summary + parts_list.join(" · "));
   }
 
@@ -1695,7 +1713,9 @@
     persist();
     render();
     var message = "Pasted HTML split";
-    if ((parts.css || parts.js) && !cssAdded && !jsAdded) {
+    if (/<(?:style|script)\b/i.test(parts.html)) {
+      message += " — attributed or multiple Style/Script elements kept in HTML";
+    } else if ((parts.css || parts.js) && !cssAdded && !jsAdded) {
       message += " — duplicate CSS/JS blocks were not added again";
     }
     showToast(message);
