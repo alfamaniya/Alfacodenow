@@ -936,7 +936,6 @@
 }
 /* COMPONENT: EDITOR: END */
 
-
 </style>
 </head>
 <body>
@@ -1001,7 +1000,7 @@
         <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span class="btn-label">Import</span>
       </label>
 
-      <button class="btn btn--header" type="button" aria-label="Clear all tabs" title="Clear all tabs">
+      <button class="btn btn--header" id="clearBtn" type="button" aria-label="Clear editor content" title="Clear editor content">
         <svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg><span class="btn-label">Clear</span>
       </button>
       <button class="btn btn--header btn--header-sep" type="button" aria-label="Factory reset" title="Factory reset">
@@ -1174,15 +1173,329 @@
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
 <script>
-/* ============ UI interactions ============ */
-(function () {
+/* ============ Central Action Registry ============ */
+(function (global) {
   "use strict";
+
+  var NAME_PATTERN = /^[a-z][A-Za-z0-9-]*$/;
+  var groups = Object.create(null);
+  var actions = Object.create(null);
+
+  function validateName(value, label) {
+    if (typeof value !== "string" || !NAME_PATTERN.test(value)) {
+      throw new TypeError(label + " must start with a letter and contain only letters, numbers, or hyphens.");
+    }
+  }
+
+  function actionKey(group, name) {
+    return group + ":" + name;
+  }
+
+  function normalizeError(error) {
+    return {
+      code: "ACTION_FAILED",
+      message: error && typeof error.message === "string"
+        ? error.message
+        : String(error)
+    };
+  }
+
+  function registerGroup(name, handlers) {
+    validateName(name, "Action group name");
+    if (Object.prototype.hasOwnProperty.call(groups, name)) {
+      throw new Error("Action group already registered: " + name);
+    }
+
+    var source = handlers === undefined || handlers === null ? {} : handlers;
+    if (typeof source !== "object" || Array.isArray(source)) {
+      throw new TypeError("Action group handlers must be an object.");
+    }
+
+    var entries = Object.keys(source).map(function (actionName) {
+      validateName(actionName, "Action name");
+      if (typeof source[actionName] !== "function") {
+        throw new TypeError("Action handler must be a function: " + name + ":" + actionName);
+      }
+      return [actionName, source[actionName]];
+    });
+
+    groups[name] = true;
+    entries.forEach(function (entry) {
+      actions[actionKey(name, entry[0])] = entry[1];
+    });
+  }
+
+  function register(group, name, handler) {
+    validateName(group, "Action group name");
+    validateName(name, "Action name");
+
+    if (!Object.prototype.hasOwnProperty.call(groups, group)) {
+      throw new Error("Register the action group before adding actions: " + group);
+    }
+    if (typeof handler !== "function") {
+      throw new TypeError("Action handler must be a function: " + group + ":" + name);
+    }
+
+    var key = actionKey(group, name);
+    if (Object.prototype.hasOwnProperty.call(actions, key)) {
+      throw new Error("Action already registered: " + key);
+    }
+    actions[key] = handler;
+  }
+
+  function run(group, name, context) {
+    var key;
+    try {
+      validateName(group, "Action group name");
+      validateName(name, "Action name");
+      key = actionKey(group, name);
+    } catch (error) {
+      return Promise.resolve({
+        ok: false,
+        status: "rejected",
+        group: group,
+        name: name,
+        error: {
+          code: "INVALID_ACTION_REFERENCE",
+          message: error.message
+        }
+      });
+    }
+
+    if (!Object.prototype.hasOwnProperty.call(actions, key)) {
+      return Promise.resolve({
+        ok: false,
+        status: "rejected",
+        group: group,
+        name: name,
+        error: {
+          code: "ACTION_NOT_FOUND",
+          message: "Unknown action: " + key
+        }
+      });
+    }
+
+    var actionContext = context === undefined || context === null ? {} : context;
+    return Promise.resolve()
+      .then(function () {
+        return actions[key](actionContext);
+      })
+      .then(function (value) {
+        return {
+          ok: true,
+          status: "fulfilled",
+          group: group,
+          name: name,
+          value: value
+        };
+      }, function (error) {
+        return {
+          ok: false,
+          status: "rejected",
+          group: group,
+          name: name,
+          error: normalizeError(error)
+        };
+      });
+  }
+
+  global.AlfaCodeActions = Object.freeze({
+    version: 1,
+    registerGroup: registerGroup,
+    register: register,
+    run: run,
+    has: function (group, name) {
+      if (typeof group !== "string" || typeof name !== "string") return false;
+      return typeof actions[actionKey(group, name)] === "function";
+    }
+  });
+})(window);
+
+
+/* UI actions: navigation, tabs, dialogs, and interface-level behavior. */
+(function (global) {
+  "use strict";
+
+  var registry = global.AlfaCodeActions;
+  if (!registry) throw new Error("Action registry must load first.");
+
+  function activateTab(context) {
+    var tab = context && context.tab;
+    if (!tab || tab.nodeType !== 1 || !tab.dataset || !tab.dataset.tab) {
+      throw new TypeError("A valid code tab element is required.");
+    }
+
+    var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+    var panels = document.querySelectorAll(".tab-panel");
+
+    tabs.forEach(function (item) {
+      var isActive = item === tab;
+      item.classList.toggle("active", isActive);
+      item.setAttribute("aria-selected", isActive ? "true" : "false");
+      item.tabIndex = isActive ? 0 : -1;
+    });
+
+    panels.forEach(function (panel) {
+      panel.classList.remove("active");
+    });
+
+    var target = document.getElementById("panel-" + tab.dataset.tab);
+    if (target) target.classList.add("active");
+
+    try {
+      localStorage.setItem("alfa-code:active-tab", JSON.stringify(tab.dataset.tab));
+    } catch (error) {
+      console.warn("[Alfa-Code] Could not save preference: alfa-code:active-tab", error);
+    }
+
+    return { tab: tab.dataset.tab };
+  }
+
+  var dashboardNavButton = document && typeof document.querySelector === "function"
+    ? document.querySelector(".sidebar-nav:not(.sidebar-nav--bottom) a.active")
+    : null;
+
+  function showMainView(view) {
+    var showSettings = view === "settings";
+    var editorView = document.getElementById("editorView");
+    var settingsView = document.getElementById("settingsView");
+    var settingsNavButton = document.getElementById("settingsNavButton");
+
+    if (!editorView || !settingsView) {
+      throw new Error("The requested application views are not available.");
+    }
+
+    editorView.hidden = showSettings;
+    settingsView.hidden = !showSettings;
+    editorView.setAttribute("aria-hidden", showSettings ? "true" : "false");
+    settingsView.setAttribute("aria-hidden", showSettings ? "false" : "true");
+
+    if (settingsNavButton) {
+      settingsNavButton.classList.toggle("active", showSettings);
+      if (showSettings) settingsNavButton.setAttribute("aria-current", "page");
+      else settingsNavButton.removeAttribute("aria-current");
+    }
+    if (dashboardNavButton) dashboardNavButton.classList.toggle("active", !showSettings);
+
+    if (showSettings) {
+      var settingsTitle = document.getElementById("settingsTitle");
+      if (settingsTitle) settingsTitle.focus();
+    }
+
+    return { view: showSettings ? "settings" : "editor" };
+  }
+
+  function getSidebarController(context) {
+    var side = context && context.side;
+    if (side !== "left" && side !== "right") {
+      throw new TypeError("A sidebar side of 'left' or 'right' is required.");
+    }
+
+    var ui = global.AlfaCodeUI;
+    var controller = ui && ui.sidebars && ui.sidebars[side];
+    if (!controller) throw new Error("Sidebar controller is not ready: " + side);
+    return { side: side, controller: controller };
+  }
+
+  function requestClear() {
+    var activeTab = document.querySelector(".tab.active");
+    var tabName = activeTab && activeTab.dataset ? activeTab.dataset.tab : "";
+    if (["html", "css", "js"].indexOf(tabName) === -1) {
+      throw new Error("The active editor tab could not be identified.");
+    }
+    if (typeof global.confirm !== "function") {
+      throw new Error("Clear confirmation is not available in this browser.");
+    }
+
+    var clearActive = global.confirm(
+      "Clear only the active " + tabName.toUpperCase() +
+      " tab?\\n\\nChoose Cancel to clear all tabs."
+    );
+    var scope = "active";
+    if (!clearActive) {
+      var clearAll = global.confirm(
+        "Clear all HTML, CSS, and JavaScript tabs? This cannot be undone."
+      );
+      if (!clearAll) return { cleared: false, cancelled: true };
+      scope = "all";
+    }
+
+    return registry.run("editor", "clear", {
+      scope: scope,
+      tab: tabName
+    }).then(function (result) {
+      if (!result.ok) {
+        throw new Error(result.error && result.error.message
+          ? result.error.message
+          : "The editor could not be cleared.");
+      }
+      return result.value;
+    });
+  }
+
+  registry.registerGroup("ui", {
+    "activate-tab": activateTab,
+    "request-clear": requestClear,
+    "show-settings": function () { return showMainView("settings"); },
+    "show-editor": function () { return showMainView("editor"); },
+    "reveal-sidebar": function (context) {
+      var item = getSidebarController(context);
+      item.controller.reveal();
+      return { side: item.side, open: item.controller.isOpen(), pinned: false };
+    },
+    "toggle-sidebar": function (context) {
+      var item = getSidebarController(context);
+      item.controller.toggle();
+      return { side: item.side, open: item.controller.isOpen() };
+    },
+    "close-sidebar": function (context) {
+      var item = getSidebarController(context);
+      item.controller.close();
+      return { side: item.side, open: item.controller.isOpen() };
+    },
+    "close-open-sidebars": function () {
+      var ui = global.AlfaCodeUI;
+      if (!ui || !ui.sidebars) throw new Error("Sidebar controllers are not ready.");
+      var closed = [];
+      ["left", "right"].forEach(function (side) {
+        var controller = ui.sidebars[side];
+        if (controller && controller.isOpen()) {
+          controller.close();
+          closed.push(side);
+        }
+      });
+      return { closed: closed };
+    }
+  });
+
+  function initializeUIControllers() {
+    if (!document || typeof document.getElementById !== "function" || !document.documentElement) {
+      return false;
+    }
+
+    var requiredElements = [
+      "main", "split", "splitDivider",
+      "sidebarLeft", "sidebarRight",
+      "leftToggle", "rightToggle",
+      "leftResizer", "rightResizer"
+    ];
+    for (var i = 0; i < requiredElements.length; i++) {
+      if (!document.getElementById(requiredElements[i])) return false;
+    }
+
+
+  function runUIAction(name, context) {
+    return window.AlfaCodeActions.run("ui", name, context).then(function (result) {
+      if (!result.ok) {
+        console.error("[Alfa-Code] UI action failed:", result.error.code, result.error.message);
+      }
+      return result;
+    });
+  }
   var root    = document.documentElement;
   var main    = document.getElementById("main");
   var split   = document.getElementById("split");
   var splitDiv = document.getElementById("splitDivider");
-  var editorView = document.getElementById("editorView");
-  var settingsView = document.getElementById("settingsView");
   var settingsNavButton = document.getElementById("settingsNavButton");
   var backToEditorButton = document.getElementById("backToEditorButton");
 
@@ -1381,21 +1694,13 @@
       cancelClose();
       if (pinned) return;
       closeTimer = setTimeout(function () {
-        if (!pinned) applyOpen(false);
+        if (!pinned) runUIAction("close-sidebar", { side: side });
         closeTimer = null;
       }, 250);
     }
 
     toggle.addEventListener("click", function () {
-      cancelClose();
-      if (pinned) {
-        pinned = false;
-        applyOpen(false);
-        suppressHoverUntil = Date.now() + 500;
-      } else {
-        pinned = true;
-        applyOpen(true);
-      }
+      runUIAction("toggle-sidebar", { side: side });
     });
 
     sidebar.addEventListener("pointerenter", function (e) {
@@ -1403,7 +1708,7 @@
       if (isMobile()) return;
       if (Date.now() < suppressHoverUntil) return;
       cancelClose();
-      if (!isOpen) applyOpen(true);
+      if (!isOpen) runUIAction("reveal-sidebar", { side: side });
     });
     sidebar.addEventListener("pointerleave", function (e) {
       if (e.pointerType !== "mouse") return;
@@ -1434,6 +1739,18 @@
     resizer.setAttribute("aria-valuemax", opts.max);
 
     var controller = {
+      toggle: function () {
+        cancelClose();
+        if (pinned) {
+          pinned = false;
+          applyOpen(false);
+          suppressHoverUntil = Date.now() + 500;
+        } else {
+          pinned = true;
+          applyOpen(true);
+        }
+      },
+      reveal: function () { applyOpen(true); },
       open: function () { pinned = true; applyOpen(true); },
       close: function () { pinned = false; applyOpen(false); },
       isOpen: function () { return isOpen; },
@@ -1468,6 +1785,10 @@
     max: 560
   });
 
+  window.AlfaCodeUI = Object.freeze({
+    sidebars: Object.freeze({ left: leftSidebar, right: rightSidebar })
+  });
+
   var SPLIT_MIN = 15, SPLIT_MAX = 85, SPLIT_DEFAULT = 50;
   var splitVal = loadNumber("alfa-code:split", SPLIT_DEFAULT, SPLIT_MIN, SPLIT_MAX);
   function setSplit(percent) {
@@ -1491,81 +1812,52 @@
   splitDiv.setAttribute("aria-valuemax", SPLIT_MAX);
   setSplit(splitVal);
 
+  var clearButton = document.getElementById("clearBtn");
+  if (clearButton) {
+    clearButton.addEventListener("click", function () {
+      runUIAction("request-clear");
+    });
+  }
+
   var tabs   = Array.prototype.slice.call(document.querySelectorAll(".tab"));
   var panels = document.querySelectorAll(".tab-panel");
-  function activateTab(tab) {
-    tabs.forEach(function (t) {
-      var isActive = t === tab;
-      t.classList.toggle("active", isActive);
-      t.setAttribute("aria-selected", isActive ? "true" : "false");
-      t.tabIndex = isActive ? 0 : -1;
-    });
-    panels.forEach(function (p) { p.classList.remove("active"); });
-    var target = document.getElementById("panel-" + tab.dataset.tab);
-    if (target) target.classList.add("active");
-    save("alfa-code:active-tab", tab.dataset.tab);
-  }
   tabs.forEach(function (tab, index) {
-    tab.addEventListener("click", function () { activateTab(tab); });
+    tab.addEventListener("click", function () { runUIAction("activate-tab", { tab: tab }); });
     tab.addEventListener("keydown", function (e) {
       var next = null;
       if (e.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
       if (e.key === "ArrowLeft")  next = tabs[(index - 1 + tabs.length) % tabs.length];
       if (e.key === "Home")       next = tabs[0];
       if (e.key === "End")        next = tabs[tabs.length - 1];
-      if (next) { next.focus(); activateTab(next); e.preventDefault(); }
+      if (next) { next.focus(); runUIAction("activate-tab", { tab: next }); e.preventDefault(); }
     });
   });
   var savedTabName = load("alfa-code:active-tab", "html");
   var initialTab = tabs.filter(function (tab) {
     return tab.dataset.tab === savedTabName;
   })[0] || tabs[0];
-  if (initialTab) activateTab(initialTab);
-
-  var dashboardNavButton = document.querySelector(".sidebar-nav:not(.sidebar-nav--bottom) a.active");
-
-  function showMainView(view) {
-    var showSettings = view === "settings";
-    if (!editorView || !settingsView) return;
-
-    editorView.hidden = showSettings;
-    settingsView.hidden = !showSettings;
-    editorView.setAttribute("aria-hidden", showSettings ? "true" : "false");
-    settingsView.setAttribute("aria-hidden", showSettings ? "false" : "true");
-
-    if (settingsNavButton) {
-      settingsNavButton.classList.toggle("active", showSettings);
-      if (showSettings) settingsNavButton.setAttribute("aria-current", "page");
-      else settingsNavButton.removeAttribute("aria-current");
-    }
-    if (dashboardNavButton) dashboardNavButton.classList.toggle("active", !showSettings);
-
-    if (showSettings) {
-      var settingsTitle = document.getElementById("settingsTitle");
-      if (settingsTitle) settingsTitle.focus();
-    }
-  }
+  if (initialTab) runUIAction("activate-tab", { tab: initialTab });
 
   if (settingsNavButton) {
     settingsNavButton.addEventListener("click", function (event) {
       event.preventDefault();
-      showMainView("settings");
+      runUIAction("show-settings");
     });
   }
   if (backToEditorButton) {
     backToEditorButton.addEventListener("click", function () {
-      showMainView("editor");
+      runUIAction("show-editor");
     });
   }
-  showMainView("editor");
+  runUIAction("show-editor");
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
       if (rightSidebar.isOpen()) {
-        rightSidebar.close();
+        runUIAction("close-sidebar", { side: "right" });
         document.getElementById("rightToggle").focus();
       } else if (leftSidebar.isOpen()) {
-        leftSidebar.close();
+        runUIAction("close-sidebar", { side: "left" });
         document.getElementById("leftToggle").focus();
       }
     }
@@ -1574,28 +1866,61 @@
   document.addEventListener("pointerdown", function (e) {
     if (window.innerWidth > 768) return;
     if (e.target.closest && e.target.closest(".sidebar")) return;
-    if (leftSidebar.isOpen()) leftSidebar.close();
-    if (rightSidebar.isOpen()) rightSidebar.close();
+    runUIAction("close-open-sidebars");
   });
 
   window.addEventListener("resize", function () {
-    if (leftSidebar.isOpen() && window.innerWidth < 900) leftSidebar.close();
-    if (rightSidebar.isOpen() && window.innerWidth < 900) rightSidebar.close();
+    if (leftSidebar.isOpen() && window.innerWidth < 900) {
+      runUIAction("close-sidebar", { side: "left" });
+    }
+    if (rightSidebar.isOpen() && window.innerWidth < 900) {
+      runUIAction("close-sidebar", { side: "right" });
+    }
     reconcileSidebarWidths();
   });
-})();
+
+    return true;
+  }
+
+  initializeUIControllers();
+})(window);
 
 
-/* ============ Editor, Import, Paste & Live Preview ============ */
-(function () {
+/* Project actions: project lifecycle and project-level operations. */
+(function (global) {
+  "use strict";
+  if (!global.AlfaCodeActions) throw new Error("Action registry must load first.");
+  global.AlfaCodeActions.registerGroup("project", {});
+})(window);
+
+
+/* Settings actions: application preference and settings operations. */
+(function (global) {
+  "use strict";
+  if (!global.AlfaCodeActions) throw new Error("Action registry must load first.");
+  global.AlfaCodeActions.registerGroup("settings", {});
+})(window);
+
+
+/* UI controller logic and DOM event wiring are owned by actions/ui-actions.js.
+ * This file remains as a stable build entry point for the modular source layout.
+ */
+(function (global) {
+  "use strict";
+  if (!global.AlfaCodeActions) {
+    throw new Error("Action registry must load before UI interactions.");
+  }
+})(window);
+
+
+/* ============ Editor DOM bridge ============ */
+(function (global) {
   "use strict";
 
-  var frame   = document.getElementById("previewFrame");
-  var taHtml  = document.querySelector("#panel-html textarea");
-  var taCss   = document.querySelector("#panel-css textarea");
-  var taJs    = document.querySelector("#panel-js textarea");
-  var importBtn  = document.getElementById("importBtn");
-  var importFile = document.getElementById("importFile");
+  var frame = document.getElementById("previewFrame");
+  var taHtml = document.querySelector("#panel-html textarea");
+  var taCss = document.querySelector("#panel-css textarea");
+  var taJs = document.querySelector("#panel-js textarea");
 
   function showToast(msg, isError) {
     var container = document.getElementById("toastContainer");
@@ -1628,6 +1953,31 @@
     return;
   }
 
+  global.AlfaCodeEditorDOM = Object.freeze({
+    frame: frame,
+    html: taHtml,
+    css: taCss,
+    js: taJs,
+    showToast: showToast
+  });
+})(window);
+
+
+/* ============ Editor and Preview Actions ============ */
+(function (global) {
+  "use strict";
+
+  var dom = global.AlfaCodeEditorDOM;
+  if (!dom || !dom.frame || !dom.html || !dom.css || !dom.js) {
+    console.error("[Alfa-Code] Editor DOM bridge is not ready; actions were not registered.");
+    return;
+  }
+
+  var frame = dom.frame;
+  var taHtml = dom.html;
+  var taCss = dom.css;
+  var taJs = dom.js;
+  var showToast = dom.showToast;
   /* ---------- Default demo content ---------- */
   var PREVIEW_COLOR_TOKENS = "/* Centralized project color and color-derived shadow tokens. */\n:root {\n  --c-bg: #061a22;\n  --c-panel: #0a2830;\n  --c-panel-deep: #04141a;\n  --c-drawer: #0c2a35;\n  --c-drawer-deep: #040f14;\n  --c-editor: #082630;\n  --c-textarea: #041620;\n  --c-header-a: #061a22;\n  --c-header-b: #0d3845;\n  --c-turquoise: #45d8e8;\n  --c-turquoise-soft: #1faabb;\n  --c-glow: rgba(69, 216, 232, .42);\n  --c-glow-soft: rgba(69, 216, 232, .18);\n  --c-text: #d6f5fb;\n  --c-muted: #7fc0d0;\n  --c-border: #215b6c;\n  --c-overlay: rgba(2, 12, 18, .72);\n  --c-drawer-shadow: rgba(0, 0, 0, .65);\n  --c-shadow-toast: rgba(0, 0, 0, .4);\n  --c-shadow-overlay: rgba(0, 0, 0, .35);\n  --c-shadow-deep: rgba(0, 0, 0, .7);\n  --c-error: #c44;\n  --c-error-text: #ffb3b3;\n  --c-tint-02: rgba(69, 216, 232, .03);\n  --c-tint-05: rgba(69, 216, 232, .06);\n  --c-tint-06: rgba(69, 216, 232, .08);\n  --c-tint-09: rgba(69, 216, 232, .12);\n  --c-tint-14: rgba(69, 216, 232, .18);\n  --sh-b: inset 0 0 0 var(--bs) var(--c-border);\n  --sh-b-top: inset 0 var(--bs) 0 0 var(--c-border);\n  --sh-b-bottom: inset 0 var(--bs-neg) 0 0 var(--c-border);\n  --sh-b-left: inset var(--bs) 0 0 0 var(--c-border);\n  --sh-b-right: inset var(--bs-neg) 0 0 0 var(--c-border);\n  --sh-b-accent: inset 0 0 0 var(--bs) var(--c-turquoise-soft);\n  --sh-glow: 0 0 16px var(--c-glow);\n  --sh-glow-soft: 0 0 16px var(--c-glow-soft);\n  --sh-tab-active:\n      inset var(--bs) 0 0 0 var(--c-border),\n      inset var(--bs-neg) 0 0 0 var(--c-border),\n      inset 0 var(--accent-w) 0 0 var(--c-turquoise),\n      inset 0 var(--bs-neg) 0 0 var(--c-editor);\n}\n";
   var DEFAULT_HTML = [
@@ -1989,17 +2339,12 @@
     timer = setTimeout(render, 250);
   }
 
-  [taHtml, taCss, taJs].forEach(function (ta) {
-    ta.addEventListener("input", function () { schedule(); persist(); });
-  });
-
-  /* ---------- Import: apply a full HTML file's content ---------- */
   function applyImportedFile(text, fileName) {
     var parts = splitHTML(text);
 
     taHtml.value = parts.html || '';
-    taCss.value  = parts.css  || '';
-    taJs.value   = parts.js   || '';
+    taCss.value = parts.css || '';
+    taJs.value = parts.js || '';
     persist();
     render();
 
@@ -2008,73 +2353,19 @@
 
     var summary = "Imported" + (fileName ? " " + fileName : "") + " — ";
     var parts_list = [];
-    if (parts.css)  parts_list.push("CSS: " + parts.css.length + " chars");
-    if (parts.js)   parts_list.push("JS: " + parts.js.length + " chars");
+    if (parts.css) parts_list.push("CSS: " + parts.css.length + " chars");
+    if (parts.js) parts_list.push("JS: " + parts.js.length + " chars");
     parts_list.push("HTML: " + parts.html.length + " chars");
     if (/<(?:style|script)\b/i.test(parts.html)) {
       parts_list.push("attributed or multiple Style/Script elements kept in HTML");
     }
     showToast(summary + parts_list.join(" · "));
-  }
-
-  var MAX_IMPORT_FILE_BYTES = 10 * 1024 * 1024;
-
-  function readHtmlFile(file) {
-    if (!file) return;
-
-    var isHtml = /\.html?$/i.test(file.name || "") ||
-      file.type === "text/html" ||
-      file.type === "application/xhtml+xml";
-    if (!isHtml) {
-      showToast("Please import an HTML file (.html or .htm).", true);
-      return;
-    }
-
-    if (file.size > MAX_IMPORT_FILE_BYTES) {
-      showToast("The HTML file is larger than the 10 MB import limit.", true);
-      return;
-    }
-
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        applyImportedFile(String(reader.result || ""), file.name);
-      } catch (err) {
-        console.error("[Alfa-Code] Import failed:", err);
-        showToast("Import failed: " + (err && err.message ? err.message : "unknown error"), true);
-      }
+    return {
+      imported: true,
+      htmlLength: parts.html.length,
+      cssLength: parts.css.length,
+      jsLength: parts.js.length
     };
-    reader.onerror = function () {
-      console.error("[Alfa-Code] FileReader error:", reader.error);
-      showToast("Could not read the HTML file.", true);
-    };
-    reader.onabort = function () {
-      showToast("HTML file reading was cancelled.", true);
-    };
-
-    try {
-      reader.readAsText(file);
-    } catch (err) {
-      console.error("[Alfa-Code] FileReader could not start:", err);
-      showToast("Could not open the HTML file.", true);
-    }
-  }
-
-  if (importFile) {
-    importFile.addEventListener("change", function (e) {
-      var file = e.target.files && e.target.files[0];
-      if (file) readHtmlFile(file);
-      e.target.value = "";
-    });
-  }
-
-  if (importBtn && importFile) {
-    importBtn.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
-        e.preventDefault();
-        importBtn.click();
-      }
-    });
   }
 
   /* ---------- Paste: auto-split full HTML ---------- */
@@ -2096,25 +2387,18 @@
     return true;
   }
 
-  taHtml.addEventListener("paste", function (e) {
-    var cd = e.clipboardData || window.clipboardData;
-    if (!cd) return;
-    var text = cd.getData("text/plain");
-    if (!text || !looksLikeFullDocument(text)) return;
-
-    e.preventDefault();
-
+  function pasteHTMLDocument(text, selectionStart, selectionEnd) {
     var parts;
     try {
       parts = splitHTML(text);
     } catch (err) {
       console.error("[Alfa-Code] Paste parsing failed:", err);
       showToast("Could not process the pasted HTML document.", true);
-      return;
+      return { pasted: false };
     }
 
-    var start = taHtml.selectionStart;
-    var end = taHtml.selectionEnd;
+    var start = Number.isFinite(selectionStart) ? selectionStart : taHtml.selectionStart;
+    var end = Number.isFinite(selectionEnd) ? selectionEnd : taHtml.selectionEnd;
     var before = taHtml.value.substring(0, start);
     var after = taHtml.value.substring(end);
     var inserted = parts.html;
@@ -2134,42 +2418,265 @@
       message += " — duplicate CSS/JS blocks were not added again";
     }
     showToast(message);
-  });
+    return { pasted: true, htmlLength: inserted.length, cssAdded: cssAdded, jsAdded: jsAdded };
+  }
 
-  /* ---------- Drag & drop HTML files anywhere in the app ---------- */
-  taHtml.addEventListener("dragover", function (e) {
-    if (e.dataTransfer && e.dataTransfer.types &&
-        Array.prototype.indexOf.call(e.dataTransfer.types, "Files") !== -1) {
-      e.preventDefault();
-      taHtml.classList.add("is-dragover");
+  var registry = global.AlfaCodeActions;
+  if (!registry) throw new Error("Action registry must load before editor actions.");
+
+  registry.registerGroup("editor", {
+    "clear": function (context) {
+      var scope = context && context.scope;
+      var targets;
+      if (scope === "active") {
+        var tabName = context && context.tab;
+        var activeTarget = {
+          html: taHtml,
+          css: taCss,
+          js: taJs
+        }[tabName];
+        if (!activeTarget) throw new TypeError("A valid active editor tab is required.");
+        targets = [activeTarget];
+      } else if (scope === "all") {
+        targets = [taHtml, taCss, taJs];
+      } else {
+        throw new TypeError("Clear scope must be 'active' or 'all'.");
+      }
+
+      targets.forEach(function (target) {
+        target.value = "";
+      });
+
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      render();
+      var saved = flushPersist();
+      showToast(
+        scope === "all"
+          ? "All editor tabs cleared."
+          : (context.tab.toUpperCase() + " tab cleared.")
+      );
+      return {
+        cleared: true,
+        scope: scope,
+        tabs: scope === "all" ? ["html", "css", "js"] : [context.tab],
+        saved: saved
+      };
+    },
+    "buffer-changed": function () {
+      schedule();
+      persist();
+      return { scheduled: true, persisted: true };
+    },
+    "paste-html-document": function (context) {
+      if (!context || typeof context.text !== "string") {
+        throw new TypeError("Pasted HTML text is required.");
+      }
+      return pasteHTMLDocument(
+        context.text,
+        context.selectionStart,
+        context.selectionEnd
+      );
+    },
+    "import-html-document": function (context) {
+      if (!context || typeof context.text !== "string") {
+        throw new TypeError("Imported HTML text is required.");
+      }
+      return applyImportedFile(context.text, context.fileName);
     }
   });
-  ["dragleave", "dragend"].forEach(function (evt) {
-    taHtml.addEventListener(evt, function () {
-      taHtml.classList.remove("is-dragover");
+
+  function dispatchEditorAction(name, context) {
+    return registry.run("editor", name, context).then(function (result) {
+      if (!result.ok) {
+        console.error("[Alfa-Code] Editor action failed:", result.error.code, result.error.message);
+      }
+      return result;
+    });
+  }
+
+  [taHtml, taCss, taJs].forEach(function (ta) {
+    ta.addEventListener("input", function () {
+      dispatchEditorAction("buffer-changed", { target: ta });
     });
   });
 
-  document.addEventListener("dragover", function (e) {
-    if (e.dataTransfer && e.dataTransfer.types &&
-        Array.prototype.indexOf.call(e.dataTransfer.types, "Files") !== -1) {
-      e.preventDefault();
-      if (e.dataTransfer.dropEffect !== undefined) e.dataTransfer.dropEffect = "copy";
-    }
-  });
+  var htmlEditor = taHtml;
+  if (htmlEditor) {
+    htmlEditor.addEventListener("paste", function (event) {
+      var clipboard = event.clipboardData || global.clipboardData;
+      if (!clipboard) return;
 
-  document.addEventListener("drop", function (e) {
-    var files = e.dataTransfer && e.dataTransfer.files;
-    if (!files || !files.length) return;
-    e.preventDefault();
-    taHtml.classList.remove("is-dragover");
-    readHtmlFile(files[0]);
-  });
+      var text = clipboard.getData("text/plain");
+      if (!text || !looksLikeFullDocument(text)) return;
+
+      event.preventDefault();
+      return dispatchEditorAction("paste-html-document", {
+        text: text,
+        selectionStart: htmlEditor.selectionStart,
+        selectionEnd: htmlEditor.selectionEnd
+      });
+    });
+  }
 
   /* ---------- Initial render ---------- */
   render();
-})();
+})(window);
 
+
+/* File actions: HTML file validation, reading, and import events. */
+(function (global) {
+  "use strict";
+
+  var registry = global.AlfaCodeActions;
+  var dom = global.AlfaCodeEditorDOM;
+  if (!registry) throw new Error("Action registry must load first.");
+  if (!dom || !dom.html || typeof dom.showToast !== "function") {
+    throw new Error("Editor DOM bridge is not ready.");
+  }
+
+  var htmlEditor = dom.html;
+  var showToast = dom.showToast;
+  var MAX_IMPORT_FILE_BYTES = 10 * 1024 * 1024;
+
+  function readHtmlFile(file) {
+    if (!file) return Promise.resolve({ imported: false, reason: "missing-file" });
+
+    var isHtml = /\.html?$/i.test(file.name || "") ||
+      file.type === "text/html" ||
+      file.type === "application/xhtml+xml";
+    if (!isHtml) {
+      showToast("Please import an HTML file (.html or .htm).", true);
+      return Promise.resolve({ imported: false, reason: "invalid-type" });
+    }
+
+    if (file.size > MAX_IMPORT_FILE_BYTES) {
+      showToast("The HTML file is larger than the 10 MB import limit.", true);
+      return Promise.resolve({ imported: false, reason: "file-too-large" });
+    }
+
+    return new Promise(function (resolve) {
+      var reader;
+      try {
+        reader = new FileReader();
+      } catch (error) {
+        console.error("[Alfa-Code] FileReader could not start:", error);
+        showToast("Could not open the HTML file.", true);
+        resolve({ imported: false, reason: "reader-unavailable" });
+        return;
+      }
+
+      reader.onload = function () {
+        registry.run("editor", "import-html-document", {
+          text: String(reader.result || ""),
+          fileName: file.name
+        }).then(function (result) {
+          if (!result.ok) {
+            console.error("[Alfa-Code] Import failed:", result.error);
+            showToast(
+              "Import failed: " + (result.error && result.error.message ? result.error.message : "unknown error"),
+              true
+            );
+          }
+          resolve(result);
+        });
+      };
+
+      reader.onerror = function () {
+        console.error("[Alfa-Code] FileReader error:", reader.error);
+        showToast("Could not read the HTML file.", true);
+        resolve({ imported: false, reason: "read-error" });
+      };
+
+      reader.onabort = function () {
+        showToast("HTML file reading was cancelled.", true);
+        resolve({ imported: false, reason: "aborted" });
+      };
+
+      try {
+        reader.readAsText(file);
+      } catch (error) {
+        console.error("[Alfa-Code] FileReader could not start:", error);
+        showToast("Could not open the HTML file.", true);
+        resolve({ imported: false, reason: "read-start-failed" });
+      }
+    });
+  }
+
+  registry.registerGroup("file", {
+    "import-html": function (context) {
+      if (!context || !context.file) {
+        throw new TypeError("An HTML file is required.");
+      }
+      return readHtmlFile(context.file);
+    }
+  });
+
+  function dispatchFile(file) {
+    if (!file) return Promise.resolve(null);
+    return registry.run("file", "import-html", { file: file }).then(function (result) {
+      if (!result.ok) {
+        console.error("[Alfa-Code] File action failed:", result.error.code, result.error.message);
+      }
+      return result;
+    });
+  }
+
+  var importFile = document.getElementById("importFile");
+  var importButton = document.getElementById("importBtn");
+
+  if (importFile) {
+    importFile.addEventListener("change", function (event) {
+      var file = event.target.files && event.target.files[0];
+      var result = dispatchFile(file);
+      event.target.value = "";
+      return result;
+    });
+  }
+
+  if (importButton && importFile) {
+    importButton.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+        event.preventDefault();
+        importButton.click();
+      }
+    });
+  }
+
+  if (htmlEditor) {
+    htmlEditor.addEventListener("dragover", function (event) {
+      if (event.dataTransfer && event.dataTransfer.types &&
+          Array.prototype.indexOf.call(event.dataTransfer.types, "Files") !== -1) {
+        event.preventDefault();
+        htmlEditor.classList.add("is-dragover");
+      }
+    });
+
+    ["dragleave", "dragend"].forEach(function (eventName) {
+      htmlEditor.addEventListener(eventName, function () {
+        htmlEditor.classList.remove("is-dragover");
+      });
+    });
+  }
+
+  document.addEventListener("dragover", function (event) {
+    if (event.dataTransfer && event.dataTransfer.types &&
+        Array.prototype.indexOf.call(event.dataTransfer.types, "Files") !== -1) {
+      event.preventDefault();
+      if (event.dataTransfer.dropEffect !== undefined) event.dataTransfer.dropEffect = "copy";
+    }
+  });
+
+  document.addEventListener("drop", function (event) {
+    var files = event.dataTransfer && event.dataTransfer.files;
+    if (!files || !files.length) return;
+    event.preventDefault();
+    if (htmlEditor) htmlEditor.classList.remove("is-dragover");
+    return dispatchFile(files[0]);
+  });
+})(window);
 
 </script>
 
