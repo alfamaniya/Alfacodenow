@@ -166,6 +166,7 @@
 
     var target = document.getElementById("panel-" + tab.dataset.tab);
     if (target) target.classList.add("active");
+    if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.refresh();
 
     try {
       localStorage.setItem("alfa-code:active-tab", JSON.stringify(tab.dataset.tab));
@@ -1233,6 +1234,7 @@
 
     var cssAdded = appendExtractedBlock(taCss, parts.css);
     var jsAdded = appendExtractedBlock(taJs, parts.js);
+    if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.syncFromBuffers();
 
     persist();
     render();
@@ -1271,6 +1273,7 @@
       targets.forEach(function (target) {
         target.value = "";
       });
+      if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.syncFromBuffers();
 
       if (timer) {
         clearTimeout(timer);
@@ -1503,3 +1506,28 @@
   });
 })(window);
 
+
+﻿(function (global) {
+  "use strict";
+
+  global.AlfaCodeSimpleEditor = {
+    getValue: function (textarea) {
+      return textarea.value;
+    },
+    setValue: function (textarea, value) {
+      textarea.value = value;
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  };
+})(window);
+
+
+(function(global){"use strict";var editors={},mode="simple",ready=false;try{mode=localStorage.getItem("alfa-code:editor-mode")||"simple"}catch(e){}
+function sync(){Object.keys(editors).forEach(function(k){var x=editors[k];if(x.view&&x.view.state.doc.toString()!==x.ta.value)x.view.dispatch({changes:{from:0,to:x.view.state.doc.length,insert:x.ta.value}})})}
+function label(){var b=document.getElementById("editorEngineSwitch"),l=document.getElementById("editorEngineSwitchLabel");if(!b)return;var cm=mode==="codemirror";if(l)l.textContent=cm?"CodeMirror":"Simple";b.setAttribute("aria-pressed",String(cm));b.setAttribute("aria-label","Switch to "+(cm?"Simple Editor":"CodeMirror"));b.title="Editor engine: "+(cm?"CodeMirror 6":"Simple Editor")}
+function setMode(next){if(next!=="simple"&&next!=="codemirror")return false;if(next==="codemirror"&&!global.AlfaCodeCodeMirror){console.error("[Alfa-Code] CodeMirror bundle unavailable");next="simple"}sync();mode=next;try{localStorage.setItem("alfa-code:editor-mode",mode)}catch(e){}Object.keys(editors).forEach(function(k){var x=editors[k];x.ta.hidden=mode==="codemirror";x.host.hidden=mode!=="codemirror";if(mode==="codemirror"&&x.view)x.view.requestMeasure()});label();document.dispatchEvent(new CustomEvent("alfa-editor-mode-changed",{detail:{mode:mode}}));return true}
+function refresh(){if(mode==="codemirror")Object.keys(editors).forEach(function(k){if(editors[k].view)editors[k].view.requestMeasure()})}
+function init(){if(ready)return;ready=true;var ids={html:"panel-html",css:"panel-css",js:"panel-js"};Object.keys(ids).forEach(function(k){var p=document.getElementById(ids[k]),ta=p&&p.querySelector("textarea");if(!ta)return;var host=document.createElement("div");host.className="cm-editor-host";host.hidden=true;p.appendChild(host);editors[k]={ta:ta,host:host,view:null};ta.addEventListener("input",function(){var v=editors[k].view;if(v&&v.state.doc.toString()!==ta.value)v.dispatch({changes:{from:0,to:v.state.doc.length,insert:ta.value}})})});
+if(global.AlfaCodeCodeMirror)Object.keys(editors).forEach(function(k){var x=editors[k];x.view=global.AlfaCodeCodeMirror.create(x.host,k,x.ta.value,function(v){x.ta.value=v;x.ta.dispatchEvent(new Event("input",{bubbles:true}))})});
+var b=document.getElementById("editorEngineSwitch");if(b)b.addEventListener("click",function(){setMode(mode==="simple"?"codemirror":"simple")});setMode(mode)}
+global.AlfaCodeEditorManager={init:init,setMode:setMode,getMode:function(){return mode},syncFromBuffers:sync,refresh:refresh};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})(window);
