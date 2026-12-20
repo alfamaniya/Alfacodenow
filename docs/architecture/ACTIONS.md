@@ -2,9 +2,9 @@
 
 ## Purpose
 
-The action layer is the implementation layer for operations triggered by application controls and events. Component markup and the existing UI must remain unchanged during architecture-only migrations.
+The action layer owns the operations triggered by application controls and events. Component markup and the existing UI must remain unchanged during architecture-only migrations.
 
-Event listeners may remain in a thin controller/adapter when needed to collect DOM events and context. They must dispatch to an action and must not retain the operation's business logic or delegate the operation back to a legacy runtime implementation.
+Event listeners may live in the relevant action module when that module owns the corresponding behavior. A separate controller may remain only as a thin adapter for event capture and context collection; it must not contain business logic or forward an operation to a legacy runtime implementation.
 
 ## Registry contract
 
@@ -52,17 +52,17 @@ Expected error codes are `INVALID_ACTION_REFERENCE`, `ACTION_NOT_FOUND`, and `AC
 
 | Group | Responsibility |
 | --- | --- |
-| `ui` | Navigation, tabs, sidebars, dialogs, and interface-level behavior |
-| `editor` | Editor buffers, preview, paste, undo/redo, and editing operations |
+| `ui` | Navigation, tabs, sidebars, resizing, and interface-level behavior |
+| `editor` | Editor buffers, preview, paste, document import application, undo/redo, and editing operations |
 | `file` | Import, export, download, and file I/O |
 | `project` | Project lifecycle and project-level operations |
 | `settings` | Application preferences and settings operations |
 
-## Registered actions at baseline
+## Registered actions at migration baseline
 
-The following 10 actions are registered on `main` at baseline commit `8124ddd013a86da7b61caa716b3ec43d71de213e`.
+The following **11 actions** are registered on `main` at code migration commit `32abbed8dbe5099305b3aeaa0155aa379caba42e`.
 
-### UI
+### UI — 7 actions
 
 - `ui:activate-tab`
 - `ui:show-settings`
@@ -72,56 +72,62 @@ The following 10 actions are registered on `main` at baseline commit `8124ddd013
 - `ui:close-sidebar`
 - `ui:close-open-sidebars`
 
-### Editor
+### Editor — 3 actions
 
 - `editor:buffer-changed`
 - `editor:paste-html-document`
+- `editor:import-html-document`
 
-### File
+### File — 1 action
 
 - `file:import-html`
 
-The `project` and `settings` groups are registered and empty.
+The `project` and `settings` groups are registered but empty.
 
-## Migration status at baseline
+## Migration status
 
-Registration and execution are not the same as complete migration. The current implementation has the following boundaries:
+The following operations now live in their respective action modules:
 
-| Area | Action-module responsibility | Logic still outside the action module |
+| Area | Current owner | Responsibility |
 | --- | --- | --- |
-| Tabs and view navigation | Implements tab state and view switching | DOM event binding remains in `ui-interactions.js` |
-| Sidebar open/close/reveal | Dispatches to named actions | Sidebar state/controller behavior remains in `ui-interactions.js` |
-| Editor input | Receives `editor:buffer-changed` | Preview scheduling and persistence are delegated to `AlfaCodeEditorRuntime` in `editor.js` |
-| Full-document paste | Owns the Paste event listener and action registration | HTML parsing, insertion, persistence, and rendering are delegated to `AlfaCodeEditorRuntime` |
-| HTML import | Owns file-picker/drop listeners and the action registration | FileReader, validation, parsing, editor updates, persistence, and rendering are delegated to `AlfaCodeEditorRuntime` |
-| Resize behavior | No complete resize action yet | Sidebar controllers, width reconciliation, pointer/keyboard resizing, and split resizing remain in `ui-interactions.js` |
+| Tabs and view navigation | `actions/ui-actions.js` | Tab activation, keyboard tab navigation, Settings navigation, and returning to the editor |
+| Sidebar behavior | `actions/ui-actions.js` | Sidebar controllers, open/close/pin/reveal behavior, hover timers, responsive close behavior, and mobile outside-tap handling |
+| Sidebar resizing | `actions/ui-actions.js` | Pointer, keyboard, and double-click resizing, width limits, and persisted dimensions |
+| Editor/Preview divider | `actions/ui-actions.js` | Pointer/keyboard resizing, bounds, and persisted split ratio |
+| Editor input | `actions/editor-actions.js` | Input event handling, preview scheduling, and persistence |
+| Preview | `actions/editor-actions.js` | Document construction, iframe rendering, preview errors, and console/message forwarding |
+| Paste | `actions/editor-actions.js` | Full-document detection, HTML/CSS/JS splitting, insertion at the selected range, duplicate-block prevention, persistence, rendering, and notifications |
+| Applying an imported document | `actions/editor-actions.js` | HTML/CSS/JS extraction, editor buffer updates, persistence, rendering, tab selection, and notifications |
+| Reading/importing a file | `actions/file-actions.js` | File type/size validation, FileReader lifecycle, file-picker/keyboard/drop listeners, and dispatch to the editor document-import action |
 
-The `editor.js` file also owns preview construction, rendering, storage behavior, HTML splitting, and preview messaging. These are migration targets, not responsibilities that should remain in a permanent legacy runtime bridge.
+### Remaining bridge and compatibility files
 
-## Target architecture
+- `src/scripts/editor.js` is a narrow DOM bridge. It exposes the editor textareas, preview iframe, and toast helper through `window.AlfaCodeEditorDOM`; it does not own preview, persistence, parsing, Paste, or file-import behavior.
+- `src/scripts/ui-interactions.js` is a compatibility entry point retained for the existing build layout. It contains no UI controllers or event handlers; those are now in `actions/ui-actions.js`.
+- `project` and `settings` remain empty action groups because corresponding project lifecycle and preferences operations have not yet been implemented.
+- UI controls that are still unimplemented (Undo, Redo, Download, Clear, Reset, Search, Help, header Settings, and Preview actions) are not made functional by the action registry.
+
+## Target architecture principles
 
 1. **Action modules own operations.** Parsing, validation, state transitions, persistence decisions, rendering requests, and user-facing operation outcomes belong in an appropriate action group.
-2. **Adapters own event capture only.** A thin adapter may read the relevant DOM event, identify the control, and dispatch an action with a small context object.
-3. **Runtime bridges stay narrow.** A bridge may expose stable DOM references or low-level browser primitives where unavoidable. It must not expose legacy business operations such as `readHtmlFile`, `pasteHTMLDocument`, or a generic `persist`/preview implementation that action modules merely call.
-4. **Shared behavior has one owner.** If editor and file workflows need a shared parser or buffer operation, define one explicit editor action/service and test its contract rather than duplicating the behavior.
-5. **No UI redesign.** Existing HTML, IDs, classes, dimensions, styles, order, and visual behavior are preserved unless the user explicitly approves a UI change.
+2. **DOM access stays explicit.** Where an action needs stable UI nodes, use a small documented DOM bridge instead of a legacy object containing business methods.
+3. **Shared behavior has one owner.** If editor and file workflows need a shared parser or buffer operation, use one explicit editor action/service rather than duplicating behavior.
+4. **No UI redesign.** Existing HTML, IDs, classes, dimensions, styles, order, and visual behavior are preserved unless the user explicitly approves a UI change.
+5. **No inactive-control scope creep.** Do not activate placeholder controls merely as part of moving existing behavior.
 
-## Completion criteria
+## Completion and verification criteria
 
-An operation is fully migrated only when:
+An operation is considered migrated when:
 
-- The action module contains the operation's implementation.
-- Legacy controllers contain only event capture/adapter code for that operation.
-- No action simply forwards the operation to the old runtime implementation.
+- Its implementation lives in the appropriate action module.
+- No legacy controller retains or forwards its business operation.
 - The action is covered by focused automated tests.
 - Modular and standalone builds pass.
-- Existing user-visible behavior is preserved; browser verification is recorded separately when available.
+- Existing user-visible behavior is preserved.
+- Browser verification is recorded separately and only after actual browser testing.
 
+GitHub Actions run `50662530379` for code commit `32abbed8dbe5099305b3aeaa0155aa379caba42e` passed:
+- Modular and standalone build validation.
+- Action registry and editor/file action tests.
 
-## Verification after migration
-
-The migration to baseline commit `32abbed8dbe5099305b3aeaa0155aa379caba42e` passed GitHub Actions run `50662530379`:
-- Modular and standalone builds: passed.
-- Action registry and editor/file tests: passed.
-
-The CI suite verifies build generation and automated action contracts. It does not constitute manual browser-level regression testing. Pointer/touch/keyboard interaction, responsive layouts, real file selection, iframe behavior, and LocalStorage recovery still require browser acceptance tests.
+This verifies the automated build and test workflow, not manual browser behavior. Pointer/touch/keyboard interaction, responsive layouts, real file selection, iframe behavior, and LocalStorage recovery still require browser acceptance tests.
