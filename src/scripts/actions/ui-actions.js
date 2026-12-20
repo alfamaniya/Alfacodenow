@@ -83,8 +83,45 @@
     return { side: side, controller: controller };
   }
 
+  function requestClear() {
+    var activeTab = document.querySelector(".tab.active");
+    var tabName = activeTab && activeTab.dataset ? activeTab.dataset.tab : "";
+    if (["html", "css", "js"].indexOf(tabName) === -1) {
+      throw new Error("The active editor tab could not be identified.");
+    }
+    if (typeof global.confirm !== "function") {
+      throw new Error("Clear confirmation is not available in this browser.");
+    }
+
+    var clearActive = global.confirm(
+      "Clear only the active " + tabName.toUpperCase() +
+      " tab?\\n\\nChoose Cancel to clear all tabs."
+    );
+    var scope = "active";
+    if (!clearActive) {
+      var clearAll = global.confirm(
+        "Clear all HTML, CSS, and JavaScript tabs? This cannot be undone."
+      );
+      if (!clearAll) return { cleared: false, cancelled: true };
+      scope = "all";
+    }
+
+    return registry.run("editor", "clear", {
+      scope: scope,
+      tab: tabName
+    }).then(function (result) {
+      if (!result.ok) {
+        throw new Error(result.error && result.error.message
+          ? result.error.message
+          : "The editor could not be cleared.");
+      }
+      return result.value;
+    });
+  }
+
   registry.registerGroup("ui", {
     "activate-tab": activateTab,
+    "request-clear": requestClear,
     "show-settings": function () { return showMainView("settings"); },
     "show-editor": function () { return showMainView("editor"); },
     "reveal-sidebar": function (context) {
@@ -460,6 +497,13 @@
   splitDiv.setAttribute("aria-valuemin", SPLIT_MIN);
   splitDiv.setAttribute("aria-valuemax", SPLIT_MAX);
   setSplit(splitVal);
+
+  var clearButton = document.getElementById("clearBtn");
+  if (clearButton) {
+    clearButton.addEventListener("click", function () {
+      runUIAction("request-clear");
+    });
+  }
 
   var tabs   = Array.prototype.slice.call(document.querySelectorAll(".tab"));
   var panels = document.querySelectorAll(".tab-panel");

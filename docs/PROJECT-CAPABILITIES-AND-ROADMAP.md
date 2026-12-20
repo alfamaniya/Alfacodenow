@@ -15,7 +15,7 @@
 
 ## 1. Current capabilities
 
-The following 41 capabilities are present in source. This inventory is not a claim of browser verification.
+The following 42 capabilities are present in source. This inventory is not a claim of browser verification.
 
 ### 1.1 Code editing
 
@@ -47,15 +47,16 @@ The following 41 capabilities are present in source. This inventory is not a cla
 18. Validating the input file type.
 19. Enforcing a 10 MB import size limit.
 20. Showing import success and failure notifications.
+21. Clearing only the active editor tab or all three tabs after confirmation.
 
 > Extraction is intentionally limited. It does not guarantee lossless handling of every HTML construct, script type, script attribute, execution location, or dependency.
 
 ### 1.4 Persistence
 
-21. Automatically saving HTML, CSS, and JavaScript content to LocalStorage.
-22. Restoring saved editor content from LocalStorage at application startup or reload.
-23. Debouncing persistence writes.
-24. Handling storage failures and showing a warning.
+22. Automatically saving HTML, CSS, and JavaScript content to LocalStorage.
+23. Restoring saved editor content from LocalStorage at application startup or reload.
+24. Debouncing persistence writes.
+25. Handling storage failures and showing a warning.
 
 ### 1.5 UI and navigation interactions
 
@@ -89,7 +90,6 @@ The following controls are present in the interface but have no implemented acti
 - Undo
 - Redo
 - Download
-- Clear
 - Reset
 - Search
 - Help
@@ -126,8 +126,8 @@ Priorities below describe recommended future work. They must not be interpreted 
    - Ensure neither action discards editor content.
    - Preserve automatic preview updates unless separately approved.
 
-4. **Clear and Reset**
-   - Define the difference between clearing editor content and restoring the default sample.
+4. **Reset**
+   - Define the difference between restoring the default sample and clearing editor content.
    - Provide a recovery strategy where data loss is possible.
    - Preserve the current visual design.
 
@@ -199,7 +199,7 @@ src/scripts/actions/
 ```
 
 - `index.js` exposes `window.AlfaCodeActions` with `registerGroup`, `register`, `run`, and `has`.
-- **11 actions are currently registered**: 7 in `ui`, 3 in `editor`, and 1 in `file`.
+- **13 actions are currently registered**: 8 in `ui`, 4 in `editor`, and 1 in `file`.
 - The `project` and `settings` groups are registered but currently empty.
 - The existence of a registered action does not mean that all of its business logic has migrated out of the legacy controller.
 
@@ -208,12 +208,14 @@ src/scripts/actions/
 | Action | Current status |
 | --- | --- |
 | `ui:activate-tab` | Complete handler and tab keyboard/click wiring are in `ui-actions.js`. |
+| `ui:request-clear` | Clear confirmation and dispatch for the active tab or all tabs are in `ui-actions.js`. |
 | `ui:show-settings` | Complete handler and Settings navigation wiring are in `ui-actions.js`. |
 | `ui:show-editor` | Complete handler and Back to Editor wiring are in `ui-actions.js`. |
 | `ui:toggle-sidebar` | Handler and sidebar state/controller behavior are in `ui-actions.js`. |
 | `ui:reveal-sidebar` | Handler and hover reveal behavior are in `ui-actions.js`. |
 | `ui:close-sidebar` | Handler and close behavior are in `ui-actions.js`. |
 | `ui:close-open-sidebars` | Handler and mobile outside-tap behavior are in `ui-actions.js`. |
+| `editor:clear` | Clears the selected editor tab or all tabs, updates Preview, and persists immediately. |
 | `editor:buffer-changed` | Complete action schedules preview and persistence in `editor-actions.js`. |
 | `editor:paste-html-document` | Complete action parses, inserts, persists, and renders from `editor-actions.js`. |
 | `editor:import-html-document` | Complete action applies parsed document contents in `editor-actions.js`. |
@@ -226,7 +228,7 @@ src/scripts/actions/
 - Sidebar state/controllers, width reconciliation, pointer/keyboard resizers, Editor/Preview split resizing, tabs, Settings navigation, Escape handling, and responsive event wiring now live in `src/scripts/actions/ui-actions.js`.
 - `src/scripts/editor.js` is a narrow DOM bridge that exposes editor elements, preview frame, and toast display to the action layer.
 - `src/scripts/ui-interactions.js` is retained as a build-compatible entry point and contains no controller or event-handler implementation.
-- The `project` and `settings` action groups remain empty. The unimplemented controls in section 2 remain unimplemented.
+- The `project` and `settings` action groups remain empty. Clear is now implemented; the remaining unimplemented controls in section 2 remain unimplemented.
 
 **Migration definition:** an action is considered fully migrated only when its operation is implemented in the appropriate action module. A thin DOM/event adapter may remain, but it must not retain the business operation or simply forward it to a legacy runtime method.
 
@@ -243,4 +245,4 @@ For each migration or roadmap item:
 7. Record status as **Implemented**, **Source-present**, **Browser-verified**, **Needs testing**, or **Blocked**.
 8. Commit each completed unit to the agreed branch and record its commit reference.
 
-The latest GitHub Actions run for the migration commit (`50662530379`) passed both the modular/standalone build validation and the action registry tests. This is automated CI verification, not a substitute for end-to-end browser testing. No manual browser verification is claimed for the 41 capabilities or the migrated interactions.
+The latest GitHub Actions run for the migration commit (`50662530379`) passed both the modular/standalone build validation and the action registry tests. This is automated CI verification, not a substitute for end-to-end browser testing. No manual browser verification is claimed for the 42 capabilities or the migrated interactions.

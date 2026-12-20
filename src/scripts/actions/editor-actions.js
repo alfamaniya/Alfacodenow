@@ -460,6 +460,46 @@
   if (!registry) throw new Error("Action registry must load before editor actions.");
 
   registry.registerGroup("editor", {
+    "clear": function (context) {
+      var scope = context && context.scope;
+      var targets;
+      if (scope === "active") {
+        var tabName = context && context.tab;
+        var activeTarget = {
+          html: taHtml,
+          css: taCss,
+          js: taJs
+        }[tabName];
+        if (!activeTarget) throw new TypeError("A valid active editor tab is required.");
+        targets = [activeTarget];
+      } else if (scope === "all") {
+        targets = [taHtml, taCss, taJs];
+      } else {
+        throw new TypeError("Clear scope must be 'active' or 'all'.");
+      }
+
+      targets.forEach(function (target) {
+        target.value = "";
+      });
+
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      render();
+      var saved = flushPersist();
+      showToast(
+        scope === "all"
+          ? "All editor tabs cleared."
+          : (context.tab.toUpperCase() + " tab cleared.")
+      );
+      return {
+        cleared: true,
+        scope: scope,
+        tabs: scope === "all" ? ["html", "css", "js"] : [context.tab],
+        saved: saved
+      };
+    },
     "buffer-changed": function () {
       schedule();
       persist();

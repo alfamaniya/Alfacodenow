@@ -53,6 +53,8 @@ assert.equal(sidebarState.left, false);
 sidebarState.left = true;
 sidebarState.right = true;
 assert.equal((await actions.run("ui", "close-open-sidebars")).value.closed.length, 2);
+assert.equal(actions.has("ui", "request-clear"), true);
+
 
 function makeElement() {
   return {
@@ -158,6 +160,26 @@ runInNewContext(read("../src/scripts/actions/editor-actions.js"), actionSandbox)
 assert.equal(actions.has("editor", "buffer-changed"), true);
 assert.equal(actions.has("editor", "paste-html-document"), true);
 assert.equal(actions.has("editor", "import-html-document"), true);
+assert.equal(actions.has("editor", "clear"), true);
+
+htmlEditor.value = "clear html";
+cssEditor.value = "keep css";
+jsEditor.value = "keep js";
+const clearActiveResult = await actions.run("editor", "clear", {
+  scope: "active",
+  tab: "html"
+});
+assert.equal(clearActiveResult.ok, true);
+assert.equal(htmlEditor.value, "");
+assert.equal(cssEditor.value, "keep css");
+assert.equal(jsEditor.value, "keep js");
+
+const clearAllResult = await actions.run("editor", "clear", { scope: "all" });
+assert.equal(clearAllResult.ok, true);
+assert.equal(htmlEditor.value, "");
+assert.equal(cssEditor.value, "");
+assert.equal(jsEditor.value, "");
+
 assert.ok(frame.srcdoc.includes("<!DOCTYPE html>"));
 
 const bufferResult = await actions.run("editor", "buffer-changed", { target: htmlEditor });

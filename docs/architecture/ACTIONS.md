@@ -60,11 +60,12 @@ Expected error codes are `INVALID_ACTION_REFERENCE`, `ACTION_NOT_FOUND`, and `AC
 
 ## Registered actions at migration baseline
 
-The following **11 actions** are registered on `main` at code migration commit `32abbed8dbe5099305b3aeaa0155aa379caba42e`.
+The following **13 actions** are registered on `main` at code migration commit `32abbed8dbe5099305b3aeaa0155aa379caba42e`.
 
-### UI — 7 actions
+### UI — 8 actions
 
 - `ui:activate-tab`
+- `ui:request-clear`
 - `ui:show-settings`
 - `ui:show-editor`
 - `ui:toggle-sidebar`
@@ -72,8 +73,9 @@ The following **11 actions** are registered on `main` at code migration commit `
 - `ui:close-sidebar`
 - `ui:close-open-sidebars`
 
-### Editor — 3 actions
+### Editor — 4 actions
 
+- `editor:clear`
 - `editor:buffer-changed`
 - `editor:paste-html-document`
 - `editor:import-html-document`
@@ -91,9 +93,11 @@ The following operations now live in their respective action modules:
 | Area | Current owner | Responsibility |
 | --- | --- | --- |
 | Tabs and view navigation | `actions/ui-actions.js` | Tab activation, keyboard tab navigation, Settings navigation, and returning to the editor |
+| Clear confirmation | `actions/ui-actions.js` | Confirms active-tab or all-tab clearing before dispatching the editor operation |
 | Sidebar behavior | `actions/ui-actions.js` | Sidebar controllers, open/close/pin/reveal behavior, hover timers, responsive close behavior, and mobile outside-tap handling |
 | Sidebar resizing | `actions/ui-actions.js` | Pointer, keyboard, and double-click resizing, width limits, and persisted dimensions |
 | Editor/Preview divider | `actions/ui-actions.js` | Pointer/keyboard resizing, bounds, and persisted split ratio |
+| Editor clearing | `actions/editor-actions.js` | Clears the active editor buffer or all three buffers, updates Preview, and persists immediately |
 | Editor input | `actions/editor-actions.js` | Input event handling, preview scheduling, and persistence |
 | Preview | `actions/editor-actions.js` | Document construction, iframe rendering, preview errors, and console/message forwarding |
 | Paste | `actions/editor-actions.js` | Full-document detection, HTML/CSS/JS splitting, insertion at the selected range, duplicate-block prevention, persistence, rendering, and notifications |
@@ -105,7 +109,7 @@ The following operations now live in their respective action modules:
 - `src/scripts/editor.js` is a narrow DOM bridge. It exposes the editor textareas, preview iframe, and toast helper through `window.AlfaCodeEditorDOM`; it does not own preview, persistence, parsing, Paste, or file-import behavior.
 - `src/scripts/ui-interactions.js` is a compatibility entry point retained for the existing build layout. It contains no UI controllers or event handlers; those are now in `actions/ui-actions.js`.
 - `project` and `settings` remain empty action groups because corresponding project lifecycle and preferences operations have not yet been implemented.
-- UI controls that are still unimplemented (Undo, Redo, Download, Clear, Reset, Search, Help, header Settings, and Preview actions) are not made functional by the action registry.
+- UI controls that are still unimplemented (Undo, Redo, Download, Reset, Search, Help, header Settings, and Preview actions) are not made functional by the action registry.
 
 ## Target architecture principles
 
