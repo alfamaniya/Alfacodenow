@@ -18,6 +18,11 @@
   --c-border: #215b6c;
   --c-overlay: rgba(2, 12, 18, .72);
   --c-drawer-shadow: rgba(0, 0, 0, .65);
+  --c-shadow-toast: rgba(0, 0, 0, .4);
+  --c-shadow-overlay: rgba(0, 0, 0, .35);
+  --c-shadow-deep: rgba(0, 0, 0, .7);
+  --c-error: #c44;
+  --c-error-text: #ffb3b3;
   --c-tint-02: rgba(69, 216, 232, .03);
   --c-tint-05: rgba(69, 216, 232, .06);
   --c-tint-06: rgba(69, 216, 232, .08);
