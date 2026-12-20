@@ -21,4 +21,4 @@ Generated outputs:
 - `assets/app.js` — generated application logic.
 - `dist/Alfa-Code-standalone.html` — single-file build with embedded CSS and JavaScript for offline testing.
 
-The standalone file has no external stylesheet or script dependencies. Edit source files under `src/`, then run the build command to refresh all outputs.
+The standalone file has no external stylesheet or script dependencies. Edit component files under `src/` and JavaScript modules under `src/scripts/`, then run the build command to refresh all outputs. The JavaScript bundle is assembled in this order: UI interactions, then editor/import/live preview.
