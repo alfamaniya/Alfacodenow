@@ -31,4 +31,4 @@ Generated outputs:
 - `assets/app.js` — generated application logic.
 - `dist/Alfa-Code-standalone.html` — single-file build with embedded CSS and JavaScript for offline testing.
 
-Edit component files under `src/` and JavaScript modules under `src/scripts/`. Watch mode monitors the source directories and ignores generated output folders, preventing rebuild loops. The JavaScript bundle is assembled in this order: UI interactions, then editor/import/live preview.
+Edit component files under `src/` and JavaScript modules under `src/scripts/`. Keep project-wide color tokens in `src/styles/tokens/colors.css`; the build prepends this file to the shared stylesheet so both web and standalone outputs use the same color definitions. Watch mode monitors the source directories, including `src/styles/tokens/`, and ignores generated output folders, preventing rebuild loops. The JavaScript bundle is assembled in this order: UI interactions, then editor/import/live preview.

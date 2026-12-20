@@ -1,0 +1,39 @@
+/* Centralized project color and color-derived shadow tokens. */
+:root {
+  --c-bg: #061a22;
+  --c-panel: #0a2830;
+  --c-panel-deep: #04141a;
+  --c-drawer: #0c2a35;
+  --c-drawer-deep: #040f14;
+  --c-editor: #082630;
+  --c-textarea: #041620;
+  --c-header-a: #061a22;
+  --c-header-b: #0d3845;
+  --c-turquoise: #45d8e8;
+  --c-turquoise-soft: #1faabb;
+  --c-glow: rgba(69, 216, 232, .42);
+  --c-glow-soft: rgba(69, 216, 232, .18);
+  --c-text: #d6f5fb;
+  --c-muted: #7fc0d0;
+  --c-border: #215b6c;
+  --c-overlay: rgba(2, 12, 18, .72);
+  --c-drawer-shadow: rgba(0, 0, 0, .65);
+  --c-tint-02: rgba(69, 216, 232, .03);
+  --c-tint-05: rgba(69, 216, 232, .06);
+  --c-tint-06: rgba(69, 216, 232, .08);
+  --c-tint-09: rgba(69, 216, 232, .12);
+  --c-tint-14: rgba(69, 216, 232, .18);
+  --sh-b: inset 0 0 0 var(--bs) var(--c-border);
+  --sh-b-top: inset 0 var(--bs) 0 0 var(--c-border);
+  --sh-b-bottom: inset 0 var(--bs-neg) 0 0 var(--c-border);
+  --sh-b-left: inset var(--bs) 0 0 0 var(--c-border);
+  --sh-b-right: inset var(--bs-neg) 0 0 0 var(--c-border);
+  --sh-b-accent: inset 0 0 0 var(--bs) var(--c-turquoise-soft);
+  --sh-glow: 0 0 16px var(--c-glow);
+  --sh-glow-soft: 0 0 16px var(--c-glow-soft);
+  --sh-tab-active:
+      inset var(--bs) 0 0 0 var(--c-border),
+      inset var(--bs-neg) 0 0 0 var(--c-border),
+      inset 0 var(--accent-w) 0 0 var(--c-turquoise),
+      inset 0 var(--bs-neg) 0 0 var(--c-editor);
+}
