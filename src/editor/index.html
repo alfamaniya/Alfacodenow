@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Alfa-Code Editor Component</title>
+<style data-component-styles="editor">
+.pane.left{
+    flex: 0 0 calc((100% - var(--split-divider)) * var(--split) / 100);
+    background: var(--c-editor);
+  }
+
+.tabs{
+    display: flex;
+    gap: 4px;
+    padding: 12px 14px 0;
+    flex: 0 0 auto;
+    box-shadow: var(--sh-b-bottom);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-border) transparent;
+  }
+  .tabs::-webkit-scrollbar{ height: 3px; }
+  .tabs::-webkit-scrollbar-track{ background: transparent; }
+  .tabs::-webkit-scrollbar-thumb{
+    background: var(--c-border);
+    border-radius: var(--r-pill);
+  }
+
+  .tab{
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    background: var(--c-tint-02);
+    color: var(--c-muted);
+    border: 0;
+    border-radius: var(--r-md) var(--r-md) 0 0;
+    cursor: pointer;
+    font-size: 13px;
+    letter-spacing: .1em;
+    font-family: inherit;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+    box-shadow: var(--sh-b);
+    transition: color .16s, background .16s, box-shadow .18s;
+  }
+  .tab:hover{
+    color: var(--c-text);
+    background: var(--c-tint-06);
+  }
+  .tab.active{
+    color: var(--c-turquoise);
+    background: var(--c-editor);
+    z-index: 2;
+    box-shadow: var(--sh-tab-active);
+  }
+  .tab:focus-visible{
+    outline: 2px solid var(--c-turquoise);
+    outline-offset: 2px;
+  }
+  .tab .icon{ width: 16px; height: 16px; flex: 0 0 16px; }
+
+  .tab-content{
+    flex: 1 1 auto;
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--c-editor);
+  }
+
+  .tab-panel{
+    position: absolute;
+    inset: 0;
+    display: none;
+    padding: 14px;
+  }
+  .tab-panel.active{ display: block; }
+
+  .tab-panel textarea{
+    width: 100%;
+    height: 100%;
+    background: var(--c-textarea);
+    color: var(--c-turquoise);
+    border: 0;
+    border-radius: var(--r-md);
+    padding: 14px;
+    font-family: Consolas, "Courier New", Monaco, "Liberation Mono", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: none;
+    outline: none;
+    box-shadow: var(--sh-b);
+    transition: box-shadow .16s;
+  }
+  .tab-panel textarea:focus{
+    box-shadow: var(--sh-b-accent), var(--sh-glow-soft);
+  }
+  .tab-panel textarea.is-dragover{
+    box-shadow: var(--sh-b-accent), var(--sh-glow);
+  }
+
+@media (max-width: 640px){
+  .tabs{ padding: 10px 10px 0; }
+  .tab{ padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+      <section class="pane left" data-component-root="editor">
+        <div class="tabs" role="tablist" aria-label="Code tabs">
+          <button class="tab active" role="tab" data-tab="html" tabindex="0" aria-selected="true" aria-controls="panel-html" id="tab-html" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>HTML
+          </button>
+          <button class="tab" role="tab" data-tab="css" tabindex="-1" aria-selected="false" aria-controls="panel-css" id="tab-css" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg>CSS
+          </button>
+          <button class="tab" role="tab" data-tab="js" tabindex="-1" aria-selected="false" aria-controls="panel-js" id="tab-js" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-braces"/></svg>JS
+          </button>
+        </div>
+        <div class="tab-content">
+          <div class="tab-panel active" id="panel-html" role="tabpanel" aria-labelledby="tab-html">
+            <textarea spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Write your HTML here, or paste/drop a full HTML document to auto-split style/script..."></textarea>
+          </div>
+          <div class="tab-panel" id="panel-css" role="tabpanel" aria-labelledby="tab-css">
+            <textarea spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Write your CSS here..."></textarea>
+          </div>
+          <div class="tab-panel" id="panel-js" role="tabpanel" aria-labelledby="tab-js">
+            <textarea spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Write your JavaScript here..."></textarea>
+          </div>
+        </div>
+      </section>
+<script>
+/* The shared application controller in the root page owns editor state,
+   persistence, tab activation, import parsing, and live preview rendering. */
+</script>
+</body>
+</html>
