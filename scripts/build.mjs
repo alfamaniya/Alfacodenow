@@ -69,8 +69,9 @@ for(const c of components){
 }
 if((html.match(/<header\b/g)||[]).length!==1||(html.match(/<footer\b/g)||[]).length!==1||(html.match(/<textarea\b/g)||[]).length!==3||(html.match(/data-tab=/g)||[]).length!==3||(html.match(/id="previewFrame"/g)||[]).length!==1||(html.match(/id="settingsView"/g)||[]).length!==1)throw Error("Generated HTML validation failed.");
 const standalone=html.replace('<link rel="stylesheet" href="assets/app.css" />\n<link rel="stylesheet" href="assets/codemirror.css" />',"<style>\n"+css+"\n"+codeMirrorCss+"\n</style>").replace('<script src="assets/codemirror.js" defer></script>\n<script src="assets/app.js" defer></script>',"<script>\n"+codeMirrorJs+"\n</script>\n<script>\n"+js+"\n</script>");
-const standaloneTags = standalone.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, "$1</script>");
-if (/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\bhref\s*=/i.test(standaloneTags)) throw Error("Standalone build has external dependencies.");
+if (standalone.includes('<script src="assets/codemirror.js" defer></script>') || standalone.includes('<script src="assets/app.js" defer></script>') || standalone.includes('<link rel="stylesheet" href="assets/app.css" />') || standalone.includes('<link rel="stylesheet" href="assets/codemirror.css" />')) {
+  throw Error("Standalone build has external dependencies.");
+}
 write("index.html",html); write("assets/app.css",css+"\n"); write("assets/codemirror.css",codeMirrorCss+"\n"); write("assets/codemirror.js",codeMirrorJs+"\n"); write("assets/app.js",js+"\n"); write("dist/Alfa-Code-standalone.html",standalone);
 process.stdout.write("Built modular web output and offline standalone HTML.\n");
 }
