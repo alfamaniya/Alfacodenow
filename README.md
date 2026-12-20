@@ -1,7 +1,24 @@
-# قوانین پروژه
+# Alfa-Code
 
-1. **زبان رابط کاربری:** تمام بخش‌های رابط کاربری، از جمله متن‌ها، دکمه‌ها، پیام‌ها، اعلان‌ها، راهنماها و برچسب‌ها، باید کاملاً به زبان انگلیسی باشند.
+## Project rules
 
----
+1. **UI language:** All user-interface text, buttons, messages, notifications, help content, and labels must be in English.
+2. **UI fidelity:** Do not change the existing visual layout, sizing, positioning, or order of UI elements without explicit approval.
+3. **Architecture:** Develop features in modular source files. Generate the modular web build and offline standalone build from the same sources.
 
-# Alfacodenow
+## Build
+
+Requires Node.js. No third-party packages are required.
+
+```bash
+node scripts/build.mjs
+```
+
+Generated outputs:
+
+- `index.html` — modular entry point.
+- `assets/app.css` — generated application styles.
+- `assets/app.js` — generated application logic.
+- `dist/Alfa-Code-standalone.html` — single-file build with embedded CSS and JavaScript for offline testing.
+
+The standalone file has no external stylesheet or script dependencies. Edit source files under `src/`, then run the build command to refresh all outputs.
