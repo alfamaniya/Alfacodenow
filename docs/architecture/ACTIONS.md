@@ -116,3 +116,12 @@ An operation is fully migrated only when:
 - The action is covered by focused automated tests.
 - Modular and standalone builds pass.
 - Existing user-visible behavior is preserved; browser verification is recorded separately when available.
+
+
+## Verification after migration
+
+The migration to baseline commit `32abbed8dbe5099305b3aeaa0155aa379caba42e` passed GitHub Actions run `50662530379`:
+- Modular and standalone builds: passed.
+- Action registry and editor/file tests: passed.
+
+The CI suite verifies build generation and automated action contracts. It does not constitute manual browser-level regression testing. Pointer/touch/keyboard interaction, responsive layouts, real file selection, iframe behavior, and LocalStorage recovery still require browser acceptance tests.
