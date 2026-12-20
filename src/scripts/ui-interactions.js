@@ -381,8 +381,12 @@
   });
 
   window.addEventListener("resize", function () {
-    if (leftSidebar.isOpen() && window.innerWidth < 900) leftSidebar.close();
-    if (rightSidebar.isOpen() && window.innerWidth < 900) rightSidebar.close();
+    if (leftSidebar.isOpen() && window.innerWidth < 900) {
+      runUIAction("close-sidebar", { side: "left" });
+    }
+    if (rightSidebar.isOpen() && window.innerWidth < 900) {
+      runUIAction("close-sidebar", { side: "right" });
+    }
     reconcileSidebarWidths();
   });
 })();
