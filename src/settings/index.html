@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Alfa-Code Settings Component</title>
+<style data-component-styles="settings">
+.settings-view{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  width:100%;
+  height:calc(100vh - var(--header-h) - var(--footer-h));
+  min-height:0;
+  overflow:auto;
+  padding:28px;
+  background:var(--c-bg);
+  color:var(--c-text);
+}
+.settings-view[hidden]{display:none!important;}
+.settings-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding-bottom:16px;
+  box-shadow:var(--sh-b-bottom);
+}
+.settings-title{
+  margin:0;
+  color:var(--c-turquoise);
+  font-size:20px;
+  letter-spacing:.08em;
+}
+.settings-description{
+  margin:0;
+  color:var(--c-muted);
+  font-size:13px;
+}
+.settings-placeholder{
+  padding:20px;
+  border-radius:var(--r-md);
+  background:var(--c-panel);
+  color:var(--c-muted);
+  box-shadow:var(--sh-b);
+  font-size:13px;
+}
+@media(max-width:640px){
+  .settings-view{padding:18px;}
+  .settings-header{align-items:flex-start;flex-direction:column;}
+}
+</style>
+<link rel="stylesheet" href="../styles/tokens/colors.css" />
+</head>
+<body>
+<section class="settings-view" id="settingsView" aria-labelledby="settingsTitle" hidden>
+  <div class="settings-header">
+    <div>
+      <h1 class="settings-title" id="settingsTitle" tabindex="-1">Settings</h1>
+      <p class="settings-description">Manage your Alfa-Code workspace preferences.</p>
+    </div>
+    <button class="btn" id="backToEditorButton" type="button" aria-label="Back to editor">
+      <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>
+      <span>Back to Editor</span>
+    </button>
+  </div>
+  <div class="settings-placeholder">
+    Settings options will be added here.
+  </div>
+</section>
+</body>
+</html>
