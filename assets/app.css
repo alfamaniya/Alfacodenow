@@ -18,9 +18,9 @@
   --c-border: #215b6c;
   --c-overlay: rgba(2, 12, 18, .72);
   --c-drawer-shadow: rgba(0, 0, 0, .65);
-  --c-shadow-toast: var(--c-shadow-toast);
-  --c-shadow-overlay: var(--c-shadow-overlay);
-  --c-shadow-deep: var(--c-shadow-deep);
+  --c-shadow-toast: rgba(0, 0, 0, .4);
+  --c-shadow-overlay: rgba(0, 0, 0, .35);
+  --c-shadow-deep: rgba(0, 0, 0, .7);
   --c-error: #c44;
   --c-error-text: #ffb3b3;
   --c-tint-02: rgba(69, 216, 232, .03);
@@ -42,6 +42,7 @@
       inset 0 var(--accent-w) 0 0 var(--c-turquoise),
       inset 0 var(--bs-neg) 0 0 var(--c-editor);
 }
+
   :root {
     --bs: 1px;
     --bs-neg: -1px;
@@ -400,6 +401,53 @@
     background: var(--c-bg);
   }
 
+/* COMPONENT: SETTINGS: START */
+.settings-view{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  width:100%;
+  height:calc(100vh - var(--header-h) - var(--footer-h));
+  min-height:0;
+  overflow:auto;
+  padding:28px;
+  background:var(--c-bg);
+  color:var(--c-text);
+}
+.settings-view[hidden]{display:none!important;}
+.settings-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding-bottom:16px;
+  box-shadow:var(--sh-b-bottom);
+}
+.settings-title{
+  margin:0;
+  color:var(--c-turquoise);
+  font-size:20px;
+  letter-spacing:.08em;
+}
+.settings-description{
+  margin:0;
+  color:var(--c-muted);
+  font-size:13px;
+}
+.settings-placeholder{
+  padding:20px;
+  border-radius:var(--r-md);
+  background:var(--c-panel);
+  color:var(--c-muted);
+  box-shadow:var(--sh-b);
+  font-size:13px;
+}
+@media(max-width:640px){
+  .settings-view{padding:18px;}
+  .settings-header{align-items:flex-start;flex-direction:column;}
+}
+/* COMPONENT: SETTINGS: END */
+
   .pane{
     min-width: 0;
     display: flex;
@@ -732,6 +780,11 @@
 
 .sidebar--left.is-open  { --full-w: var(--left-w); }
 
+.sidebar-nav--bottom{
+    flex: 0 0 auto;
+    border-top: 1px solid var(--c-border);
+  }
+
 .sidebar-resizer--left{
     left: calc(var(--left-w) - 5px);
   }
@@ -874,3 +927,4 @@
   .tab{ padding: 8px 14px; }
 }
 /* COMPONENT: EDITOR: END */
+
