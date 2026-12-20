@@ -15,7 +15,7 @@ function validateCentralizedColors() {
     "src/scripts/ui-interactions.js",
     "src/scripts/editor.js",
   ];
-  const hardcodedColor = /#(?:[0-9a-f]{3,8})\\b|\\b(?:rgba?|hsla?)\\s*\\(/i;
+  const hardcodedColor = /#(?:[0-9a-f]{3,8})\b|\b(?:rgba?|hsla?)\s*\(/i;
   for (const path of sourceFiles) {
     if (hardcodedColor.test(read(path))) {
       throw Error("Hardcoded UI color found in " + path + ". Add or reuse a token in src/styles/tokens/colors.css.");
