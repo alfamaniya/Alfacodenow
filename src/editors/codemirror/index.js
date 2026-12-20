@@ -1,0 +1,26 @@
+﻿import { EditorView, basicSetup } from "codemirror";
+import { html } from "@codemirror/lang-html";
+import { css } from "@codemirror/lang-css";
+import { javascript } from "@codemirror/lang-javascript";
+import { oneDark } from "@codemirror/theme-one-dark";
+
+const languages = {
+  html: html(),
+  css: css(),
+  js: javascript()
+};
+
+export function create(parent, language, value, onChange) {
+  return new EditorView({
+    parent,
+    doc: value || "",
+    extensions: [
+      basicSetup,
+      languages[language],
+      oneDark,
+      EditorView.updateListener.of(function (update) {
+        if (update.docChanged) onChange(update.state.doc.toString());
+      })
+    ]
+  });
+}
