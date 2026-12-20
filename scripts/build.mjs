@@ -74,16 +74,11 @@ standalone = standalone.replace(/<link\b(?=[^>]*href=["']assets\/codemirror\.css
 standalone = standalone.replace("</head>", "<style>\n" + css + "\n" + codeMirrorCss + "\n</style>\n</head>");
 standalone = standalone.replace(/<script\b(?=[^>]*src=["']assets\/codemirror\.js["'])[^>]*><\/script>/i, "<script>\n" + codeMirrorJs + "\n</script>");
 standalone = standalone.replace(/<script\b(?=[^>]*src=["']assets\/app\.js["'])[^>]*><\/script>/i, "<script>\n" + js + "\n</script>");
-// Validate actual HTML asset tags only. Searching the full inline document as plain
-// text can produce false positives when bundled JavaScript contains these strings.
+// Validate actual HTML asset tags only; ignore matching text inside inline bundles.
 const unresolvedAssets = [];
-for (const tag of standalone.match(/<(?:script|link)\\b[^>]*>/gi) || []) {
-  if (/<script\\b/i.test(tag) && /\\bsrc=["']assets\\/(?:codemirror|app)\\.js["']/i.test(tag)) {
-    unresolvedAssets.push(tag);
-  }
-  if (/<link\\b/i.test(tag) && /\\bhref=["']assets\\/(?:app|codemirror)\\.css["']/i.test(tag)) {
-    unresolvedAssets.push(tag);
-  }
+for (const tag of standalone.match(/<(?:script|link)\b[^>]*>/gi) || []) {
+  if (/<script\b/i.test(tag) && /\bsrc=["']assets\/(?:codemirror|app)\.js["']/i.test(tag)) unresolvedAssets.push(tag);
+  if (/<link\b/i.test(tag) && /\bhref=["']assets\/(?:app|codemirror)\.css["']/i.test(tag)) unresolvedAssets.push(tag);
 }
 if (unresolvedAssets.length) throw Error("Standalone build has external dependencies: " + unresolvedAssets.join(", "));
 write("index.html",html); write("assets/app.css",css+"\n"); write("assets/codemirror.css",codeMirrorCss+"\n"); write("assets/codemirror.js",codeMirrorJs+"\n"); write("assets/app.js",js+"\n"); write("dist/Alfa-Code-standalone.html",standalone);
