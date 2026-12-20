@@ -218,15 +218,7 @@
     }
 
     toggle.addEventListener("click", function () {
-      cancelClose();
-      if (pinned) {
-        pinned = false;
-        applyOpen(false);
-        suppressHoverUntil = Date.now() + 500;
-      } else {
-        pinned = true;
-        applyOpen(true);
-      }
+      runUIAction("toggle-sidebar", { side: side });
     });
 
     sidebar.addEventListener("pointerenter", function (e) {
@@ -265,6 +257,17 @@
     resizer.setAttribute("aria-valuemax", opts.max);
 
     var controller = {
+      toggle: function () {
+        cancelClose();
+        if (pinned) {
+          pinned = false;
+          applyOpen(false);
+          suppressHoverUntil = Date.now() + 500;
+        } else {
+          pinned = true;
+          applyOpen(true);
+        }
+      },
       open: function () { pinned = true; applyOpen(true); },
       close: function () { pinned = false; applyOpen(false); },
       isOpen: function () { return isOpen; },
@@ -297,6 +300,10 @@
     defaultW:  240,
     min: 200,
     max: 560
+  });
+
+  window.AlfaCodeUI = Object.freeze({
+    sidebars: Object.freeze({ left: leftSidebar, right: rightSidebar })
   });
 
   var SPLIT_MIN = 15, SPLIT_MAX = 85, SPLIT_DEFAULT = 50;
@@ -357,10 +364,10 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
       if (rightSidebar.isOpen()) {
-        rightSidebar.close();
+        runUIAction("close-sidebar", { side: "right" });
         document.getElementById("rightToggle").focus();
       } else if (leftSidebar.isOpen()) {
-        leftSidebar.close();
+        runUIAction("close-sidebar", { side: "left" });
         document.getElementById("leftToggle").focus();
       }
     }
@@ -369,8 +376,7 @@
   document.addEventListener("pointerdown", function (e) {
     if (window.innerWidth > 768) return;
     if (e.target.closest && e.target.closest(".sidebar")) return;
-    if (leftSidebar.isOpen()) leftSidebar.close();
-    if (rightSidebar.isOpen()) rightSidebar.close();
+    runUIAction("close-open-sidebars");
   });
 
   window.addEventListener("resize", function () {

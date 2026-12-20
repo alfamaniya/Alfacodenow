@@ -63,6 +63,9 @@ The first migrated actions are:
 - `ui:activate-tab`
 - `ui:show-settings`
 - `ui:show-editor`
+- `ui:toggle-sidebar`
+- `ui:close-sidebar`
+- `ui:close-open-sidebars`
 - `editor:buffer-changed`
 - `editor:paste-html-document`
 - `file:import-html`

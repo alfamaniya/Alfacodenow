@@ -71,9 +71,44 @@
     return { view: showSettings ? "settings" : "editor" };
   }
 
+  function getSidebarController(context) {
+    var side = context && context.side;
+    if (side !== "left" && side !== "right") {
+      throw new TypeError("A sidebar side of 'left' or 'right' is required.");
+    }
+
+    var ui = global.AlfaCodeUI;
+    var controller = ui && ui.sidebars && ui.sidebars[side];
+    if (!controller) throw new Error("Sidebar controller is not ready: " + side);
+    return { side: side, controller: controller };
+  }
+
   registry.registerGroup("ui", {
     "activate-tab": activateTab,
     "show-settings": function () { return showMainView("settings"); },
-    "show-editor": function () { return showMainView("editor"); }
+    "show-editor": function () { return showMainView("editor"); },
+    "toggle-sidebar": function (context) {
+      var item = getSidebarController(context);
+      item.controller.toggle();
+      return { side: item.side, open: item.controller.isOpen() };
+    },
+    "close-sidebar": function (context) {
+      var item = getSidebarController(context);
+      item.controller.close();
+      return { side: item.side, open: item.controller.isOpen() };
+    },
+    "close-open-sidebars": function () {
+      var ui = global.AlfaCodeUI;
+      if (!ui || !ui.sidebars) throw new Error("Sidebar controllers are not ready.");
+      var closed = [];
+      ["left", "right"].forEach(function (side) {
+        var controller = ui.sidebars[side];
+        if (controller && controller.isOpen()) {
+          controller.close();
+          closed.push(side);
+        }
+      });
+      return { closed: closed };
+    }
   });
 })(window);

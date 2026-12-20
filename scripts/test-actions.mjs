@@ -61,6 +61,47 @@ const recoveredResult = await actions.run("broken", "valid");
 assert.equal(recoveredResult.ok, true);
 assert.equal(recoveredResult.value, "ready");
 
+const sidebarState = { left: false, right: false };
+sandbox.window.AlfaCodeUI = {
+  sidebars: {
+    left: {
+      toggle() { sidebarState.left = !sidebarState.left; },
+      close() { sidebarState.left = false; },
+      isOpen() { return sidebarState.left; }
+    },
+    right: {
+      toggle() { sidebarState.right = !sidebarState.right; },
+      close() { sidebarState.right = false; },
+      isOpen() { return sidebarState.right; }
+    }
+  }
+};
+const uiActionsSource = readFileSync(
+  new URL("../src/scripts/actions/ui-actions.js", import.meta.url),
+  "utf8"
+);
+runInNewContext(uiActionsSource, {
+  window: sandbox.window,
+  document: { querySelector: () => null },
+  console
+});
+
+const toggleSidebarResult = await actions.run("ui", "toggle-sidebar", { side: "left" });
+assert.equal(toggleSidebarResult.ok, true);
+assert.equal(sidebarState.left, true);
+
+const closeSidebarResult = await actions.run("ui", "close-sidebar", { side: "left" });
+assert.equal(closeSidebarResult.ok, true);
+assert.equal(sidebarState.left, false);
+
+sidebarState.left = true;
+sidebarState.right = true;
+const closeOpenSidebarsResult = await actions.run("ui", "close-open-sidebars");
+assert.equal(closeOpenSidebarsResult.ok, true);
+assert.equal(sidebarState.left, false);
+assert.equal(sidebarState.right, false);
+assert.equal(closeOpenSidebarsResult.value.closed.length, 2);
+
 const runtimeCalls = [];
 sandbox.window.AlfaCodeEditorRuntime = {
   schedulePreview: () => runtimeCalls.push("schedule"),
