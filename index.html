@@ -1340,7 +1340,13 @@
       var scriptNodes = doc.querySelectorAll('script');
       for (var j = 0; j < scriptNodes.length; j++) {
         var s = scriptNodes[j];
-        if (!s.src && s.textContent && s.textContent.trim()) scripts.push(s.textContent);
+
+        // Only extract plain inline classic scripts. Scripts with any attributes
+        // stay in HTML so type, nonce, async, defer, and other metadata survive.
+        if (!s.src && s.attributes.length === 0 &&
+            s.textContent && s.textContent.trim()) {
+          scripts.push(s.textContent);
+        }
       }
     } catch (e) {
       console.warn("[Alfa-Code] DOMParser split failed, using regex only:", e);
@@ -1349,10 +1355,11 @@
     var html = input
       .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
       .replace(/<script\b([^>]*)>[\s\S]*?<\/script>/gi, function (match, attrs) {
-        return /\bsrc\s*=/i.test(attrs) ? match : '';
+        // Keep every attributed script in HTML; only bare classic scripts move to JS.
+        return attrs.trim() ? match : '';
       })
-      .replace(/<script\b[^>]*\/>/gi, function (match) {
-        return /\bsrc\s*=/i.test(match) ? match : '';
+      .replace(/<script\b([^>]*)\/>/gi, function (match, attrs) {
+        return attrs.trim() ? match : '';
       })
       .replace(/[ \t]+\n/g, '\n')
       .replace(/\n{3,}/g, '\n\n')
