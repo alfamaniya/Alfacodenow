@@ -34,8 +34,9 @@
     var editor = activeEditor();
     var view = editor && editor.view;
     var history = view && view.state;
-    undoButton.disabled = !history || !history.canUndo;
-    redoButton.disabled = !history || !history.canRedo;
+    var codeMirror = global.AlfaCodeCodeMirror;
+    undoButton.disabled = !history || !codeMirror || !codeMirror.undoDepth || codeMirror.undoDepth(history) === 0;
+    redoButton.disabled = !history || !codeMirror || !codeMirror.redoDepth || codeMirror.redoDepth(history) === 0;
   }
   function init() {
     if (ready) return;
