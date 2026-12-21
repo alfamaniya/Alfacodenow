@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Alfa-Code Layout</title>
 
-<link rel="stylesheet" href="assets/app.css?v=49160f9ad856" />
+<link rel="stylesheet" href="assets/app.css?v=1b68ac18b097" />
 <link rel="stylesheet" href="assets/codemirror.css?v=c595f91c75a6" />
-<meta name="application-version" content="1.0.0+73" />
-<meta name="application-build" content="73" />
-<meta name="application-updated-at" content="2026-12-21T08:15:07.357Z" />
+<meta name="application-version" content="1.0.0+77" />
+<meta name="application-build" content="77" />
+<meta name="application-updated-at" content="2026-12-21T08:23:31.353Z" />
 </head>
 <body>
 
@@ -204,27 +204,24 @@
 
     <!-- ==================== 7. SETTINGS PAGE: START ==================== -->
 <section class="settings-view" id="settingsView" aria-labelledby="settingsTitle" hidden>
-  <div class="settings-header">
-    <div>
-      <h1 class="settings-title" id="settingsTitle" tabindex="-1">Settings</h1>
+  <nav class="settings-menu" aria-label="Settings menu">
+    <h1 class="settings-title" id="settingsTitle" tabindex="-1">Settings</h1>
+    <button class="settings-nav-item" id="settingsBackToEditorButton" data-back-to-editor type="button" aria-label="Back to Editor" title="Back to Editor"><svg class="icon" aria-hidden="true"><use href="#i-undo-2"/></svg><span>Back to Editor</span></button>
+    <button class="settings-nav-item" type="button" data-settings-target="general" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>General</span></button>
+  </nav>
+  <div class="settings-content">
+    <section class="settings-panel" data-settings-panel="general">
+      <h2>General</h2>
       <p class="settings-description">Manage your Alfa-Code workspace preferences.</p>
-    </div>
-    <button class="btn" id="backToEditorButton" type="button" aria-label="Back to editor">
-      <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>
-      <span>Back to Editor</span>
-    </button>
-  </div>
-  <div class="settings-placeholder">
-    Settings options will be added here.
-  </div>
-</section>
+      <div class="settings-placeholder">Settings options will be added here.</div>
+    </section>
 <!-- ==================== 7. SETTINGS PAGE: END ==================== -->
 
     <!-- ==================== 8. TOOLS PAGE: START ==================== -->
 <section class="tools-view" id="toolsView" aria-labelledby="toolsTitle" hidden>
   <nav class="tools-menu" aria-label="Tools menu">
     <h1 class="tools-title" id="toolsTitle" tabindex="-1">Tools</h1>
-    <button class="tools-nav-item" id="backToEditorButton" type="button" aria-label="Back to Editor" title="Back to Editor"><svg class="icon" aria-hidden="true"><use href="#i-undo-2"/></svg><span>Back to Editor</span></button>
+    <button class="tools-nav-item" id="toolsBackToEditorButton" data-back-to-editor type="button" aria-label="Back to Editor" title="Back to Editor"><svg class="icon" aria-hidden="true"><use href="#i-undo-2"/></svg><span>Back to Editor</span></button>
     <button class="tools-nav-item" type="button" data-tools-target="download" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Download</span></button>
     <button class="tools-nav-item" type="button" data-tools-target="import" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span>Import</span></button>
     <button class="tools-nav-item" type="button" data-tools-target="reset" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg><span>Reset</span></button>
@@ -243,7 +240,7 @@
   <!-- ==================== 6. FOOTER: START ==================== -->
 <footer class="footer">
     <span class="footer-brand">Alfa-Code</span>
-    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 73 · 2026-12-21 08:15 UTC</span>
+    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 77 · 2026-12-21 08:23 UTC</span>
     <nav class="footer-links" aria-label="Footer links">
       <a href="#">Privacy</a>
       <a href="#">Terms</a>
@@ -256,7 +253,7 @@
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
 <script src="assets/codemirror.js?v=b81be26b941c" defer></script>
-<script src="assets/app.js?v=87f8d80e3a60" defer></script>
+<script src="assets/app.js?v=fd17d303d49e" defer></script>
 
 
 </body>
