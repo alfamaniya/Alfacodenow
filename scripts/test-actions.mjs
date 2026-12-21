@@ -379,7 +379,8 @@ assert.ok(editorMarkup.includes('id="editorRedoButton"') && editorMarkup.include
 assert.ok(editorMarkup.includes('id="editorClearButton"') && editorMarkup.includes('aria-label="Clear active tab"'));
 assert.ok(editorMarkup.includes('href="#i-trash-2"'));
 assert.ok(projectUi.includes('"request-clear-active": requestClearActive'));
-assert.ok(projectUi.includes('active ' + 'tab? This cannot be undone.'));
+assert.ok(projectUi.includes("Clear all content in the active "));
+assert.ok(projectUi.includes("This cannot be undone."));
 assert.ok(editorMarkup.includes('href="#i-undo-2"') && editorMarkup.includes('href="#i-redo-2"'));
 assert.ok(!headerMarkup.includes('aria-label="Undo"') && !headerMarkup.includes('aria-label="Redo"'), "Undo and Redo controls belong only in the editor toolbar.");
 const codeMirrorSource = read("../src/editors/codemirror/index.js");
