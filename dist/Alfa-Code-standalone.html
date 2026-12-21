@@ -7,9 +7,9 @@
 
 
 
-<meta name="application-version" content="1.0.0+60" />
-<meta name="application-build" content="60" />
-<meta name="application-updated-at" content="2026-12-21T07:09:50.468Z" />
+<meta name="application-version" content="1.0.0+63" />
+<meta name="application-build" content="63" />
+<meta name="application-updated-at" content="2026-12-21T07:30:43.246Z" />
 <style>
 /* Centralized project color and color-derived shadow tokens. */
 :root {
@@ -461,6 +461,31 @@
   .settings-header{align-items:flex-start;flex-direction:column;}
 }
 /* COMPONENT: SETTINGS: END */
+
+/* COMPONENT: TOOLS: START */
+.tools-view{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  width:100%;
+  height:calc(100vh - var(--header-h) - var(--footer-h));
+  min-height:0;
+  overflow:auto;
+  padding:28px;
+  background:var(--c-bg);
+  color:var(--c-text);
+}
+.tools-view[hidden]{display:none!important;}
+.tools-title{
+  margin:0;
+  color:var(--c-turquoise);
+  font-size:20px;
+  letter-spacing:.08em;
+}
+@media(max-width:640px){
+  .tools-view{padding:18px;}
+}
+/* COMPONENT: TOOLS: END */
 
   .pane{
     min-width: 0;
@@ -1028,6 +1053,9 @@
       <button class="btn btn--header" type="button" aria-label="Settings" title="Settings">
         <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="btn-label">Settings</span>
       </button>
+      <button class="btn btn--header" id="toolsButton" type="button" aria-label="Tools" title="Tools">
+        <svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg><span class="btn-label">Tools</span>
+      </button>
       <button class="btn btn--header btn--header-end" type="button" aria-label="Help" title="Help">
         <svg class="icon" aria-hidden="true"><use href="#i-circle-question-mark"/></svg><span class="btn-label">Help</span>
       </button>
@@ -1171,12 +1199,18 @@
   </div>
 </section>
 <!-- ==================== 7. SETTINGS PAGE: END ==================== -->
+
+    <!-- ==================== 8. TOOLS PAGE: START ==================== -->
+<section class="tools-view" id="toolsView" aria-labelledby="toolsTitle" hidden>
+  <h1 class="tools-title" id="toolsTitle" tabindex="-1">Tools</h1>
+</section>
+<!-- ==================== 8. TOOLS PAGE: END ==================== -->
   </main>
 
   <!-- ==================== 6. FOOTER: START ==================== -->
 <footer class="footer">
     <span class="footer-brand">Alfa-Code</span>
-    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 60 · 2026-12-21 07:09 UTC</span>
+    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 63 · 2026-12-21 07:30 UTC</span>
     <nav class="footer-links" aria-label="Footer links">
       <a href="#">Privacy</a>
       <a href="#">Terms</a>
@@ -29699,33 +29733,34 @@ var AlfaCodeCodeMirror = (() => {
     : null;
 
   function showMainView(view) {
-    var showSettings = view === "settings";
-    var editorView = document.getElementById("editorView");
-    var settingsView = document.getElementById("settingsView");
-    var settingsNavButton = document.getElementById("settingsNavButton");
-
-    if (!editorView || !settingsView) {
+    if (["editor", "settings", "tools"].indexOf(view) === -1) {
+      throw new TypeError("Unknown application view: " + view);
+    }
+    var views = {
+      editor: document.getElementById("editorView"),
+      settings: document.getElementById("settingsView"),
+      tools: document.getElementById("toolsView")
+    };
+    if (!views.editor || !views.settings || !views.tools) {
       throw new Error("The requested application views are not available.");
     }
-
-    editorView.hidden = showSettings;
-    settingsView.hidden = !showSettings;
-    editorView.setAttribute("aria-hidden", showSettings ? "true" : "false");
-    settingsView.setAttribute("aria-hidden", showSettings ? "false" : "true");
-
+    Object.keys(views).forEach(function(name) {
+      var active = name === view;
+      views[name].hidden = !active;
+      views[name].setAttribute("aria-hidden", active ? "false" : "true");
+    });
+    var settingsNavButton = document.getElementById("settingsNavButton");
     if (settingsNavButton) {
-      settingsNavButton.classList.toggle("active", showSettings);
-      if (showSettings) settingsNavButton.setAttribute("aria-current", "page");
+      settingsNavButton.classList.toggle("active", view === "settings");
+      if (view === "settings") settingsNavButton.setAttribute("aria-current", "page");
       else settingsNavButton.removeAttribute("aria-current");
     }
-    if (dashboardNavButton) dashboardNavButton.classList.toggle("active", !showSettings);
-
-    if (showSettings) {
-      var settingsTitle = document.getElementById("settingsTitle");
-      if (settingsTitle) settingsTitle.focus();
+    if (dashboardNavButton) dashboardNavButton.classList.toggle("active", view === "editor");
+    if (view !== "editor") {
+      var title = document.getElementById(view + "Title");
+      if (title) title.focus();
     }
-
-    return { view: showSettings ? "settings" : "editor" };
+    return { view: view };
   }
 
   function getSidebarController(context) {
@@ -29781,6 +29816,7 @@ var AlfaCodeCodeMirror = (() => {
     "request-clear": requestClear,
     "show-settings": function () { return showMainView("settings"); },
     "show-editor": function () { return showMainView("editor"); },
+    "show-tools": function () { return showMainView("tools"); },
     "reveal-sidebar": function (context) {
       var item = getSidebarController(context);
       item.controller.reveal();
@@ -29841,6 +29877,7 @@ var AlfaCodeCodeMirror = (() => {
   var splitDiv = document.getElementById("splitDivider");
   var settingsNavButton = document.getElementById("settingsNavButton");
   var backToEditorButton = document.getElementById("backToEditorButton");
+  var toolsButton = document.getElementById("toolsButton");
 
   function load(key, fallback) {
     try {
@@ -30186,6 +30223,11 @@ var AlfaCodeCodeMirror = (() => {
     settingsNavButton.addEventListener("click", function (event) {
       event.preventDefault();
       runUIAction("show-settings");
+    });
+  }
+  if (toolsButton) {
+    toolsButton.addEventListener("click", function () {
+      runUIAction("show-tools");
     });
   }
   if (backToEditorButton) {

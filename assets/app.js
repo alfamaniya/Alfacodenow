@@ -182,33 +182,34 @@
     : null;
 
   function showMainView(view) {
-    var showSettings = view === "settings";
-    var editorView = document.getElementById("editorView");
-    var settingsView = document.getElementById("settingsView");
-    var settingsNavButton = document.getElementById("settingsNavButton");
-
-    if (!editorView || !settingsView) {
+    if (["editor", "settings", "tools"].indexOf(view) === -1) {
+      throw new TypeError("Unknown application view: " + view);
+    }
+    var views = {
+      editor: document.getElementById("editorView"),
+      settings: document.getElementById("settingsView"),
+      tools: document.getElementById("toolsView")
+    };
+    if (!views.editor || !views.settings || !views.tools) {
       throw new Error("The requested application views are not available.");
     }
-
-    editorView.hidden = showSettings;
-    settingsView.hidden = !showSettings;
-    editorView.setAttribute("aria-hidden", showSettings ? "true" : "false");
-    settingsView.setAttribute("aria-hidden", showSettings ? "false" : "true");
-
+    Object.keys(views).forEach(function(name) {
+      var active = name === view;
+      views[name].hidden = !active;
+      views[name].setAttribute("aria-hidden", active ? "false" : "true");
+    });
+    var settingsNavButton = document.getElementById("settingsNavButton");
     if (settingsNavButton) {
-      settingsNavButton.classList.toggle("active", showSettings);
-      if (showSettings) settingsNavButton.setAttribute("aria-current", "page");
+      settingsNavButton.classList.toggle("active", view === "settings");
+      if (view === "settings") settingsNavButton.setAttribute("aria-current", "page");
       else settingsNavButton.removeAttribute("aria-current");
     }
-    if (dashboardNavButton) dashboardNavButton.classList.toggle("active", !showSettings);
-
-    if (showSettings) {
-      var settingsTitle = document.getElementById("settingsTitle");
-      if (settingsTitle) settingsTitle.focus();
+    if (dashboardNavButton) dashboardNavButton.classList.toggle("active", view === "editor");
+    if (view !== "editor") {
+      var title = document.getElementById(view + "Title");
+      if (title) title.focus();
     }
-
-    return { view: showSettings ? "settings" : "editor" };
+    return { view: view };
   }
 
   function getSidebarController(context) {
@@ -264,6 +265,7 @@
     "request-clear": requestClear,
     "show-settings": function () { return showMainView("settings"); },
     "show-editor": function () { return showMainView("editor"); },
+    "show-tools": function () { return showMainView("tools"); },
     "reveal-sidebar": function (context) {
       var item = getSidebarController(context);
       item.controller.reveal();
@@ -324,6 +326,7 @@
   var splitDiv = document.getElementById("splitDivider");
   var settingsNavButton = document.getElementById("settingsNavButton");
   var backToEditorButton = document.getElementById("backToEditorButton");
+  var toolsButton = document.getElementById("toolsButton");
 
   function load(key, fallback) {
     try {
@@ -669,6 +672,11 @@
     settingsNavButton.addEventListener("click", function (event) {
       event.preventDefault();
       runUIAction("show-settings");
+    });
+  }
+  if (toolsButton) {
+    toolsButton.addEventListener("click", function () {
+      runUIAction("show-tools");
     });
   }
   if (backToEditorButton) {
