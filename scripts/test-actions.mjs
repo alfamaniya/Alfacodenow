@@ -290,6 +290,7 @@ const managerCreated = [];
 const managerDocument = {
   readyState:"complete",
   getElementById(id) { return managerElements[id] || null; },
+  querySelector() { return { dataset: { tab: "html" } }; },
   createElement() { return {className:"",hidden:false,requestMeasure(){}}; },
   addEventListener() {},
   dispatchEvent() {}
