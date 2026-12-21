@@ -329,7 +329,7 @@ for (const key of ["html","css","js"]) {
 }
 const managerWindow = {
   AlfaCodeCodeMirror: {
-    closeHistory: { of(value) { return { closeHistory: value }; } },
+    isolateHistory: { of(value) { return { isolateHistory: value }; } },
     undoDepth(state) { return state.doc.toString().includes("updated") ? 1 : 0; },
     redoDepth() { return 0; },
     create(host,language,value) {
@@ -362,7 +362,7 @@ assert.equal(managerWindow.AlfaCodeEditorManager.setMode("simple"),false);
 for (const item of managerCreated) item.textarea.value = item.key + " updated";
 managerWindow.AlfaCodeEditorManager.syncFromBuffers();
 assert.ok(managerCreated.every(item => item.lastTransaction), "Every changed editor buffer must sync to CodeMirror.");
-assert.ok(managerCreated.every(item => item.lastTransaction.annotations.closeHistory === true), "Programmatic sync must close the previous history group.");
+assert.ok(managerCreated.every(item => item.lastTransaction.annotations.isolateHistory === "full"), "Programmatic sync must close the previous history group.");
 assert.equal(managerElements.editorUndoButton.disabled, false, "Undo must become available after a buffer sync.");
 assert.equal(managerElements.editorRedoButton.disabled, true, "Redo must remain disabled when no redo event exists.");
 assert.ok(managerCreated.every(item => item.view.state.doc.toString() === item.textarea.value), "Textarea and CodeMirror documents must match after sync.");
