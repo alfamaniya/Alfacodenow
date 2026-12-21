@@ -1,5 +1,5 @@
 import { EditorView, basicSetup } from "codemirror";
-import { undo, redo, undoDepth, redoDepth, closeHistory } from "@codemirror/commands";
+import { undo, redo, undoDepth, redoDepth, isolateHistory } from "@codemirror/commands";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { javascript } from "@codemirror/lang-javascript";
@@ -11,7 +11,7 @@ const languages = {
   js: javascript()
 };
 
-export { undo, redo, undoDepth, redoDepth, closeHistory };
+export { undo, redo, undoDepth, redoDepth, isolateHistory };
 
 export function create(parent, language, value, onChange) {
   return new EditorView({
