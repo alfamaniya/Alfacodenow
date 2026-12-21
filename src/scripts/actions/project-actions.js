@@ -31,7 +31,7 @@
     return { downloaded: true, fileName: "alfa-code-export.html" };
   }
   function reset() {
-    if (!global.confirm("Clear all HTML, CSS, and JavaScript editor content? This cannot be undone.")) return { reset: false, cancelled: true };
+    if (!global.confirm("Clear all HTML, CSS, and JavaScript editor content? Use Undo to restore the previous content.")) return { reset: false, cancelled: true };
     return registry.run("editor", "clear", { scope: "all" }).then(function (result) {
       if (!result.ok) throw result.error;
       return { reset: true };
