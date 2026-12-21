@@ -125,7 +125,6 @@
     "request-clear": requestClear,
     "show-settings": function () { return showMainView("settings"); },
     "show-editor": function () { return showMainView("editor"); },
-    "show-tools": function () { return showMainView("tools"); },
     "reveal-sidebar": function (context) {
       var item = getSidebarController(context);
       item.controller.reveal();
