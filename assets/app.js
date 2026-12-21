@@ -404,8 +404,9 @@
     handle.addEventListener("keydown", function (e) {
       var cur = opts.current();
       var step = opts.step || 16;
-      if (e.key === "ArrowLeft")  { opts.set(cur - step); e.preventDefault(); if (opts.onEnd) opts.onEnd(); }
-      if (e.key === "ArrowRight") { opts.set(cur + step); e.preventDefault(); if (opts.onEnd) opts.onEnd(); }
+      var direction = opts.reverse ? -1 : 1;
+      if (e.key === "ArrowLeft")  { opts.set(cur - step * direction); e.preventDefault(); if (opts.onEnd) opts.onEnd(); }
+      if (e.key === "ArrowRight") { opts.set(cur + step * direction); e.preventDefault(); if (opts.onEnd) opts.onEnd(); }
       if (e.key === "Home")       { opts.set(opts.min);   e.preventDefault(); if (opts.onEnd) opts.onEnd(); }
       if (e.key === "End")        { opts.set(opts.max);   e.preventDefault(); if (opts.onEnd) opts.onEnd(); }
     });
