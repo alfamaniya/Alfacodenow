@@ -84,6 +84,31 @@
     return { side: side, controller: controller };
   }
 
+  function requestClearActive() {
+    var activeTab = document.querySelector(".tab.active");
+    var tabName = activeTab && activeTab.dataset ? activeTab.dataset.tab : "";
+    if (["html", "css", "js"].indexOf(tabName) === -1) {
+      throw new Error("The active editor tab could not be identified.");
+    }
+    if (typeof global.confirm !== "function") {
+      throw new Error("Clear confirmation is not available in this browser.");
+    }
+    if (!global.confirm("Clear all content in the active " + tabName.toUpperCase() + " tab? This cannot be undone.")) {
+      return { cleared: false, cancelled: true };
+    }
+    return registry.run("editor", "clear", {
+      scope: "active",
+      tab: tabName
+    }).then(function (result) {
+      if (!result.ok) {
+        throw new Error(result.error && result.error.message
+          ? result.error.message
+          : "The active tab could not be cleared.");
+      }
+      return result.value;
+    });
+  }
+
   function requestClear() {
     var activeTab = document.querySelector(".tab.active");
     var tabName = activeTab && activeTab.dataset ? activeTab.dataset.tab : "";
@@ -123,6 +148,7 @@
   registry.registerGroup("ui", {
     "activate-tab": activateTab,
     "request-clear": requestClear,
+    "request-clear-active": requestClearActive,
     "show-settings": function () { return showMainView("settings"); },
     "show-editor": function () { return showMainView("editor"); },
     "reveal-sidebar": function (context) {
