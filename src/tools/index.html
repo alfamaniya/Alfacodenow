@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alfa-Code Tools Component</title>
+  <style data-component-styles="tools">
+.tools-view{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  width:100%;
+  height:calc(100vh - var(--header-h) - var(--footer-h));
+  min-height:0;
+  overflow:auto;
+  padding:28px;
+  background:var(--c-bg);
+  color:var(--c-text);
+}
+.tools-view[hidden]{display:none!important;}
+.tools-title{
+  margin:0;
+  color:var(--c-turquoise);
+  font-size:20px;
+  letter-spacing:.08em;
+}
+@media(max-width:640px){
+  .tools-view{padding:18px;}
+}
+  </style>
+  <link rel="stylesheet" href="../styles/tokens/colors.css" />
+</head>
+<body>
+<section class="tools-view" id="toolsView" aria-labelledby="toolsTitle" hidden>
+  <h1 class="tools-title" id="toolsTitle" tabindex="-1">Tools</h1>
+</section>
+</body>
+</html>

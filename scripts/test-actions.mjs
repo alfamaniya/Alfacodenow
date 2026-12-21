@@ -317,4 +317,17 @@ assert.ok(managerCreated.every(item=>item.textarea.hidden === true));
 assert.ok(managerCreated.every(item=>item.host.hidden === false));
 assert.equal(managerWindow.AlfaCodeEditorManager.setMode("simple"),false);
 
+
+const toolsHeader = read("../src/header/index.html");
+const toolsShell = read("../src/app-shell.html");
+const toolsUi = read("../src/scripts/actions/ui-actions.js");
+const toolsBuild = read("../scripts/build.mjs");
+assert.ok(toolsHeader.includes('id="toolsButton"'));
+assert.ok(toolsHeader.includes('<span class="btn-label">Tools</span>'));
+assert.ok(toolsShell.includes("8. TOOLS PAGE: START"));
+assert.ok(toolsBuild.includes('src/tools/index.html'));
+assert.ok(toolsBuild.includes('id="toolsView"'));
+assert.ok(toolsUi.includes('"show-tools": function () { return showMainView("tools"); }'));
+assert.ok(toolsUi.includes('runUIAction("show-tools")');
+
 process.stdout.write("Action registry, CodeMirror-only editor, and editor/file action tests passed.\n");
