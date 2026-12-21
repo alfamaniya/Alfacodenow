@@ -14,6 +14,28 @@
     Object.keys(editors).forEach(function(key) {
       if (editors[key].view) editors[key].view.requestMeasure();
     });
+    updateHistoryButtons();
+  }
+  function activeEditor() {
+    var activeTab = document.querySelector(".tab.active");
+    var key = activeTab && activeTab.dataset ? activeTab.dataset.tab : "html";
+    return editors[key] || null;
+  }
+  function runHistoryCommand(command) {
+    var editor = activeEditor();
+    var codeMirror = global.AlfaCodeCodeMirror;
+    if (!editor || !editor.view || !codeMirror || typeof codeMirror[command] !== "function") return false;
+    return codeMirror[command](editor.view);
+  }
+  function updateHistoryButtons() {
+    var undoButton = document.getElementById("editorUndoButton");
+    var redoButton = document.getElementById("editorRedoButton");
+    if (!undoButton || !redoButton) return;
+    var editor = activeEditor();
+    var view = editor && editor.view;
+    var history = view && view.state;
+    undoButton.disabled = !history || !history.canUndo;
+    redoButton.disabled = !history || !history.canRedo;
   }
   function init() {
     if (ready) return;
@@ -33,6 +55,7 @@
         if (view && view.state.doc.toString() !== textarea.value) {
           view.dispatch({changes:{from:0,to:view.state.doc.length,insert:textarea.value}});
         }
+        updateHistoryButtons();
       });
     });
     if (!global.AlfaCodeCodeMirror) {
@@ -44,8 +67,13 @@
       editor.view = global.AlfaCodeCodeMirror.create(editor.host,key,editor.ta.value,function(value) {
         editor.ta.value = value;
         editor.ta.dispatchEvent(new Event("input",{bubbles:true}));
+        updateHistoryButtons();
       });
     });
+    var undoButton = document.getElementById("editorUndoButton");
+    var redoButton = document.getElementById("editorRedoButton");
+    if (undoButton) undoButton.addEventListener("click", function() { runHistoryCommand("undo"); updateHistoryButtons(); });
+    if (redoButton) redoButton.addEventListener("click", function() { runHistoryCommand("redo"); updateHistoryButtons(); });
     refresh();
     document.dispatchEvent(new CustomEvent("alfa-editor-mode-changed",{detail:{mode:"codemirror"}}));
   }
@@ -54,7 +82,9 @@
     setMode:function(next) { return next === "codemirror"; },
     getMode:function() { return "codemirror"; },
     syncFromBuffers:sync,
-    refresh:refresh
+    refresh:refresh,
+    undo:function() { return runHistoryCommand("undo"); },
+    redo:function() { return runHistoryCommand("redo"); }
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
   else init();
