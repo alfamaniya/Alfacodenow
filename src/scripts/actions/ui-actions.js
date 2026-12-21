@@ -186,7 +186,7 @@
   var split   = document.getElementById("split");
   var splitDiv = document.getElementById("splitDivider");
   var settingsNavButton = document.getElementById("settingsNavButton");
-  var backToEditorButton = document.getElementById("backToEditorButton");
+  var backToEditorButtons = document.querySelectorAll("[data-back-to-editor]");
   var toolsButton = document.getElementById("toolsButton");
 
   function load(key, fallback) {
@@ -603,11 +603,11 @@
       });
     });
   }
-  if (backToEditorButton) {
-    backToEditorButton.addEventListener("click", function () {
+  backToEditorButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
       runUIAction("show-editor");
     });
-  }
+  });
   runUIAction("show-editor");
 
   document.addEventListener("keydown", function (e) {
