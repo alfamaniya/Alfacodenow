@@ -814,14 +814,33 @@
 .editor-toolbar{
     flex: 0 0 34px;
     min-height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
-    padding: 0 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-border) transparent;
     background: var(--c-header-a);
     box-shadow: var(--sh-b-bottom);
   }
+  .editor-toolbar-inner{
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(26px, 1fr) auto minmax(26px, 1fr);
+    align-items: center;
+    gap: 4px;
+    width: max-content;
+    min-width: 100%;
+    min-height: 34px;
+    padding: 0 12px;
+  }
+  .editor-toolbar-group{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .editor-toolbar-group--start{ justify-content: flex-start; }
+  .editor-toolbar-group--center{ justify-content: center; }
+  .editor-toolbar-group--end{ justify-content: flex-end; }
   .editor-toolbar-button{
     width: 26px;
     height: 26px;
