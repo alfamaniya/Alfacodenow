@@ -97,7 +97,7 @@
   }
 
   var importFile = document.getElementById("importFile");
-  var importButton = document.getElementById("toolsImportBtn");
+  var importButton = document.getElementById("projectImportButton");
 
   if (importFile) {
     importFile.addEventListener("change", function (event) {
