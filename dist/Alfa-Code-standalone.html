@@ -7,9 +7,9 @@
 
 
 
-<meta name="application-version" content="1.0.0+114" />
-<meta name="application-build" content="114" />
-<meta name="application-updated-at" content="2026-12-21T13:44:05.943Z" />
+<meta name="application-version" content="1.0.0+118" />
+<meta name="application-build" content="118" />
+<meta name="application-updated-at" content="2026-12-21T13:48:57.652Z" />
 <style>
 /* Centralized project color and color-derived shadow tokens. */
 :root {
@@ -690,12 +690,6 @@
   .btn--header-sep{ margin-left: 8px; }
   .btn--header-wide{ padding: 0 14px; }
   .btn--header-end{ margin-left: auto; }
-  .project-menu{position:fixed;top:54px;right:150px;z-index:300;display:flex;flex-direction:column;gap:4px;min-width:190px;padding:7px;border:1px solid var(--c-border);border-radius:var(--r-md);background:var(--c-panel);box-shadow:var(--sh-b-accent),0 12px 30px var(--c-shadow-deep);}
-  .project-menu[hidden]{display:none!important;}
-  .project-menu-item{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 11px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--c-text);font-family:inherit;font-size:12px;font-weight:600;text-align:left;cursor:pointer;}
-  .project-menu-item:hover,.project-menu-item:focus-visible{background:var(--c-tint-14);color:var(--c-turquoise);outline:none;}
-  .project-menu-item .icon{width:17px;height:17px;flex:0 0 17px;}
-  @media(max-width:768px){.project-menu{right:12px;top:50px;}}
 
 .header{
     top: 0;
@@ -1049,14 +1043,6 @@
       <button class="btn btn--header" type="button" aria-label="Settings" title="Settings">
         <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="btn-label">Settings</span>
       </button>
-      <div class="project-menu-wrap">
-        <button class="btn btn--header" id="projectMenuButton" type="button" aria-label="Project" title="Project" aria-haspopup="true" aria-expanded="false" aria-controls="projectMenu"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span class="btn-label">Project</span></button>
-        <div class="project-menu" id="projectMenu" role="menu" aria-label="Project actions" hidden>
-          <button class="project-menu-item" id="projectDownloadButton" type="button" role="menuitem"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Download</span></button>
-          <label class="project-menu-item" id="projectImportButton" for="importFile" role="menuitem" tabindex="0"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span>Import</span></label>
-          <button class="project-menu-item" id="projectResetButton" type="button" role="menuitem"><svg class="icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg><span>Reset</span></button>
-        </div>
-      </div>
       <button class="btn btn--header btn--header-end" type="button" aria-label="Help" title="Help">
         <svg class="icon" aria-hidden="true"><use href="#i-circle-question-mark"/></svg><span class="btn-label">Help</span>
       </button>
@@ -1132,6 +1118,15 @@
             <div class="editor-toolbar-group editor-toolbar-group--center" role="group" aria-label="Editor actions">
               <button class="editor-toolbar-button" id="editorClearButton" type="button" aria-label="Clear active tab" title="Clear active tab">
                 <svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>
+              </button>
+              <button class="editor-toolbar-button" id="projectDownloadButton" type="button" aria-label="Download project" title="Download project">
+                <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              </button>
+              <label class="editor-toolbar-button" id="projectImportButton" for="importFile" aria-label="Import project" title="Import project" tabindex="0">
+                <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
+              </label>
+              <button class="editor-toolbar-button" id="projectResetButton" type="button" aria-label="Reset project" title="Reset project">
+                <svg class="icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg>
               </button>
             </div>
             <div class="editor-toolbar-group editor-toolbar-group--end" role="group" aria-label="Redo">
@@ -1222,7 +1217,7 @@
   <!-- ==================== 6. FOOTER: START ==================== -->
 <footer class="footer">
     <span class="footer-brand">Alfa-Code</span>
-    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 114 · 2026-12-21 13:44 UTC</span>
+    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 118 · 2026-12-21 13:48 UTC</span>
     <nav class="footer-links" aria-label="Footer links">
       <a href="#">Privacy</a>
       <a href="#">Terms</a>
@@ -29934,8 +29929,6 @@ var AlfaCodeCodeMirror = (() => {
   var splitDiv = document.getElementById("splitDivider");
   var settingsNavButton = document.getElementById("settingsNavButton");
   var backToEditorButtons = document.querySelectorAll("[data-back-to-editor]");
-  var projectMenuButton = document.getElementById("projectMenuButton");
-  var projectMenu = document.getElementById("projectMenu");
 
   function load(key, fallback) {
     try {
@@ -30283,30 +30276,6 @@ var AlfaCodeCodeMirror = (() => {
       runUIAction("show-settings");
     });
   }
-  function setProjectMenuOpen(open) {
-    if (!projectMenuButton || !projectMenu) return;
-    projectMenu.hidden = !open;
-    projectMenuButton.setAttribute("aria-expanded", open ? "true" : "false");
-  }
-  if (projectMenuButton && projectMenu) {
-    projectMenuButton.addEventListener("click", function (event) {
-      event.stopPropagation();
-      setProjectMenuOpen(projectMenu.hidden);
-    });
-    projectMenu.addEventListener("click", function (event) {
-      if (event.target.closest && event.target.closest(".project-menu-item")) setProjectMenuOpen(false);
-    });
-    document.addEventListener("pointerdown", function (event) {
-      if (!event.target.closest || !event.target.closest(".project-menu-wrap")) setProjectMenuOpen(false);
-    });
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && !projectMenu.hidden) {
-        setProjectMenuOpen(false);
-        projectMenuButton.focus();
-      }
-    });
-  }
-
   backToEditorButtons.forEach(function (button) {
     button.addEventListener("click", function () {
       runUIAction("show-editor");

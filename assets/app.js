@@ -350,8 +350,6 @@
   var splitDiv = document.getElementById("splitDivider");
   var settingsNavButton = document.getElementById("settingsNavButton");
   var backToEditorButtons = document.querySelectorAll("[data-back-to-editor]");
-  var projectMenuButton = document.getElementById("projectMenuButton");
-  var projectMenu = document.getElementById("projectMenu");
 
   function load(key, fallback) {
     try {
@@ -699,30 +697,6 @@
       runUIAction("show-settings");
     });
   }
-  function setProjectMenuOpen(open) {
-    if (!projectMenuButton || !projectMenu) return;
-    projectMenu.hidden = !open;
-    projectMenuButton.setAttribute("aria-expanded", open ? "true" : "false");
-  }
-  if (projectMenuButton && projectMenu) {
-    projectMenuButton.addEventListener("click", function (event) {
-      event.stopPropagation();
-      setProjectMenuOpen(projectMenu.hidden);
-    });
-    projectMenu.addEventListener("click", function (event) {
-      if (event.target.closest && event.target.closest(".project-menu-item")) setProjectMenuOpen(false);
-    });
-    document.addEventListener("pointerdown", function (event) {
-      if (!event.target.closest || !event.target.closest(".project-menu-wrap")) setProjectMenuOpen(false);
-    });
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && !projectMenu.hidden) {
-        setProjectMenuOpen(false);
-        projectMenuButton.focus();
-      }
-    });
-  }
-
   backToEditorButtons.forEach(function (button) {
     button.addEventListener("click", function () {
       runUIAction("show-editor");
