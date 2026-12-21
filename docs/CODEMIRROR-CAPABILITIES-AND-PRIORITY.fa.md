@@ -1,323 +1,644 @@
-# Alfa-Code — CodeMirror 6 Capability Inventory and Activation Roadmap
+# Alfa-Code — فهرست جامع قابلیت‌های CodeMirror 6 و نقشه‌راه فعال‌سازی
 
-**Repository:** `alfamaniya/Alfacodenow`  
-**Branch:** `main`  
-**Assessment date:** 2026-12-21  
-**Reviewed implementation:** `src/editors/codemirror/index.js`, `src/editors/editor-manager.js`, `src/editors/codemirror/styles.css`, `package.json`, `package-lock.json`, and `scripts/build.mjs`.
+**مخزن:** `alfamaniya/Alfacodenow`  
+**شاخه:** `main`  
+**تاریخ بازبینی:** 2026-12-21  
+**Commit مبنای بازبینی:** `2b5a78dc15581c21686f6660843f140a7a7da307`
 
-## 1. Purpose and scope
+**فایل‌های بررسی‌شده:**
+- `src/editors/codemirror/index.js`
+- `src/editors/editor-manager.js`
+- `src/editors/codemirror/styles.css`
+- `src/editor/index.html`
+- `src/header/index.html`
+- `src/scripts/actions/editor-actions.js`
+- `src/scripts/actions/ui-actions.js`
+- `src/scripts/actions/project-actions.js`
+- `src/scripts/actions/file-actions.js`
+- `package.json` و `package-lock.json`
+- `scripts/build.mjs`
 
-This document inventories the main capabilities of the CodeMirror 6 editor platform and records whether each capability is enabled in Alfa-Code's current implementation.
+---
 
-“CodeMirror capabilities” covers the CodeMirror 6 editor core, its official extension packages, language packages, and common integrations. It does not mean every third-party extension in the wider ecosystem. A feature being available in CodeMirror does not mean it is enabled in Alfa-Code.
+## 1. هدف و محدوده این سند
 
-The status is evaluated from source configuration and dependencies. **Source-enabled does not by itself mean browser-tested or fully exposed through the Alfa-Code UI.**
+این سند قابلیت‌های مهم پلتفرم **CodeMirror 6** را در چهار سطح بررسی می‌کند:
 
-## 2. Current integration baseline
+1. قابلیت‌هایی که همین حالا در پیکربندی Alfa-Code فعال هستند.
+2. قابلیت‌هایی که موتور یا بخشی از آن‌ها فعال است، اما اتصالشان به UI یا منطق برنامه کامل نیست.
+3. قابلیت‌هایی که CodeMirror یا افزونه‌های رسمی آن ارائه می‌کنند، اما هنوز در پروژه پیکربندی نشده‌اند.
+4. قابلیت‌هایی که متعلق به ابزارها و سرویس‌های بیرونی هستند و نباید آن‌ها را قابلیت داخلی CodeMirror فرض کرد.
 
-The current editor factory imports:
+دامنه سند شامل هسته CodeMirror 6، بسته‌های رسمی خانواده `@codemirror`، بسته‌های زبان مورداستفاده و قابلیت‌های متداول توسعه یک ویرایشگر کد است. اکوسیستم افزونه‌های شخص ثالث بسیار گسترده است؛ بنابراین این سند به‌جای ادعای فهرست‌کردن تک‌تک افزونه‌های موجود، قابلیت‌های اصلی و مهمی را که برای Alfa-Code ارزش عملی دارند پوشش می‌دهد.
 
-- `EditorView` and `basicSetup` from `codemirror`
-- `html()` from `@codemirror/lang-html`
-- `css()` from `@codemirror/lang-css`
-- `javascript()` from `@codemirror/lang-javascript`
-- `oneDark` from `@codemirror/theme-one-dark`
+### تعریف وضعیت‌ها
 
-The configured extensions are:
+| وضعیت | تعریف |
+|---|---|
+| **فعال در سورس** | افزونه یا قابلیت در پیکربندی فعلی وجود دارد. این وضعیت به‌تنهایی به معنی تست دستی در مرورگر نیست. |
+| **فعال، با یکپارچه‌سازی ناقص** | موتور قابلیت وجود دارد، اما اتصال آن به کنترل‌های برنامه، تنظیمات یا گردش‌کار کامل نیست. |
+| **غیرفعال** | در پیکربندی فعلی فعال نشده یا پیاده‌سازی لازم آن وجود ندارد. |
+| **بیرون از محدوده CodeMirror** | به منطق سطح برنامه، سرویس خارجی یا ابزار دیگری نیاز دارد و نباید به‌عنوان قابلیت داخلی CodeMirror معرفی شود. |
+
+**محدودیت ارزیابی:** این بازبینی مبتنی بر سورس، وابستگی‌ها و مسیر Build است. در این سند ادعای تست دستی همه قابلیت‌ها در مرورگر یا همه دستگاه‌ها مطرح نمی‌شود.
+
+---
+
+## 2. وضعیت فعلی اتصال CodeMirror در Alfa-Code
+
+### 2.1 نسخه‌ها و وابستگی‌ها
+
+نسخه‌های ثبت‌شده در Lockfile در زمان این بازبینی:
+
+| بسته | نسخه ثبت‌شده | نقش |
+|---|---:|---|
+| `codemirror` | 6.0.2 | بسته تجمیعی و پیکربندی پایه CodeMirror |
+| `@codemirror/lang-html` | 6.4.12 | تحلیل و پشتیبانی زبان HTML |
+| `@codemirror/lang-css` | 6.3.1 | تحلیل و پشتیبانی زبان CSS |
+| `@codemirror/lang-javascript` | 6.2.5 | تحلیل و پشتیبانی زبان JavaScript |
+| `@codemirror/theme-one-dark` | 6.1.3 | تم One Dark |
+| `@codemirror/autocomplete` | 6.20.4 | تکمیل خودکار؛ وابستگی غیرمستقیم |
+| `@codemirror/commands` | 6.11.2 | دستورات و تاریخچه؛ وابستگی غیرمستقیم |
+| `@codemirror/search` | 6.7.3 | جست‌وجو؛ وابستگی غیرمستقیم |
+| `@codemirror/lint` | 6.9.8 | زیرساخت تشخیص خطا؛ وابستگی غیرمستقیم |
+| `esbuild` | 0.28.2 | Bundle کردن نسخه وب و Standalone |
+
+وجود یک بسته در Lockfile الزاماً به معنی فعال بودن تمام قابلیت‌های آن نیست. برای نمونه، بسته lint در درخت وابستگی‌ها وجود دارد و کلیدهای میان‌بر آن نیز در Basic Setup آمده‌اند، اما این موضوع به معنی تعریف Linter یا تولید Diagnostic در Alfa-Code نیست.
+
+### 2.2 پیکربندی واقعی Editor
+
+فایل `src/editors/codemirror/index.js` این موارد را وارد می‌کند:
+
+- `EditorView` و `basicSetup` از بسته `codemirror`
+- تابع `html()` از `@codemirror/lang-html`
+- تابع `css()` از `@codemirror/lang-css`
+- تابع `javascript()` از `@codemirror/lang-javascript`
+- تم `oneDark` از `@codemirror/theme-one-dark`
+
+آرایه Extensionهای هر Editor شامل موارد زیر است:
 
 1. `basicSetup`
-2. The language extension selected for the active HTML, CSS, or JavaScript editor
-3. `oneDark`
-4. A custom `EditorView.updateListener` that copies document changes into Alfa-Code's textarea bridge
+2. Extension زبان انتخاب‌شده برای HTML یا CSS یا JavaScript
+3. تم `oneDark`
+4. یک `EditorView.updateListener` اختصاصی برای انتقال تغییرات سند به لایه برنامه
 
-The application creates separate CodeMirror instances for HTML, CSS, and JavaScript. The editor manager synchronizes those instances with the existing textarea buffers and application events.
+در حال حاضر سه نمونه مستقل CodeMirror برای سه سند HTML، CSS و JavaScript ساخته می‌شود.
 
-### Important project constraints
+### 2.3 یکپارچه‌سازی با معماری Alfa-Code
 
-- CodeMirror 6 is the only active editor engine in the current application.
-- Keep the standalone build fully offline. New packages must be bundled into the generated assets by the existing esbuild pipeline.
-- Keep CodeMirror source modular under `src/editors/codemirror/`.
-- Do not change the existing UI layout, dimensions, positions, or control order without explicit approval.
-- The UI language remains English.
-- A feature that requires a new visible control, panel, or layout change must not be added to the UI without approval. Prefer keyboard commands or integration with existing controls where practical.
+- CodeMirror تنها موتور فعال ویرایشگر است.
+- هر نمونه به یک Textarea پنهان متناظر متصل است.
+- تغییرات CodeMirror به Textarea و رویدادهای برنامه منتقل می‌شود.
+- لایه برنامه از این Bufferها برای ذخیره‌سازی و Live Preview استفاده می‌کند.
+- مدیر ویرایشگر فعلاً متدهای عمومی `init`، `setMode`، `getMode`، `syncFromBuffers` و `refresh` را در اختیار برنامه می‌گذارد.
+- مدیر فعلی API مشخصی برای `undo`، `redo`، وضعیت `canUndo/canRedo`، بازکردن Search Panel یا تنظیمات اختصاصی Editor ارائه نمی‌کند.
+- Build با esbuild انجام می‌شود. فایل Standalone باید تمام کد و CSS لازم را داخل خود داشته باشد و برای قابلیت‌های CodeMirror به CDN یا اینترنت وابسته نباشد.
 
-## 3. Status definitions
+### 2.4 محدودیت‌هایی که در تمام توسعه‌ها باید رعایت شوند
 
-| Status | Meaning |
-| --- | --- |
-| **Active** | Enabled by the current CodeMirror configuration or language package. |
-| **Partially active** | The underlying capability exists, but its workflow, UI integration, or full behavior is incomplete. |
-| **Inactive** | Not configured or not integrated in the current CodeMirror implementation. |
-| **Not applicable / external** | Not a built-in editor feature; it requires an external service, project integration, or third-party extension. |
+- UI برنامه انگلیسی باقی بماند.
+- چیدمان، اندازه، موقعیت و ترتیب اجزای فعلی بدون تأیید صریح تغییر نکند.
+- قابلیت جدید تا حد امکان از طریق میان‌بر، API داخلی یا کنترل موجود در دسترس قرار گیرد.
+- اگر قابلیت جدید به پنل، دکمه یا فضای بصری تازه نیاز دارد، پیش از تغییر UI باید تصمیم محصول گرفته شود.
+- تمام وابستگی‌های موردنیاز نسخه Standalone باید در Build محلی Bundle شوند.
+- قابلیت‌های جدید در ماژول‌های مستقل زیر `src/editors/codemirror/` پیاده‌سازی شوند و منطق اختصاصی CodeMirror به فایل‌های عمومی برنامه نشت نکند.
 
-## 4. Active capabilities
+---
 
-The following capabilities are enabled through `basicSetup`, the three language packages, the theme, or Alfa-Code's integration code.
+## 3. خلاصه وضعیت فعلی
 
-### 4.1 Core editing and document model
+| حوزه | وضعیت در Alfa-Code | توضیح |
+|---|---|---|
+| ویرایش متن و مدیریت سند | فعال | هسته EditorView فعال است. |
+| HTML، CSS و JavaScript | فعال | سه Language Extension مجزا استفاده می‌شود. |
+| Syntax Highlighting | فعال | Parser زبان‌ها و Highlight Style فعال‌اند. |
+| شماره خطوط و Gutter | فعال | از Basic Setup می‌آیند. |
+| Undo / Redo با صفحه‌کلید | فعال | History و History Keymap فعال‌اند. |
+| دکمه‌های ظاهری Undo / Redo | فعال‌سازی ناقص | دکمه‌ها وجود دارند، ولی به History CodeMirror وصل نیستند. |
+| Find / Replace داخلی CodeMirror | فعال | از Search Keymap و پنل داخلی CodeMirror قابل دسترسی است. |
+| دکمه Search در Header | فعال‌سازی ناقص | خود دکمه در UI وجود دارد؛ اتصال آن به Search Panel در مسیرهای بررسی‌شده پیدا نشد. |
+| Go to Line | فعال | میان‌بر Search Keymap آن را فراهم می‌کند. |
+| Multiple Cursors | فعال | چند انتخاب و انتخاب رخداد بعدی فعال‌اند. |
+| Code Folding پایه | فعال | Fold Gutter و Fold Keymap فعال‌اند. |
+| Autocomplete پایه | فعال | Autocomplete و اطلاعات زبان‌ها فعال‌اند. |
+| Lint و Diagnostics | غیرفعال | کلید lint وجود دارد، اما Linter و Diagnostic Source تعریف نشده‌اند. |
+| Formatting | غیرفعال | Formatter یا فرمان Format متصل نیست. |
+| Line Wrapping | غیرفعال | Extension مربوط به Wrap فعال نشده است. |
+| تنظیمات قابل‌تغییر Editor | غیرفعال | تنظیمات کاربری برای Tab Size، Indent و Theme وجود ندارد. |
+| Emmet و Snippets اختصاصی | غیرفعال | منبع Completion اختصاصی یا Emmet فعال نیست. |
+| Vim / Emacs | غیرفعال | Keymap جایگزین پیکربندی نشده است. |
+| Minimap و Indent Guides | غیرفعال | Extension یا ماژول مربوط وجود ندارد. |
+| Diff و Merge | غیرفعال | گردش‌کار مقایسه نسخه‌ها پیاده نشده است. |
+| LSP و Semantic Intelligence | غیرفعال | Language Server یا تحلیل معنایی متصل نیست. |
+| Collaboration | غیرفعال | هماهنگ‌کننده و زیرساخت هم‌زمانی وجود ندارد. |
 
-| Capability | Status | Current behavior |
-| --- | --- | --- |
-| Text editing and document state | Active | CodeMirror owns the editable document state for each editor instance. |
-| Cursor and selection handling | Active | Standard cursor movement and text selection are available. |
-| Multiple selections | Active | The basic setup enables multiple selections; advanced multi-cursor workflows are not separately customized. |
-| Text insertion and deletion | Active | Standard editor transactions and input handling. |
-| Selection drawing | Active | CodeMirror renders editor selections. |
-| Drag/drop cursor | Active | The drop cursor extension is part of the basic setup. |
-| Rectangular selection | Active | Rectangular selection support is enabled. |
-| Crosshair cursor | Active | Crosshair cursor behavior is enabled for rectangular-selection workflows. |
-| Input-driven indentation | Active | `indentOnInput` applies language-aware indentation in supported cases. |
-| Document change notifications | Active | A custom update listener forwards document changes to Alfa-Code. |
-| Separate document buffers | Active | HTML, CSS, and JavaScript use separate editor instances and buffers. |
+---
 
-### 4.2 Navigation, line display, and visual feedback
+## 4. قابلیت‌هایی که اکنون فعال هستند
 
-| Capability | Status | Current behavior |
-| --- | --- | --- |
-| Line numbers | Active | Enabled by `basicSetup`. |
-| Active-line highlight | Active | The current line is highlighted. |
-| Active-line gutter highlight | Active | The active line's gutter is highlighted. |
-| Special-character highlighting | Active | Special or invisible characters can be marked. |
-| Selection-match highlighting | Active | `highlightSelectionMatches` is included in the standard basic setup. |
-| Gutter | Active | The editor renders its standard gutter and line-number area. |
-| Code folding gutter | Active | Fold controls are available in the gutter where syntax support permits. |
-| Basic code folding | Active | Folding support and the standard fold keymap are enabled. |
-| Focus indication | Active | CodeMirror focus state is styled by the project's CodeMirror CSS. |
-| Scrollable editor content | Active | The editor scroller supports normal document scrolling. |
+فهرست این بخش بر اساس Extensionهای واقعی Basic Setup و Language Extensionهای پروژه تنظیم شده است.
 
-### 4.3 Editing commands and keyboard behavior
+### 4.1 هسته ویرایش متن و مدیریت سند
 
-| Capability | Status | Current behavior |
-| --- | --- | --- |
-| Default keyboard commands | Active | The standard CodeMirror default keymap is included. |
-| Undo history engine | Active | The history extension is part of `basicSetup`. |
-| Redo history engine | Active | Redo is supported by the history extension and history keymap. |
-| Undo/Redo keyboard shortcuts | Active | Standard history key bindings are supplied by CodeMirror. |
-| Folding key bindings | Active | Standard fold key bindings are included. |
-| Completion key bindings | Active | Standard completion key bindings are included. |
-| Close-bracket behavior | Active | Automatic bracket/quote closing is enabled. |
-| Bracket matching | Active | Matching brackets are highlighted. |
+| قابلیت | وضعیت | شرح |
+|---|---|---|
+| ایجاد و نگهداری Document State | فعال | وضعیت متن هر سند در EditorState نگهداری می‌شود. |
+| ویرایش متن | فعال | ورود، حذف و جایگزینی متن از طریق EditorView انجام می‌شود. |
+| حرکت Cursor | فعال | حرکت استاندارد مکان‌نما در متن وجود دارد. |
+| انتخاب متن | فعال | انتخاب یک یا چند بازه از متن پشتیبانی می‌شود. |
+| Multiple Selections | فعال | امکان نگهداری چند Selection در یک سند از طریق Basic Setup روشن است. |
+| Multiple Cursors از طریق انتخاب رخداد بعدی | فعال | میان‌بر انتخاب رخداد بعدی متن انتخاب‌شده در Search Keymap وجود دارد. |
+| Rectangular Selection | فعال | انتخاب مستطیلی متن فعال است. |
+| Crosshair Cursor | فعال | همراه انتخاب مستطیلی، مکان‌نما به‌صورت Crosshair نمایش داده می‌شود. |
+| Draw Selection | فعال | CodeMirror نحوه نمایش Selection را مدیریت می‌کند. |
+| Drop Cursor | فعال | هنگام Drag & Drop متن، مکان درج نشان داده می‌شود. |
+| Document Transactions | فعال | تغییرات سند از مسیر Transactionهای CodeMirror انجام می‌شوند. |
+| Document Change Listener | فعال | Listener اختصاصی تغییرات سند را به Bufferهای Alfa-Code منتقل می‌کند. |
+| سه Document مستقل | فعال | HTML، CSS و JavaScript نمونه و وضعیت جداگانه دارند. |
 
-**UI integration caveat:** the CodeMirror history engine and its keyboard commands are active, but Alfa-Code's separate visible Undo and Redo controls are not connected to CodeMirror history in the reviewed source. The controls therefore must not be described as working Undo/Redo buttons.
+### 4.2 خطوط، پیمایش و نمایش
 
-### 4.4 Language support and syntax intelligence
+| قابلیت | وضعیت | شرح |
+|---|---|---|
+| Line Numbers | فعال | شماره خطوط نمایش داده می‌شود. |
+| Gutter | فعال | ناحیه کناری برای شماره و نشانگرهای خطوط فعال است. |
+| Active Line Highlight | فعال | خط محل Cursor برجسته می‌شود. |
+| Active Line Gutter Highlight | فعال | Gutter خط فعال نیز برجسته می‌شود. |
+| Special Character Highlighting | فعال | کاراکترهای خاص یا نامرئی قابل تشخیص می‌شوند. |
+| Selection Match Highlighting | فعال | نمونه‌های متن انتخاب‌شده در سند برجسته می‌شوند. |
+| Vertical Scrolling | فعال | محتوای سند در ناحیه Editor قابل پیمایش است. |
+| Syntax-aware Folding | فعال | قابلیت Fold در صورت وجود اطلاعات نحوی مناسب از Parser زبان استفاده می‌کند. |
+| Fold Gutter | فعال | کنترل‌های پایه Fold در Gutter فعال‌اند. |
+| Fold Keymap | فعال | کلیدهای میان‌بر Fold/Unfold پایه وجود دارند. |
+| Focus Styling | فعال | وضعیت Focus در CSS پروژه استایل دارد. |
 
-| Capability | Status | Current behavior |
-| --- | --- | --- |
-| HTML language parsing | Active | Enabled through `@codemirror/lang-html`. |
-| CSS language parsing | Active | Enabled through `@codemirror/lang-css`. |
-| JavaScript language parsing | Active | Enabled through `@codemirror/lang-javascript`. |
-| Syntax tree and language-aware editing | Active | The language packages provide parsing and language services supported by their configuration. |
-| Syntax highlighting | Active | The basic setup enables the default highlight style; the language packages provide syntax information. |
-| HTML tag and attribute completion | Active | HTML language data supplies relevant completion sources. |
-| CSS property/value completion | Active | CSS language data supplies relevant completion sources. |
-| JavaScript completion | Partially active | Generic autocomplete is enabled; project-specific symbols, runtime globals, and language-server intelligence are not configured. |
-| Language-aware indentation | Active | Language packages and the basic setup provide indentation behavior where supported. |
-| Nested HTML/CSS/JavaScript parsing | Active | HTML language support recognizes supported embedded language regions. |
-| Semantic/type analysis | Inactive | No TypeScript compiler, language server, or semantic analysis service is configured. |
+### 4.3 تاریخچه و فرمان‌های ویرایش
 
-### 4.5 Theme and project integration
+| قابلیت | وضعیت | شرح |
+|---|---|---|
+| History Engine | فعال | History داخلی CodeMirror برای هر نمونه Editor فعال است. |
+| Undo | فعال | فرمان Undo و میان‌بر استاندارد آن فعال است. |
+| Redo | فعال | فرمان Redo و میان‌بر استاندارد آن فعال است. |
+| History Keymap | فعال | میان‌برهای تاریخچه از Basic Setup می‌آیند. |
+| Default Keymap | فعال | کلیدهای عمومی ویرایش و پیمایش CodeMirror فعال‌اند. |
+| Close Brackets | فعال | بستن خودکار جفت براکت‌ها و کوتیشن‌ها فعال است. |
+| Close Brackets Keymap | فعال | رفتارهای صفحه‌کلیدی مرتبط با جفت براکت‌ها فعال‌اند. |
+| Bracket Matching | فعال | براکت متناظر با مکان‌نما برجسته می‌شود. |
+| Indent on Input | فعال | برخی ورودی‌های نحوی باعث تنظیم مجدد تورفتگی خط می‌شوند. |
+| Completion Keymap | فعال | میان‌برهای کار با پنجره Completion فعال‌اند. |
 
-| Capability | Status | Current behavior |
-| --- | --- | --- |
-| One Dark theme | Active | `@codemirror/theme-one-dark` is applied to all three editors. |
-| Project editor host styling | Active | `src/editors/codemirror/styles.css` controls host sizing, font, line height, gutters, focus outline, and content padding. |
-| Textarea compatibility bridge | Active | The editor manager keeps the hidden textareas synchronized with CodeMirror. |
-| Application change events | Active | Editor changes are forwarded through the existing input event path. |
-| Offline bundling | Active | The build bundles CodeMirror JavaScript and CSS into local assets and inlines them in the standalone HTML output. |
-| Persistent document storage | Partially active | Alfa-Code's application layer persists the editor buffers; CodeMirror itself is not the persistence layer. |
-| Live preview integration | Active | The existing application layer receives buffer changes and updates the preview. |
+**تفاوت مهم History و دکمه‌های UI:** History داخلی و میان‌برهای Undo/Redo فعال‌اند، اما دکمه‌های Undo و Redo موجود در Header در کدهای بررسی‌شده به این فرمان‌ها متصل نیستند. همچنین History داخلی CodeMirror حافظه‌ای است و به معنی ذخیره تاریخچه پس از Reload نیست.
 
-## 5. Inactive or incomplete capabilities
+**محدودیت مهم برای پیاده‌سازی بعدی:** مدیر فعلی می‌تواند Buffer را به‌صورت برنامه‌ای با جایگزینی متن کامل به CodeMirror منتقل کند. قبل از اتصال دکمه‌های Undo/Redo باید رفتار History برای Paste، Import، Clear، Reset و Sync از Textarea آزمایش شود تا یک عملیات برنامه‌ای به تعداد زیادی مرحله Undo تبدیل نشود یا تاریخچه به‌طور ناخواسته تغییر نکند.
 
-The following capabilities are not configured, or are not fully integrated, in the current CodeMirror setup.
+### 4.4 جست‌وجو و پیمایش متنی — اصلاح‌شده
 
-### 5.1 Search and navigation
+این بخش در نسخه قبلی سند به‌اشتباه به‌عنوان قابلیت غیرفعال معرفی شده بود. Basic Setup شامل `searchKeymap` و `highlightSelectionMatches` است. فرمان `openSearchPanel` در صورت نیاز Search State را نیز به‌طور خودکار فعال می‌کند.
 
-| Capability | Status | Notes / implementation direction |
-| --- | --- | --- |
-| Find in current document | Inactive | Add the official `@codemirror/search` search extension and keymap. |
-| Replace in current document | Inactive | Use the search package's replace commands and define safe replacement behavior. |
-| Find next / previous | Inactive | Provided by the search extension once configured. |
-| Search selection / selected text | Inactive | Can be integrated with the search extension. |
-| Search across HTML, CSS, and JS tabs | Inactive | Requires an Alfa-Code-level cross-buffer search workflow; CodeMirror's per-editor search alone is not enough. |
-| Search history | Inactive | Requires an explicit history policy and UI/command integration. |
-| Go to line | Inactive | Add the relevant command and decide how users invoke it without changing the approved layout. |
-| Go to matching bracket | Partially active | Bracket matching is active; a dedicated navigation command/workflow is not explicitly configured. |
+| قابلیت | وضعیت | شرح |
+|---|---|---|
+| Find در سند جاری | فعال | پنل داخلی Search با میان‌بر باز می‌شود. |
+| Replace در سند جاری | فعال | پنل داخلی دارای فیلد Replace و فرمان‌های Replace و Replace All است. |
+| Find Next / Previous | فعال | فرمان رفتن به رخداد بعدی و قبلی وجود دارد. |
+| Match Case | فعال | گزینه حساسیت به حروف در پنل جست‌وجو وجود دارد. |
+| Regular Expression Search | فعال | جست‌وجوی Regex در پنل داخلی پشتیبانی می‌شود. |
+| Whole Word Search | فعال | محدودکردن جست‌وجو به کلمه کامل وجود دارد. |
+| Select All Matches | فعال | امکان انتخاب تمام رخدادهای عبارت جست‌وجو وجود دارد. |
+| Highlight Selection Matches | فعال | تطبیق‌های متن انتخاب‌شده برجسته می‌شوند. |
+| Go to Line | فعال | میان‌بر مربوط به `gotoLine` در Search Keymap قرار دارد. |
+| Select Next Occurrence | فعال | می‌توان رخداد بعدی Selection را به Selectionهای سند اضافه کرد. |
+| Search History چندموردی | غیرفعال | پنل، عبارت جاری را نگه می‌دارد؛ اما سابقه چندجست‌وجویی مستقل و قابل مرور در پیکربندی فعلی تعریف نشده است. |
+| Search Across Tabs | غیرفعال | جست‌وجوی یکپارچه در هر سه سند به منطق سطح Alfa-Code نیاز دارد. |
 
-### 5.2 Diagnostics, linting, and code quality
+میان‌برهای اصلی Search Keymap:
 
-| Capability | Status | Notes / implementation direction |
-| --- | --- | --- |
-| Diagnostic infrastructure | Inactive | Add and configure `@codemirror/lint`; the package being present transitively is not the same as enabling diagnostics. |
-| Error and warning markers | Inactive | Requires a linter or diagnostic provider. |
-| Diagnostic gutter markers | Inactive | Requires diagnostic state and lint extensions. |
-| Diagnostic tooltip / detail panel | Inactive | Requires diagnostic integration and a UI decision. |
-| JavaScript linting | Inactive | Select and bundle a linter; define supported rules and globals. |
-| HTML validation | Inactive | Requires an HTML validator or service; parsing alone is not validation. |
-| CSS linting | Inactive | Requires a CSS linter and configuration. |
-| Type checking | Inactive | Requires TypeScript or another semantic analysis tool. |
-| Accessibility diagnostics | Inactive | Requires a suitable HTML/DOM analysis workflow; it is not supplied by syntax highlighting. |
+| میان‌بر | عملکرد |
+|---|---|
+| `Mod-F` | بازکردن Search Panel |
+| `F3` یا `Mod-G` | نتیجه بعدی |
+| `Shift-F3` یا `Shift-Mod-G` | نتیجه قبلی |
+| `Mod-Alt-G` | Go to Line |
+| `Mod-D` | انتخاب رخداد بعدی متن انتخاب‌شده |
+| `Mod-Shift-L` | انتخاب رخدادهای متن انتخاب‌شده |
 
-### 5.3 Formatting and code transformation
+در این جدول، `Mod` به معنی Ctrl در Windows/Linux و Cmd در macOS است.
 
-| Capability | Status | Notes / implementation direction |
-| --- | --- | --- |
-| Format document | Inactive | Integrate a formatter such as Prettier or another selected formatter. |
-| Format selection | Inactive | Requires formatter range support or a safe range strategy. |
-| Format on save | Inactive | Alfa-Code needs a defined save/export event; it must not reformat unexpectedly. |
-| Format on paste | Inactive | Requires explicit paste handling and tests. |
-| Configurable indentation width | Partially active | Language indentation exists, but no project-level user preference or shared configuration is exposed. |
-| Tab size preference | Inactive | Configure editor tab size and decide how it is persisted. |
-| Trailing whitespace cleanup | Inactive | Requires a command or formatter rule. |
-| Sort imports | Inactive | Requires language-specific transformation tooling. |
-| Emmet abbreviation expansion | Inactive | Requires Emmet integration and language-specific activation rules. |
-| Markdown formatting | Inactive | No Markdown language package or formatter is configured. |
+**نکته یکپارچه‌سازی:** قابلیت Find/Replace در خود CodeMirror فعال است، اما دکمه Search موجود در Header هنوز از طریق کدهای بررسی‌شده به Search Panel متصل نشده است. بنابراین نباید «جست‌وجوی CodeMirror» را با «اتصال دکمه Search برنامه» یکی دانست.
 
-### 5.4 Completion and developer assistance
+### 4.5 زبان‌ها، Parser و هوشمندی نحوی
 
-| Capability | Status | Notes / implementation direction |
-| --- | --- | --- |
-| Custom completion sources | Inactive | Add project-specific completion sources for Alfa-Code, browser APIs, and common snippets. |
-| Project symbol completion | Inactive | Requires symbol indexing or language-server integration. |
-| Snippets | Inactive | Add and configure snippet definitions. |
-| Signature help / parameter hints | Inactive | Requires language-service or custom completion support. |
-| Hover documentation | Inactive | Requires hover tooltips and documentation sources. |
-| Definition navigation | Inactive | Requires symbol resolution or a language server. |
-| Find references | Inactive | Requires semantic indexing or language-server support. |
-| Rename symbol | Inactive | Requires semantic language tooling; text replacement is not equivalent. |
-| Code actions / quick fixes | Inactive | Requires diagnostics and code-action providers. |
-| Inline parameter/type hints | Inactive | Requires semantic analysis or a language server. |
+| قابلیت | وضعیت | شرح |
+|---|---|---|
+| HTML Parsing | فعال | از `@codemirror/lang-html` استفاده می‌شود. |
+| CSS Parsing | فعال | از `@codemirror/lang-css` استفاده می‌شود. |
+| JavaScript Parsing | فعال | از `@codemirror/lang-javascript` استفاده می‌شود. |
+| Lezer Syntax Tree | فعال | بسته‌های زبان، ساختار نحوی سند را در اختیار CodeMirror می‌گذارند. |
+| Syntax Highlighting | فعال | اطلاعات Parser و Highlight Style برای نمایش رنگی Syntax استفاده می‌شوند. |
+| Language-aware Indentation | فعال | قواعد زبان در تورفتگی برخی خطوط مشارکت دارند. |
+| HTML Embedded CSS/JS Parsing | فعال | HTML Language Support مناطق پشتیبانی‌شده CSS و JavaScript را به‌عنوان زبان تو‌در‌تو تشخیص می‌دهد. |
+| HTML Completion | فعال | تکمیل پایه تگ‌ها و Attributeهای شناخته‌شده توسط Language Data فراهم است. |
+| CSS Completion | فعال | داده‌های زبانی CSS برای تکمیل Property و Value استفاده می‌شوند. |
+| JavaScript Completion | فعال، پایه | Autocomplete فعال است؛ اما Symbolهای اختصاصی پروژه، تحلیل کامل Type و اطلاعات Language Server وجود ندارد. |
+| Parser Error Nodes | فعال در لایه Parser | Parser می‌تواند نواحی خطادار نحوی را در Syntax Tree مشخص کند؛ اما این موارد هنوز به Diagnosticهای قابل مشاهده برای کاربر تبدیل نشده‌اند. |
+| Type Checking | غیرفعال | Compiler یا تحلیلگر نوع متصل نیست. |
+| Definition / References | غیرفعال | Symbol Resolution یا Language Server وجود ندارد. |
 
-### 5.5 Editor presentation and interaction options
+**توضیح:** Syntax Highlighting، Parser و Type Checking سه قابلیت متفاوت هستند. رنگی‌شدن Syntax تضمین نمی‌کند کد از نظر منطقی یا نوع داده صحیح باشد.
 
-| Capability | Status | Notes / implementation direction |
-| --- | --- | --- |
-| Line wrapping | Inactive | `EditorView.lineWrapping` is not configured. |
-| Read-only mode | Inactive | No application-level read-only state is configured. |
-| Disabled editing state | Inactive | No editor lock/read-only workflow is exposed. |
-| Minimap | Inactive | Not part of the current setup; typically needs a separate extension. |
-| Ruler / column guide | Inactive | Requires a dedicated decoration or extension. |
-| Bracket colorization | Inactive | Matching is enabled, but nested bracket colorization is not configured. |
-| Indent guides | Inactive | No indent-guide extension is configured. |
-| Whitespace visualization toggle | Inactive | Special-character highlighting is active, but no user-configurable display toggle exists. |
-| Custom editor themes | Inactive | Only One Dark is applied; theme selection is not exposed. |
-| Font size / font family preferences | Inactive | CSS currently fixes the editor font styling; no preference workflow is connected. |
-| Vim keymap | Inactive | Requires the official Vim package and explicit keymap configuration. |
-| Emacs keymap | Inactive | Requires a compatible keymap extension/configuration. |
-| Custom keymaps | Inactive | No Alfa-Code-specific command map is configured beyond the defaults. |
-| Fullscreen editor mode | Inactive | No CodeMirror fullscreen extension or application workflow is configured. |
-| Multiple editor panes / split view | Inactive | The application currently has three language tabs, not multiple independent CodeMirror views for the same document. |
+### 4.6 تکمیل خودکار و پیشنهادهای کد
 
-### 5.6 Collaboration, comparison, and external integrations
+| قابلیت | وضعیت | شرح |
+|---|---|---|
+| Autocomplete Engine | فعال | `autocompletion()` در Basic Setup فعال است. |
+| Completion Popup | فعال | پنجره پیشنهادها و کلیدهای پیمایش آن فراهم است. |
+| Language Completion Data | فعال | بسته‌های HTML، CSS و JavaScript داده‌های زبان خود را فراهم می‌کنند. |
+| Custom Completion Sources | غیرفعال | منبع اختصاصی برای APIهای مرورگر، توابع پروژه یا متغیرهای Bufferهای دیگر تعریف نشده است. |
+| Custom Snippets | غیرفعال | مجموعه Snippet اختصاصی Alfa-Code ثبت نشده است. |
+| Signature Help | غیرفعال | راهنمای پارامترها و امضای توابع پیاده نشده است. |
+| Hover Documentation | غیرفعال | راهنمای مستندات هنگام Hover تنظیم نشده است. |
+| Code Actions | غیرفعال | پیشنهاد اصلاح یا عملیات وابسته به Diagnosticها فعال نیست. |
 
-| Capability | Status | Notes / implementation direction |
-| --- | --- | --- |
-| Real-time collaboration | Inactive | Requires collaboration infrastructure, shared authority, and network synchronization. |
-| Collaborative cursors | Inactive | Requires collaboration state and presence integration. |
-| Operational transformation / CRDT sync | Inactive | Requires a collaboration backend or compatible CRDT integration. |
-| Git diff view | Inactive | Requires a diff extension and a source of original/current document versions. |
-| Merge conflict UI | Inactive | Requires diff/merge logic and conflict resolution behavior. |
-| Version history | Inactive | Alfa-Code storage currently persists buffers; it does not provide document revision history. |
-| Language Server Protocol (LSP) | Inactive | No language server client or server is configured. |
-| Remote code execution | Not applicable / external | Execution belongs to the preview/runtime or a separately designed service, not the CodeMirror editor core. |
-| Browser DevTools integration | Not applicable / external | Requires browser/application integration; it is not an editor extension by itself. |
-| AI code assistant | Not applicable / external | Requires a separately selected AI provider, permission model, and network workflow. |
+### 4.7 Theme و اتصال به برنامه
 
-## 6. Dependency availability versus activation
+| قابلیت | وضعیت | شرح |
+|---|---|---|
+| One Dark Theme | فعال | هر سه Editor از `oneDark` استفاده می‌کنند. |
+| Editor Host CSS | فعال | اندازه، فونت، فاصله خطوط، Gutter و Focus در فایل CSS اختصاصی تنظیم شده‌اند. |
+| Textarea Bridge | فعال | Textareaهای موجود برای سازگاری با منطق فعلی برنامه نگه داشته شده‌اند. |
+| LocalStorage Persistence | فعال در لایه برنامه | Bufferها به کمک منطق Alfa-Code ذخیره می‌شوند، نه توسط خود CodeMirror. |
+| Live Preview | فعال در لایه برنامه | تغییر Bufferها به سیستم Preview منتقل می‌شود. |
+| Standalone Offline Bundle | فعال در Build | کد CodeMirror و CSS آن در خروجی محلی و Standalone قرار می‌گیرند. |
+| Theme Switching | غیرفعال | فقط One Dark تنظیم شده و انتخاب تم از طرف کاربر وجود ندارد. |
+| Editor Preference Persistence | غیرفعال | تنظیمات اختصاصی CodeMirror برای هر کاربر تعریف نشده‌اند. |
 
-The lockfile includes several CodeMirror packages transitively, including autocomplete, commands, language, lint, and search packages. This is a dependency-graph fact, not proof that every package is imported or enabled.
+### 4.8 قابلیت‌های پلتفرمی CodeMirror
 
-In particular:
+CodeMirror 6 به‌عنوان یک پلتفرم قابلیت‌های دیگری هم در سطح View و State دارد. برخی از این قابلیت‌ها بدون نیاز به فعال‌کردن یک دکمه مستقل، در خود کتابخانه تعبیه شده‌اند؛ بااین‌حال تضمین کیفیت آن‌ها در Alfa-Code به تست مرورگر و CSS پروژه نیاز دارد.
 
-- Autocomplete is active because `basicSetup` enables it and the language packages provide language data.
-- Linting is not active merely because `@codemirror/lint` appears in the dependency tree.
-- Search is not active merely because `@codemirror/search` appears in the dependency tree.
-- A formatter, language server, Emmet, minimap, collaboration provider, or Git diff workflow is not activated by installing CodeMirror core.
+| قابلیت پلتفرمی | وضعیت ارزیابی | توضیح |
+|---|---|---|
+| Viewport-based Rendering | فعال در هسته | View برای نمایش سندهای بزرگ، بخش قابل مشاهده را مدیریت می‌کند؛ کارایی واقعی باید با سندهای بزرگ سنجیده شود. |
+| Bidirectional Text (BiDi) | پشتیبانی پایه کتابخانه | متن‌های ترکیبی راست‌به‌چپ و چپ‌به‌راست را پشتیبانی می‌کند؛ تست متن فارسی، انگلیسی، پرانتز و اعداد در پروژه لازم است. |
+| Keyboard Accessibility | پشتیبانی پایه کتابخانه | تعامل صفحه‌کلیدی در معماری CodeMirror وجود دارد؛ دسترس‌پذیری کل برنامه جداگانه باید ارزیابی شود. |
+| Screen Reader Support | پشتیبانی پایه کتابخانه | ساختار دسترس‌پذیر در خود کتابخانه فراهم است؛ تست با Screen Reader انجام نشده است. |
+| Mobile Editing | پشتیبانی پایه کتابخانه | از تعامل ورودی و Selection بومی پلتفرم استفاده می‌کند؛ تجربه موبایل Alfa-Code هنوز نیازمند تست است. |
+| IME / Input Composition | پشتیبانی پایه کتابخانه | مسیرهای ورود متنی مرورگر را پشتیبانی می‌کند؛ باید با کیبوردهای واقعی آزمایش شود. |
+| Theme API | فعال به‌عنوان قابلیت پلتفرم | امکان ساخت Theme اختصاصی وجود دارد؛ در پروژه فقط One Dark استفاده شده است. |
+| Decorations / Widgets | در دسترس، استفاده نشده | زیرساخت ساخت Highlight، Widget و Decoration سفارشی وجود دارد. |
+| Gutter API | در دسترس، استفاده پایه فعال | Gutter شماره خطوط و Fold استفاده شده؛ Markerهای اختصاصی هنوز اضافه نشده‌اند. |
+| Panels / Tooltips | در دسترس، استفاده محدود | Search Panel داخلی استفاده می‌شود؛ پنل‌ها و Tooltipهای اختصاصی پروژه تعریف نشده‌اند. |
+| Facets / State Fields / Compartments | در دسترس، استفاده اختصاصی محدود | زیرساخت توسعه و پیکربندی پویا وجود دارد؛ معماری فعلی از آن برای تنظیمات کاربری استفاده نمی‌کند. |
 
-Before adding a package, inspect whether it is already available transitively and whether a direct dependency should be declared for maintainability. Keep `package.json` and `package-lock.json` consistent.
+---
 
-## 7. Prioritized activation roadmap
+## 5. قابلیت‌های غیرفعال یا ناقص
 
-Priorities consider daily editing value, user-visible benefit, implementation risk, dependencies, offline compatibility, and the requirement to preserve the existing UI.
+### 5.1 تشخیص خطا، Lint و Diagnostics
 
-### P0 — Complete the capabilities already implied by the current editor
+| قابلیت | وضعیت | کار لازم |
+|---|---|---|
+| Diagnostic Infrastructure | غیرفعال | اضافه‌کردن `linter()` و مدیریت Diagnosticها |
+| Error / Warning Markers | غیرفعال | تولید و نمایش Diagnostic برای هر زبان |
+| Lint Gutter | غیرفعال | اضافه‌کردن `lintGutter()` |
+| Diagnostic Tooltip | غیرفعال | اتصال پیام خطا به Tooltip |
+| Diagnostic Panel | غیرفعال در عمل | کلید lint وجود دارد، ولی منبع Diagnostic تعریف نشده است. |
+| JavaScript Linting | غیرفعال | انتخاب Linter سازگار با مرورگر و اجرای محلی |
+| CSS Linting | غیرفعال | انتخاب قواعد و Linter محلی CSS |
+| HTML Validation | غیرفعال | اعتبارسنجی ساختار HTML؛ Parser به‌تنهایی جای Validator را نمی‌گیرد. |
+| Accessibility Audit | غیرفعال | بررسی مستقل HTML/DOM و قواعد دسترس‌پذیری |
+| Type Checking | غیرفعال | افزودن ابزار تحلیل نوع یا Language Server |
 
-| Order | Capability | Reason | Recommended implementation |
-| --- | --- | --- | --- |
-| 1 | Connect Undo / Redo controls | The history engine and keyboard shortcuts already exist, but the visible controls are not wired. | Add narrow CodeMirror manager methods for undo/redo and availability state; connect existing controls without moving or redesigning them. Test each language buffer independently. |
-| 2 | Document and test keyboard shortcuts | Users can already access several built-in commands, but there is no concise project-level shortcut reference. | Add an English help/reference document first; do not add a new UI panel without approval. |
-| 3 | Add Find / Replace | High-value everyday editing capability; the official search package is already in the dependency tree. | Configure `@codemirror/search`, search keymap, selection navigation, and replace commands. Reuse existing UI only if it can support the workflow; otherwise request approval before adding visible UI. |
+**نکته دقیق درباره Basic Setup:** کلیدهای میان‌بر lint در Basic Setup قرار دارند، اما `linter()`، منبع تولید خطا و `lintGutter()` در پیکربندی Alfa-Code اضافه نشده‌اند. بنابراین موتور تشخیص خطا فعال محسوب نمی‌شود.
 
-### P1 — Essential editing intelligence
+### 5.2 Formatting و تغییر ساختار کد
 
-| Order | Capability | Reason | Recommended implementation |
-| --- | --- | --- | --- |
-| 4 | Linting and diagnostics | Helps identify syntax and code-quality problems before preview execution. | Start with local/offline HTML, CSS, and JavaScript diagnostics. Define rules and avoid network-dependent validation. |
-| 5 | Formatting | Produces consistent readable code and complements the separate language tabs. | Evaluate Prettier or equivalent; bundle locally. Begin with an explicit Format command, then consider format-on-paste/save only after tests. |
-| 6 | Line wrapping and indentation preferences | Improves usability for long lines and different coding styles. | Enable wrapping only after deciding the default; make tab size/indent width configurable through the existing settings model. No new visible controls without approval. |
-| 7 | Better completion and snippets | Extends the currently active basic autocomplete with useful project-aware assistance. | Add curated offline completion sources and snippets for HTML, CSS, JavaScript, and browser APIs. |
+| قابلیت | وضعیت | کار لازم |
+|---|---|---|
+| Format Document | غیرفعال | انتخاب Formatter و اتصال آن به فرمان Editor |
+| Format Selection | غیرفعال | Formatter با پشتیبانی از محدوده یا راهکار امن انتخاب متن |
+| Format on Save | غیرفعال | تعریف مفهوم Save و زمان اجرای Formatter |
+| Format on Paste | غیرفعال | مدیریت Paste و تست حفظ Selection |
+| Auto Indent on Paste | غیرفعال | رفتار `indentOnInput` معادل مرتب‌سازی متن Pasteشده نیست. |
+| Configurable Tab Size | غیرفعال | تنظیم `tabSize` |
+| Configurable Indent Unit | غیرفعال | تنظیم `indentUnit` |
+| Trailing Whitespace Cleanup | غیرفعال | فرمان حذف فاصله‌های انتهای خطوط |
+| Sort Imports | غیرفعال | ابزار تبدیل AST یا Formatter مناسب |
+| Code Transformations | غیرفعال | تعریف فرمان‌های تبدیل و اصلاح کد |
 
-### P2 — Advanced navigation and editor productivity
+### 5.3 ناوبری پیشرفته و فرمان‌های ویرایش
 
-| Order | Capability | Reason | Recommended implementation |
-| --- | --- | --- | --- |
-| 8 | Go to line and richer navigation | Useful in larger files. | Add command/key binding and tests; keep the current layout. |
-| 9 | Emmet | Speeds up HTML authoring. | Integrate a maintained Emmet adapter and test HTML contexts and abbreviation expansion. |
-| 10 | Read-only mode | Useful for viewing generated or protected content. | Expose a manager-level read-only state and define how it interacts with imports and preview. |
-| 11 | Vim / Emacs / custom keymaps | Useful for users with established editing habits. | Treat as optional modes; do not replace default shortcuts for everyone. |
-| 12 | Indent guides, bracket colorization, ruler | Improves visual navigation in deeply nested code. | Add only if the extension remains lightweight and does not disrupt the current editor styling. |
-| 13 | Minimap | Can help navigate very large documents. | Defer until performance and mobile usability are measured; it may consume significant editor width. |
+| قابلیت | وضعیت | کار لازم |
+|---|---|---|
+| Go to Line | فعال | در Search Keymap وجود دارد؛ فقط مستندسازی و تست میان‌بر لازم است. |
+| Search / Replace در سند جاری | فعال | پنل داخلی وجود دارد؛ اتصال دکمه Header ناقص است. |
+| Search Across Tabs | غیرفعال | جست‌وجوی سراسری در HTML/CSS/JS در سطح Alfa-Code پیاده شود. |
+| Search History چندموردی | غیرفعال | نگهداری و نمایش تاریخچه جست‌وجو |
+| Comment / Uncomment Commands | غیرفعال در پیکربندی فعلی | افزودن `commentKeymap` و تست زبان‌ها |
+| Fold All / Unfold All Workflow | غیرفعال / ناقص | فرمان‌های گروهی و مسیر دسترسی تعریف شوند. |
+| Symbol Navigation | غیرفعال | نیازمند اطلاعات Symbol یا Language Server |
+| Go to Definition | غیرفعال | نیازمند Symbol Resolution |
+| Find References | غیرفعال | نیازمند ایندکس Symbol |
+| Rename Symbol | غیرفعال | نیازمند تحلیل معنایی و ویرایش چندبازه‌ای امن |
 
-### P3 — Specialized workflows
+### 5.4 تکمیل هوشمند
 
-| Order | Capability | Reason | Recommended implementation |
-| --- | --- | --- | --- |
-| 14 | Git diff and merge support | Useful for comparing revisions, but requires version/source management beyond the editor. | First define where the baseline revision comes from; then evaluate a CodeMirror diff extension. |
-| 15 | Version history | Adds recovery and revision comparison beyond current LocalStorage persistence. | Design an application-level revision model before selecting an editor extension. |
-| 16 | LSP / semantic analysis | Enables definitions, references, rename, and deeper diagnostics. | Consider only when Alfa-Code has a clear local/offline language-server strategy. |
-| 17 | Collaboration | Enables shared editing but adds networking, identity, synchronization, and conflict concerns. | Defer until a collaboration product requirement and backend are defined. |
-| 18 | AI assistance | Potentially useful but introduces provider, privacy, consent, and network requirements. | Treat as a separate product integration, not a core CodeMirror activation task. |
+| قابلیت | وضعیت | کار لازم |
+|---|---|---|
+| Alfa-Code Completion Sources | غیرفعال | منبع پیشنهادهای اختصاصی برنامه |
+| Browser API Completion | غیرفعال / پایه | تکمیل هدفمند DOM، CSSOM و Web APIs |
+| Cross-buffer Symbol Completion | غیرفعال | دسترسی به متغیرها و توابع تعریف‌شده در Bufferهای دیگر |
+| Snippets | غیرفعال | تعریف Snippetهای HTML/CSS/JS |
+| Emmet | غیرفعال | افزودن Adapter مناسب برای HTML و CSS |
+| Signature Help | غیرفعال | اتصال اطلاعات پارامترها |
+| Hover Documentation | غیرفعال | منبع مستندات و Tooltip |
+| Quick Fixes | غیرفعال | اتصال Actionهای اصلاح به Diagnosticها |
 
-## 8. Recommended implementation sequence
+### 5.5 نمایش و تنظیمات Editor
 
-Implement one coherent capability at a time:
+| قابلیت | وضعیت | کار لازم |
+|---|---|---|
+| Line Wrapping | غیرفعال | اضافه‌کردن `EditorView.lineWrapping` |
+| Read-only Mode | غیرفعال | تنظیم `EditorState.readOnly` و در صورت نیاز `EditorView.editable` |
+| Disabled / Locked Editor State | غیرفعال | تعریف حالت قفل در API مدیر و UI |
+| Minimap | غیرفعال | افزونه جداگانه؛ بررسی کارایی و سازگاری موبایل |
+| Indent Guides | غیرفعال | Decoration یا افزونه اختصاصی |
+| Column Ruler | غیرفعال | Decoration یا افزونه اختصاصی |
+| Bracket Pair Colorization | غیرفعال | افزونه رنگ‌آمیزی عمق براکت‌ها |
+| Custom Whitespace Controls | ناقص | نمایش پایه کاراکترهای خاص وجود دارد؛ تنظیم قابل‌تغییر برای کاربر وجود ندارد. |
+| Theme Selection | غیرفعال | انتخاب Theme و ذخیره Preference |
+| Font Preferences | غیرفعال | تنظیم Font Family و Font Size |
+| Vim Keymap | غیرفعال | افزودن Keymap اختیاری Vim |
+| Emacs Keymap | غیرفعال | افزودن Keymap اختیاری Emacs |
+| Custom Alfa-Code Keymap | ناقص | فرمان‌های اختصاصی پروژه در یک Keymap مستقل ثبت شوند. |
+| Fullscreen Editor | غیرفعال | طراحی و پیاده‌سازی حالت تمام‌صفحه |
+| Multiple Editor Panes | غیرفعال در UI | CodeMirror امکان ساخت چند View را می‌دهد؛ رابط فعلی فقط سه تب زبانی دارد. |
 
-1. Establish a baseline test for all three CodeMirror instances and the textarea synchronization bridge.
-2. Wire the existing Undo and Redo controls to CodeMirror history without changing their appearance or location.
-3. Add regression tests for history isolation across HTML, CSS, and JavaScript, including imports and programmatic buffer replacement.
-4. Add Find/Replace commands and tests. Decide the interaction surface before changing the UI.
-5. Add offline linting in separate modules, with per-language diagnostics and safe failure handling.
-6. Add formatting as an explicit operation. Do not silently reformat user content on every keystroke.
-7. Add completion sources and snippets in separate language-specific modules.
-8. Consider advanced features only after the preceding features pass tests and the standalone build.
+### 5.6 زبان‌های بیشتر
 
-For every implementation unit:
+| قابلیت | وضعیت | کار لازم |
+|---|---|---|
+| JSON | غیرفعال | افزودن `@codemirror/lang-json` |
+| Markdown | غیرفعال | افزودن Language Support مناسب Markdown |
+| TypeScript | غیرفعال در تنظیم فعلی | فعال‌کردن حالت TypeScript در Language Extension جاوااسکریپت و بررسی نیازهای پروژه |
+| JSX / TSX Workflow | غیرفعال / نیازمند بررسی | فعال‌سازی و تست Parser و Completion مناسب |
+| XML مستقل | غیرفعال | در صورت نیاز افزودن Language Support |
+| Python و سایر زبان‌ها | غیرفعال | افزودن Language Package یا Parser مستقل برای هر زبان |
 
-- Inspect the current source, package versions, callers, and tests before editing.
-- Keep new CodeMirror extensions modular under `src/editors/codemirror/`.
-- Preserve the textarea bridge and application persistence behavior.
-- Run `npm test` and `node scripts/build.mjs --once`.
-- Verify that the standalone HTML embeds all required CSS and JavaScript and has no external CodeMirror dependency.
-- Record automated test results separately from manual browser verification.
-- Do not claim browser verification unless it was actually performed.
+### 5.7 قابلیت‌های پیشرفته و یکپارچه‌سازی بیرونی
 
-## 9. Explicit non-goals for this roadmap
+| قابلیت | وضعیت | توضیح |
+|---|---|---|
+| Git Diff | غیرفعال | می‌توان بسته رسمی `@codemirror/merge` را ارزیابی کرد؛ اما پروژه باید نسخه مبنا را تأمین کند. |
+| Merge Conflict Resolution | غیرفعال | نیازمند مدل داده و گردش‌کار حل تعارض است. |
+| Document Version History | غیرفعال | LocalStorage فعلی فقط آخرین Bufferها را ذخیره می‌کند؛ تاریخچه نسخه نیست. |
+| Collaboration | غیرفعال | بسته `@codemirror/collab` به‌تنهایی سرور و هماهنگ‌کننده هم‌زمانی را ایجاد نمی‌کند. |
+| Collaborative Cursors | غیرفعال | به Presence و وضعیت کاربران نیاز دارد. |
+| LSP | غیرفعال | به Client و Language Server نیاز دارد. |
+| Semantic Refactoring | غیرفعال | به تحلیل معنایی یا LSP نیاز دارد. |
+| AI Assistant | خارج از محدوده CodeMirror | نیازمند ارائه‌دهنده AI، سیاست حفظ حریم خصوصی و تأیید کاربر است. |
+| Remote Code Execution | خارج از محدوده CodeMirror | اجرای کد وظیفه Preview یا سرویس اجرای جداگانه است. |
+| Debugger / Breakpoints | خارج از محدوده فعلی | به Debug Adapter و محیط اجرا نیاز دارد. |
+| Browser DevTools | خارج از محدوده CodeMirror | یکپارچه‌سازی سطح مرورگر/برنامه است. |
 
-The following are not automatic consequences of enabling CodeMirror features:
+---
 
-- Replacing the existing application UI or changing its layout.
-- Adding new visible panels, toolbars, buttons, or settings without approval.
-- Sending source code to remote services by default.
-- Requiring an internet connection for the standalone build.
-- Treating syntax highlighting as linting, type checking, or code validation.
-- Treating local buffer persistence as version history or backup.
-- Treating the preview iframe as a language server or secure execution sandbox without a separate security review.
+## 6. تفاوت قابلیت داخلی، وابستگی و یکپارچه‌سازی برنامه
 
-## 10. Final assessment
+این تفاوت‌ها برای جلوگیری از تصمیم‌های اشتباه در توسعه مهم‌اند:
 
-Alfa-Code already has a capable CodeMirror 6 foundation: HTML/CSS/JavaScript language support, syntax highlighting, line numbers, history, bracket matching, closing brackets, autocomplete, folding, selection helpers, and a One Dark theme are active through the current setup.
+1. **Basic Setup یک بسته Extension تجمیعی است.** نصب یا واردکردن آن مجموعه‌ای از قابلیت‌ها را روشن می‌کند؛ اما تمام قابلیت‌های CodeMirror را فعال نمی‌کند.
+2. **Search در حال حاضر فعال است.** وجود `searchKeymap` باعث می‌شود میان‌بر بازکردن Search Panel و فرمان‌های Search در دسترس باشند. خود پنل امکانات Replace، Regex، Match Case و Whole Word را فراهم می‌کند.
+3. **Linting در حال حاضر فعال نیست.** حضور `lintKeymap` فقط میان‌برهای مرتبط را اضافه می‌کند. برای تشخیص خطا باید Linter Source و Extensionهای Diagnostic نیز اضافه شوند.
+4. **Autocomplete پایه فعال است.** پیشنهادهای زبان از Language Data می‌آیند؛ ولی این قابلیت معادل LSP، تکمیل Symbolهای پروژه یا Signature Help نیست.
+5. **وجود بسته در Lockfile با فعال بودن آن برابر نیست.** باید بررسی شود که Extension مربوط در آرایه `extensions` ثبت شده باشد یا در زمان اجرا توسط یک فرمان/Extension فعال شود.
+6. **قابلیت‌های برنامه با CodeMirror یکی نیستند.** ذخیره‌سازی LocalStorage، Import، Reset، Live Preview و انتقال پیام‌های خطای iframe در لایه Alfa-Code انجام می‌شوند.
+7. **History حافظه‌ای CodeMirror، Version History نیست.** با Reload یا بازکردن دوباره برنامه، تاریخچه Undo/Redo نباید به‌عنوان تاریخچه دائمی فرض شود.
+8. **Search داخلی با Search سراسری تفاوت دارد.** هر Search Panel روی یک EditorView و سند جاری کار می‌کند؛ جست‌وجوی سه سند به هماهنگی سطح برنامه نیاز دارد.
 
-The most important gaps are not the absence of CodeMirror's basic editing engine. They are the missing product integrations around it: visible Undo/Redo controls, Find/Replace workflow, diagnostics, formatting, richer completion, and navigation.
+---
 
-**Recommended first implementation target: connect the existing Undo/Redo controls, then implement Find/Replace, while preserving the current UI and offline standalone build.**
+## 7. اولویت‌بندی فعال‌سازی قابلیت‌های غیرفعال
+
+اولویت‌ها بر اساس ارزش روزمره برای کاربر، میزان تکمیل کنترل‌های فعلی، ریسک از دست‌رفتن داده، پیچیدگی، سازگاری آفلاین و حفظ UI تعیین شده‌اند.
+
+### P0 — تکمیل قابلیت‌های پایه و اتصال کنترل‌های موجود
+
+| ترتیب | کار | دلیل اولویت | نتیجه مورد انتظار |
+|---:|---|---|---|
+| 1 | اتصال دکمه‌های Undo و Redo | کنترل‌های موجود بدون اتصال‌اند، درحالی‌که History Engine فعال است. | دکمه‌ها روی سند فعال عمل کنند و وضعیت قابل انجام بودن Undo/Redo درست نمایش داده شود. |
+| 2 | تعیین رفتار History برای Import، Clear و Sync | جلوگیری از خراب‌شدن تاریخچه یا ایجاد ده‌ها مرحله Undo برای یک تغییر برنامه‌ای | هر عملیات بزرگ رفتار قابل پیش‌بینی و قابل‌بازیابی داشته باشد. |
+| 3 | اتصال دکمه Search در Header به Search Panel | Find/Replace از طریق صفحه‌کلید همین حالا فعال است؛ دسترسی مستقیم به دکمه موجود ناقص است. | همان Search Panel داخلی با حفظ هندسه UI باز شود. |
+| 4 | مستندسازی میان‌برهای فعال | قابلیت‌هایی مثل Go to Line و Select Next Occurrence از قبل موجودند، اما کشف‌پذیری آن‌ها پایین است. | مرجع انگلیسی میان‌برهای فعال و تست‌شده تهیه شود. |
+
+**معیار پذیرش P0:**
+- Undo/Redo در هر سه سند مستقل عمل کند.
+- با تغییر Tab، تاریخچه سند دیگر دست‌کاری نشود.
+- Paste، Import، Clear، Reset و تغییر برنامه‌ای Buffer رفتار History مشخص داشته باشند.
+- دکمه Search پنل داخلی را باز کند و به ایجاد UI جدید نیاز نداشته باشد.
+- تمام میان‌برها در سیستم‌عامل‌های هدف بررسی شوند.
+
+### P1 — قابلیت‌های ضروری کیفیت کد
+
+| ترتیب | قابلیت | دلیل | راهکار پیشنهادی |
+|---:|---|---|---|
+| 5 | Diagnostics پایه | تشخیص خطای نحوی و نمایش محل ایراد، ارزش مستقیم برای ویرایشگر دارد. | ابتدا Error Nodeهای Parserهای موجود را به Diagnostic تبدیل کن؛ سپس Linterهای محلی برای هر زبان اضافه کن. |
+| 6 | HTML/CSS/JS Linting | تکمیل تشخیص خطا فراتر از Parser | انتخاب قواعد روشن، قابل تنظیم و قابل اجرا به‌صورت آفلاین؛ اضافه‌کردن `linter()` و در صورت نیاز `lintGutter()`. |
+| 7 | Format Document | کد خواناتر و یکدست‌تر می‌شود. | Formatter محلی مانند Prettier، با فرمان صریح و مستقل برای هر زبان. |
+| 8 | Custom Snippets و Completion Sources | Autocomplete پایه موجود است؛ پیشنهادهای اختصاصی می‌توانند بهره‌وری را بیشتر کنند. | Snippetهای متداول و منابع تکمیل Browser API و پروژه را جداگانه اضافه کن. |
+| 9 | Comment / Uncomment | فرمان بسیار کاربردی در ویرایش روزمره | افزودن `commentKeymap` با تست مستقل برای HTML، CSS و JavaScript. |
+
+**معیار پذیرش P1:**
+- خطاها با محل و نوع مشخص نمایش داده شوند و با اصلاح کد به‌روز شوند.
+- اجرای Lint و Format به اینترنت وابسته نباشد.
+- Format فقط با درخواست کاربر اجرا شود؛ Format خودکار روی هر تایپ در این مرحله مجاز نیست.
+- خطا یا شکست Formatter نباید متن فعلی کاربر را از بین ببرد.
+- Diagnostics، Preview Runtime Error و Console پیام‌های متفاوت باقی بمانند.
+
+### P2 — بهبود تجربه ویرایش و ناوبری
+
+| ترتیب | قابلیت | دلیل | ملاحظه |
+|---:|---|---|---|
+| 10 | Line Wrapping | خوانایی خطوط بلند را افزایش می‌دهد. | پیش‌فرض باید با توجه به کدنویسی و عرض پنل انتخاب شود. |
+| 11 | تنظیم Tab Size و Indent Unit | کنترل سبک کدنویسی | از تنظیمات موجود برنامه استفاده شود؛ UI تازه بدون تأیید ساخته نشود. |
+| 12 | Search Across Tabs | جست‌وجوی یکپارچه در پروژه سه‌سندی | نیازمند منطق سطح Alfa-Code و نمایش نتایج چندسندی است. |
+| 13 | Emmet | سرعت بالاتر در نوشتن HTML/CSS | فقط در Context زبان مناسب فعال شود. |
+| 14 | Read-only Mode | نمایش محتوای قفل‌شده یا خروجی تولیدشده | باید با Import، Reset و Buffer Sync سازگار باشد. |
+| 15 | Vim / Emacs Keymap اختیاری | برای کاربران حرفه‌ای | حالت اختیاری باشد و رفتار پیش‌فرض را تغییر ندهد. |
+| 16 | Indent Guides و Bracket Colorization | کمک به خواندن ساختارهای تو‌در‌تو | پس از بررسی خوانایی و هزینه بصری اضافه شود. |
+| 17 | زبان‌های JSON و Markdown | گسترش کاربرد ویرایشگر | ابتدا زبان‌های موردنیاز واقعی محصول انتخاب شوند. |
+
+### P3 — امکانات پیشرفته
+
+| ترتیب | قابلیت | دلیل و وابستگی |
+|---:|---|---|
+| 18 | Git Diff / Merge | نیازمند مدل نسخه مبنا و تصمیم درباره منبع Diff |
+| 19 | Version History | نیازمند طراحی ذخیره نسخه‌ها، بازیابی و محدودیت فضا |
+| 20 | LSP و Semantic Intelligence | نیازمند تصمیم روشن برای Language Server محلی یا راهکار شبکه‌ای |
+| 21 | Minimap | هزینه بصری و فضای زیاد؛ ابتدا عملکرد موبایل و سندهای بزرگ سنجیده شود. |
+| 22 | Multiple Editor Panes | نیازمند تصمیم UI و مدیریت چند View |
+| 23 | Collaboration | نیازمند سرور، هویت، همگام‌سازی و مدیریت تعارض |
+| 24 | Debugger / Breakpoints | نیازمند محیط اجرا و Debug Adapter |
+
+### خارج از اولویت هسته ویرایشگر
+
+AI Assistant، اجرای Remote، همگام‌سازی ابری و سرویس‌های مبتنی بر حساب کاربری باید به‌عنوان قابلیت محصولی مستقل بررسی شوند، نه بخشی از فعال‌سازی عادی CodeMirror. این موارد می‌توانند به شبکه، مجوز دسترسی و ملاحظات حریم خصوصی نیاز داشته باشند.
+
+---
+
+## 8. برنامه اجرایی پیشنهادی
+
+توسعه باید به واحدهای کوچک، قابل‌آزمون و قابل‌بازگشت تقسیم شود.
+
+### مرحله صفر — تثبیت خط مبنا
+
+- ساخت سه Editor را با Bufferهای جداگانه آزمایش کن.
+- مسیر تغییر CodeMirror تا Textarea و سپس ذخیره‌سازی و Preview را تست کن.
+- پیکربندی Search Panel و میان‌برهای فعال را با تست دستی مرورگر تأیید کن.
+- تستی برای عدم تداخل History بین HTML، CSS و JavaScript ایجاد کن.
+- هیچ تغییر ظاهری یا عملکردی در این مرحله انجام نشود.
+
+### مرحله یک — Undo/Redo
+
+- API مستقل و کوچک برای Undo، Redo، Can Undo و Can Redo تعریف کن.
+- API باید از طریق Editor Manager به سند فعال دسترسی داشته باشد.
+- از History خود CodeMirror استفاده شود؛ یک History Stack دوم در Alfa-Code ساخته نشود مگر ضرورت فنی ثابت شود.
+- عملیات Import و Reset به‌عنوان Transactionهای قابل‌پیش‌بینی تعریف شوند.
+- وضعیت دکمه‌ها به‌روزرسانی شود، بدون تغییر مکان یا ابعادشان.
+- رفتار Undo/Redo بعد از تغییر Tab، Clear، Import و Reload آزمایش شود.
+
+### مرحله دو — اتصال Search
+
+- Search داخلی CodeMirror حفظ شود.
+- دکمه موجود Header به فرمان `openSearchPanel` وصل شود.
+- دکمه Search نباید Search Engine دومی بسازد.
+- جایگاه و ظاهر پنل داخلی تنها در صورت نیاز و با حفظ UI موجود تغییر کند.
+- میان‌برهای Find، Replace، Go to Line و Select Next Occurrence در مرورگر آزمایش شوند.
+- Cross-tab Search به مرحله مستقل موکول شود.
+
+### مرحله سه — Diagnostics و Lint
+
+- ابتدا خطاهای قابل‌تشخیص در Syntax Tree بررسی شوند.
+- سپس برای هر زبان Linter محلی انتخاب شود.
+- Diagnosticها باید `from`، `to`، `severity` و `message` معتبر داشته باشند.
+- `linter()` و در صورت نیاز `lintGutter()` اضافه شوند.
+- خطاهای Syntax، Lint و Runtime Preview از هم تفکیک شوند.
+- تست سند خالی، کد ناقص، فایل بزرگ، خطای Parser و اصلاح خطا نوشته شود.
+
+### مرحله چهار — Formatting
+
+- Formatter برای HTML، CSS و JavaScript انتخاب شود.
+- ابتدا فرمان Format صریح باشد؛ Format on Save یا Paste به مرحله بعد موکول شود.
+- حفظ Cursor و Selection بعد از Format بررسی شود.
+- خروجی Formatter باید جایگزین متن سند فعال شود، نه اینکه Preview یا Buffer دیگری را تغییر دهد.
+- در صورت شکست Formatter، Buffer اصلی دست‌نخورده بماند.
+
+### مرحله پنج — Completion و Snippets
+
+- Completionهای اختصاصی در فایل‌های جداگانه برای HTML، CSS و JavaScript تعریف شوند.
+- پیشنهادهای API مرورگر از پیشنهادهای عمومی زبان تفکیک شوند.
+- Snippetها با نام، توضیح و Tab Stopهای مشخص اضافه شوند.
+- اولویت پیشنهادها نباید با Completionهای زبان تداخل نامطلوب داشته باشد.
+- برای هر منبع Completion تست Context و نتیجه لازم است.
+
+### مرحله شش — تنظیمات و امکانات پیشرفته
+
+- Line Wrapping، Tab Size، Indent Unit و Theme را به‌صورت Extension قابل پیکربندی طراحی کن.
+- برای تغییر تنظیمات پویا از الگوی مناسب CodeMirror مانند Compartment استفاده شود.
+- تنظیمات در لایه برنامه ذخیره شوند، نه در کد ثابت هر Editor.
+- سپس Emmet، Read-only، Keymapهای اختیاری و ابزارهای بصری ارزیابی شوند.
+
+---
+
+## 9. الزامات فنی و تست برای هر قابلیت
+
+هر قابلیت جدید باید این موارد را رعایت کند:
+
+### 9.1 معماری و ماژول‌بندی
+
+- منطق Extension در ماژول مستقل قرار گیرد.
+- پیکربندی هر زبان از پیکربندی مشترک جدا باشد.
+- Editor Manager فقط API سطح بالا و مدیریت نمونه‌ها را بر عهده داشته باشد.
+- رویدادهای DOM و منطق برنامه‌ای در لایه Action باقی بمانند.
+- هیچ قابلیت تازه‌ای باعث ایجاد حلقه Sync بین EditorView و Textarea نشود.
+
+### 9.2 پایداری Buffer و History
+
+- متن کاربر در هیچ وضعیت شکست از بین نرود.
+- عملیات برنامه‌ای با تایپ واقعی کاربر اشتباه گرفته نشود.
+- Undo/Redo در سندهای مختلف از هم جدا بمانند.
+- Import و Reset یک رفتار واحد و مستند داشته باشند.
+- Buffer ذخیره‌شده در LocalStorage و Buffer داخل CodeMirror پس از عملیات یکسان باشند.
+
+### 9.3 عملکرد و امنیت
+
+- سندهای بزرگ از نظر حافظه، زمان پاسخ و Scroll آزمایش شوند.
+- Linter و Formatter در Thread اصلی باعث قفل‌شدن طولانی Editor نشوند.
+- کد کاربر برای Lint یا Format به سرویس خارجی فرستاده نشود، مگر اینکه کاربر صریحاً چنین قابلیتی را انتخاب کند.
+- هیچ افزونه‌ای مجوزهای iframe یا امنیت Preview را بدون بررسی جداگانه تغییر ندهد.
+- افزونه‌های سنگین یا کم‌نگهداری بدون ارزیابی وارد پروژه نشوند.
+
+### 9.4 Build و تست
+
+برای هر واحد تغییر:
+
+1. تست‌های واحد یا Action مربوط به قابلیت اضافه شوند.
+2. `npm test` اجرا شود.
+3. `node scripts/build.mjs --once` اجرا شود.
+4. هر دو خروجی Modular و Standalone بررسی شوند.
+5. نبود وابستگی CDN برای CodeMirror در نسخه Standalone تأیید شود.
+6. تست مرورگر برای قابلیت‌های تعاملی جداگانه ثبت شود.
+7. نتیجه تست خودکار و تست دستی با هم اشتباه نشوند.
+8. تغییر تکمیل‌شده Commit شود و CI همان Commit بررسی شود.
+
+---
+
+## 10. مواردی که نباید به‌اشتباه قابلیت CodeMirror محسوب شوند
+
+| مورد | مالک واقعی قابلیت |
+|---|---|
+| ذخیره خودکار متن | Alfa-Code و LocalStorage |
+| بازیابی آخرین Bufferها | Alfa-Code |
+| Import فایل HTML | Actionهای فایل و برنامه |
+| تقسیم سند HTML به HTML/CSS/JS | منطق Import در Alfa-Code |
+| اجرای کد و Live Preview | Preview iframe و منطق برنامه |
+| گزارش خطاهای Runtime | ارتباط iframe و برنامه |
+| دانلود خروجی | Action فایل/پروژه |
+| Reset برنامه | منطق پروژه |
+| تاریخچه دائمی نسخه‌های سند | زیرساخت ذخیره‌سازی برنامه |
+| Sync پروژه با Git | لایه Git یا سرویس مربوط |
+| اجرای Remote | سرویس اجرای جداگانه |
+
+این قابلیت‌ها ممکن است با CodeMirror تعامل داشته باشند، اما خود CodeMirror مسئول پیاده‌سازی آن‌ها نیست.
+
+---
+
+## 11. منابع فنی
+
+منابع زیر برای تعریف دقیق قابلیت‌ها و رفتار Extensionها استفاده شده‌اند. در زمان پیاده‌سازی، مستندات و نسخه واقعی بسته‌های قفل‌شده در Lockfile باید دوباره بررسی شوند.
+
+- [CodeMirror Reference Manual](https://codemirror.net/docs/ref/) — API و Extensionهای رسمی
+- [CodeMirror Basic Setup Source](https://github.com/codemirror/basic-setup/blob/main/src/codemirror.ts) — فهرست واقعی Extensionهای Basic Setup
+- [CodeMirror Core Extensions](https://codemirror.net/docs/extensions/) — قابلیت‌های پایه و قابل‌افزودن
+- [CodeMirror Search Keymap Reference](https://codemirror.net/docs/ref/#search.searchKeymap) — میان‌برهای جست‌وجو و ناوبری
+- [CodeMirror Lint Example](https://codemirror.net/examples/lint/) — تفاوت Lint Infrastructure با Linter Source
+- [CodeMirror Read-only Example](https://codemirror.net/examples/readonly/) — تفاوت `readOnly` و `editable`
+- [CodeMirror System Guide](https://codemirror.net/docs/guide/) — ساختار State، View، Extension و Theme
+
+---
+
+## 12. جمع‌بندی و تصمیم پیشنهادی
+
+CodeMirror 6 در Alfa-Code صرفاً یک Textarea پیشرفته نیست؛ بخش قابل‌توجهی از قابلیت‌های استاندارد یک ویرایشگر کد از طریق Basic Setup همین حالا فعال است. مواردی مثل History، میان‌برهای Undo/Redo، Find/Replace، Go to Line، Multiple Selections، انتخاب رخدادهای بعدی، Folding، Bracket Matching، Auto Closing و Autocomplete پایه در پیکربندی جاری وجود دارند.
+
+بنابراین **نباید برای فعال‌سازی دوباره Find/Replace، Go to Line یا History Engine هزینه توسعه تکراری صرف شود.** کار درست این است که اتصال کنترل‌های موجود تکمیل و قابلیت‌های از قبل فعال مستند و تست شوند.
+
+بزرگ‌ترین شکاف‌های واقعی در این مرحله عبارت‌اند از:
+
+1. اتصال دکمه‌های Undo/Redo به History موجود و تعریف رفتار صحیح History در برابر Sync و Import.
+2. اتصال دکمه Search به Search Panel داخلی که همین حالا در CodeMirror فعال است.
+3. ایجاد Diagnostics و Lint واقعی با منبع تشخیص خطا.
+4. افزودن Format Document به‌صورت صریح و آفلاین.
+5. توسعه Completion و Snippetهای اختصاصی پروژه.
+6. افزودن تنظیمات Editor و قابلیت‌های پیشرفته پس از تثبیت موارد بالا.
+
+**پیشنهاد نهایی:** اجرای P0 به‌ترتیب، سپس Diagnostics و Formatting در P1. در تمام مراحل، ظاهر و چیدمان فعلی Alfa-Code و سازگاری آفلاین نسخه Standalone باید حفظ شوند.
