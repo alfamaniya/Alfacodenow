@@ -93,7 +93,7 @@
     if (typeof global.confirm !== "function") {
       throw new Error("Clear confirmation is not available in this browser.");
     }
-    if (!global.confirm("Clear all content in the active " + tabName.toUpperCase() + " tab? This cannot be undone.")) {
+    if (!global.confirm("Clear all content in the active " + tabName.toUpperCase() + " tab? Use Undo to restore the previous content.")) {
       return { cleared: false, cancelled: true };
     }
     return registry.run("editor", "clear", {
@@ -126,7 +126,7 @@
     var scope = "active";
     if (!clearActive) {
       var clearAll = global.confirm(
-        "Clear all HTML, CSS, and JavaScript tabs? This cannot be undone."
+        "Clear all HTML, CSS, and JavaScript tabs? Use Undo to restore the previous content."
       );
       if (!clearAll) return { cleared: false, cancelled: true };
       scope = "all";
