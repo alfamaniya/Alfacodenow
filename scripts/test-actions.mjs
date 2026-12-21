@@ -328,6 +328,6 @@ assert.ok(toolsShell.includes("8. TOOLS PAGE: START"));
 assert.ok(toolsBuild.includes('src/tools/index.html'));
 assert.ok(toolsBuild.includes('id="toolsView"'));
 assert.ok(toolsUi.includes('"show-tools": function () { return showMainView("tools"); }'));
-assert.ok(toolsUi.includes('runUIAction("show-tools")');
+assert.ok(toolsUi.includes('runUIAction("show-tools")'));
 
 process.stdout.write("Action registry, CodeMirror-only editor, and editor/file action tests passed.\n");
