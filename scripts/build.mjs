@@ -89,7 +89,12 @@ for(const c of components){
  let markup=src.slice(x,y+c.close.length).replace(' data-component-root="'+c.name+'"',"");
  if (c.name === "header") {
  }
- if (c.name === "footer") {\n   const placeholderCount = markup.split("__APP_BUILD_INFO__").length - 1;\n   if (placeholderCount !== 1) throw Error("Footer must contain exactly one build info placeholder.");\n   markup = markup.replace("__APP_BUILD_INFO__", buildMeta.display);\n }\n if(c.comp){const p=src.indexOf(c.comp,y);if(p<0)throw Error("Missing companion: "+c.name);markup+="\n  "+c.comp.replace(' data-component-companion="'+c.name+'"',"");}
+ if (c.name === "footer") {
+   const placeholderCount = markup.split("__APP_BUILD_INFO__").length - 1;
+   if (placeholderCount !== 1) throw Error("Footer must contain exactly one build info placeholder.");
+   markup = markup.replace("__APP_BUILD_INFO__", buildMeta.display);
+ }
+ if(c.comp){const p=src.indexOf(c.comp,y);if(p<0)throw Error("Missing companion: "+c.name);markup+="\n  "+c.comp.replace(' data-component-companion="'+c.name+'"',"");}
  css=replaceMarked(css,"/* COMPONENT: "+c.name.toUpperCase()+": START */","/* COMPONENT: "+c.name.toUpperCase()+": END */",componentCss,c.name+" CSS");
  html=replaceMarked(html,c.start,c.end,markup,c.name+" HTML");
 }
