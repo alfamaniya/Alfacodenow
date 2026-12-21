@@ -88,9 +88,6 @@ for(const c of components){
  const componentCss=src.slice(a+c.style.length,b).trim();
  let markup=src.slice(x,y+c.close.length).replace(' data-component-root="'+c.name+'"',"");
  if (c.name === "header") {
-   const placeholderCount = markup.split("__APP_BUILD_INFO__").length - 1;
-   if (placeholderCount !== 1) throw Error("Header must contain exactly one build info placeholder.");
-   markup = markup.replace("__APP_BUILD_INFO__", buildMeta.display);
  }
  if(c.comp){const p=src.indexOf(c.comp,y);if(p<0)throw Error("Missing companion: "+c.name);markup+="\n  "+c.comp.replace(' data-component-companion="'+c.name+'"',"");}
  css=replaceMarked(css,"/* COMPONENT: "+c.name.toUpperCase()+": START */","/* COMPONENT: "+c.name.toUpperCase()+": END */",componentCss,c.name+" CSS");
@@ -102,7 +99,7 @@ const buildMetaTags = '<meta name="application-version" content="' + buildMeta.v
 const closingHeadTag = "</head>";
 if (html.split(closingHeadTag).length !== 2) throw Error("Expected one closing head tag.");
 html = html.replace(closingHeadTag, buildMetaTags + "\n" + closingHeadTag);
-if (!html.includes('id="appBuildInfo"')) throw Error("Build information was not added to the header.");
+if (!html.includes('id="appBuildInfo"') || !html.includes(buildMeta.display)) throw Error("Build information was not added to the footer.");
 if((html.match(/<header\b/g)||[]).length!==1||(html.match(/<footer\b/g)||[]).length!==1||(html.match(/<textarea\b/g)||[]).length!==3||(html.match(/data-tab=/g)||[]).length!==3||(html.match(/id="previewFrame"/g)||[]).length!==1||(html.match(/id="settingsView"/g)||[]).length!==1)throw Error("Generated HTML validation failed.");
 const appCssOutput = css + "\n";
 const codeMirrorCssOutput = codeMirrorCss + "\n";
