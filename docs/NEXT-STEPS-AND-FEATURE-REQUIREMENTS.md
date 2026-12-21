@@ -24,6 +24,16 @@ This document extends the current capability inventory. It is a work plan, not e
 9. **Report verification honestly:** Source presence, automated test success, manual browser verification, and deployment are separate statuses.
 10. **Commit authorized work to main:** After a unit passes its applicable checks, commit it to main and record the exact commit SHA. Do not force-push or overwrite concurrent changes.
 
+### 1.1 Icon system (Lucide)
+
+- **Lucide is the project's standard icon family.** Use Lucide icons for all visible buttons and icon-bearing controls, selecting the icon that most clearly communicates each control's purpose.
+- Prefer the official Lucide icon name and visual meaning; do not mix in icons from unrelated icon libraries, emoji, or arbitrary decorative glyphs.
+- Keep icon rendering consistent with the existing SVG treatment (stroke-based artwork, sizing, alignment, and current color inheritance). Reuse an existing matching icon before introducing a duplicate.
+- If a suitable icon is not already available, add the corresponding Lucide SVG artwork to the shared icon-symbol set and reference it consistently. Do not substitute an unrelated icon merely because it already exists.
+- Icon additions or replacements must preserve the approved control layout, dimensions, spacing, positions, and order. Do not add text labels or change button geometry as part of an icon-only update.
+- Icon-only controls must retain meaningful accessible names through `aria-label` and/or `title`.
+- When adding a new button, its appropriate Lucide icon is part of the acceptance criteria and must be included in the implementation and tests where practical.
+
 ## 2. Current baseline and known implementation facts
 
 Re-check these facts against the live branch before using them as assumptions.
