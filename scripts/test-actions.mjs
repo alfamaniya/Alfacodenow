@@ -330,7 +330,7 @@ assert.ok(projectHeader.includes('id="projectDownloadButton"'));
 assert.ok(projectHeader.includes('id="projectImportButton"'));
 assert.ok(projectHeader.includes('id="projectResetButton"'));
 assert.ok(projectHeader.includes('id="importFile"'));
-assert.ok(projectBuild.includes('id=\\\\\"importFile\\\\\" '));
+assert.ok(projectBuild.includes("importFile") && projectBuild.includes("data-component-companion"));
 assert.ok(!projectHeader.includes('id="toolsButton"'));
 assert.ok(!projectBuild.includes('src/tools/index.html'));
 assert.ok(!projectBuild.includes('id="toolsView"'));
