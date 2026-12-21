@@ -308,8 +308,8 @@ assert.ok(managerSource.includes('getMode:function() { return "codemirror"; }'))
 assert.ok(!read("../src/header/index.html").includes("editorEngineSwitch"));
 assert.ok(!read("../scripts/build.mjs").includes("src/editors/simple/index.js"));
 const managerElements = {
-  editorUndoButton: { disabled: true },
-  editorRedoButton: { disabled: true }
+  editorUndoButton: { disabled: true, addEventListener() {} },
+  editorRedoButton: { disabled: true, addEventListener() {} }
 };
 const managerCreated = [];
 const managerDocument = {
