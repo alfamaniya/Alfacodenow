@@ -1508,27 +1508,65 @@
 })(window);
 
 
-﻿(function (global) {
+(function(global) {
   "use strict";
-
-  global.AlfaCodeSimpleEditor = {
-    getValue: function (textarea) {
-      return textarea.value;
-    },
-    setValue: function (textarea, value) {
-      textarea.value = value;
-      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+  var editors = {};
+  var ready = false;
+  function sync() {
+    Object.keys(editors).forEach(function(key) {
+      var editor = editors[key];
+      if (editor.view && editor.view.state.doc.toString() !== editor.ta.value) {
+        editor.view.dispatch({changes:{from:0,to:editor.view.state.doc.length,insert:editor.ta.value}});
+      }
+    });
+  }
+  function refresh() {
+    Object.keys(editors).forEach(function(key) {
+      if (editors[key].view) editors[key].view.requestMeasure();
+    });
+  }
+  function init() {
+    if (ready) return;
+    ready = true;
+    var ids = {html:"panel-html",css:"panel-css",js:"panel-js"};
+    Object.keys(ids).forEach(function(key) {
+      var panel = document.getElementById(ids[key]);
+      var textarea = panel && panel.querySelector("textarea");
+      if (!textarea) return;
+      var host = document.createElement("div");
+      host.className = "cm-editor-host";
+      panel.appendChild(host);
+      textarea.hidden = true;
+      editors[key] = {ta:textarea,host:host,view:null};
+      textarea.addEventListener("input", function() {
+        var view = editors[key].view;
+        if (view && view.state.doc.toString() !== textarea.value) {
+          view.dispatch({changes:{from:0,to:view.state.doc.length,insert:textarea.value}});
+        }
+      });
+    });
+    if (!global.AlfaCodeCodeMirror) {
+      console.error("[Alfa-Code] CodeMirror bundle unavailable.");
+      return;
     }
+    Object.keys(editors).forEach(function(key) {
+      var editor = editors[key];
+      editor.view = global.AlfaCodeCodeMirror.create(editor.host,key,editor.ta.value,function(value) {
+        editor.ta.value = value;
+        editor.ta.dispatchEvent(new Event("input",{bubbles:true}));
+      });
+    });
+    refresh();
+    document.dispatchEvent(new CustomEvent("alfa-editor-mode-changed",{detail:{mode:"codemirror"}}));
+  }
+  global.AlfaCodeEditorManager = {
+    init:init,
+    setMode:function(next) { return next === "codemirror"; },
+    getMode:function() { return "codemirror"; },
+    syncFromBuffers:sync,
+    refresh:refresh
   };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
+  else init();
 })(window);
 
-
-(function(global){"use strict";var editors={},mode="simple",ready=false;try{mode=localStorage.getItem("alfa-code:editor-mode")||"simple"}catch(e){}
-function sync(){Object.keys(editors).forEach(function(k){var x=editors[k];if(x.view&&x.view.state.doc.toString()!==x.ta.value)x.view.dispatch({changes:{from:0,to:x.view.state.doc.length,insert:x.ta.value}})})}
-function label(){var b=document.getElementById("editorEngineSwitch"),l=document.getElementById("editorEngineSwitchLabel");if(!b)return;var cm=mode==="codemirror";if(l)l.textContent=cm?"CodeMirror":"Simple";b.setAttribute("aria-pressed",String(cm));b.setAttribute("aria-label","Switch to "+(cm?"Simple Editor":"CodeMirror"));b.title="Editor engine: "+(cm?"CodeMirror 6":"Simple Editor")}
-function setMode(next){if(next!=="simple"&&next!=="codemirror")return false;if(next==="codemirror"&&!global.AlfaCodeCodeMirror){console.error("[Alfa-Code] CodeMirror bundle unavailable");next="simple"}sync();mode=next;try{localStorage.setItem("alfa-code:editor-mode",mode)}catch(e){}Object.keys(editors).forEach(function(k){var x=editors[k];x.ta.hidden=mode==="codemirror";x.host.hidden=mode!=="codemirror";if(mode==="codemirror"&&x.view)x.view.requestMeasure()});label();document.dispatchEvent(new CustomEvent("alfa-editor-mode-changed",{detail:{mode:mode}}));return true}
-function refresh(){if(mode==="codemirror")Object.keys(editors).forEach(function(k){if(editors[k].view)editors[k].view.requestMeasure()})}
-function init(){if(ready)return;ready=true;var ids={html:"panel-html",css:"panel-css",js:"panel-js"};Object.keys(ids).forEach(function(k){var p=document.getElementById(ids[k]),ta=p&&p.querySelector("textarea");if(!ta)return;var host=document.createElement("div");host.className="cm-editor-host";host.hidden=true;p.appendChild(host);editors[k]={ta:ta,host:host,view:null};ta.addEventListener("input",function(){var v=editors[k].view;if(v&&v.state.doc.toString()!==ta.value)v.dispatch({changes:{from:0,to:v.state.doc.length,insert:ta.value}})})});
-if(global.AlfaCodeCodeMirror)Object.keys(editors).forEach(function(k){var x=editors[k];x.view=global.AlfaCodeCodeMirror.create(x.host,k,x.ta.value,function(v){x.ta.value=v;x.ta.dispatchEvent(new Event("input",{bubbles:true}))})});
-var b=document.getElementById("editorEngineSwitch");if(b)b.addEventListener("click",function(){setMode(mode==="simple"?"codemirror":"simple")});setMode(mode)}
-global.AlfaCodeEditorManager={init:init,setMode:setMode,getMode:function(){return mode},syncFromBuffers:sync,refresh:refresh};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})(window);
