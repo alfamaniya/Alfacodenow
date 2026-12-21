@@ -73,7 +73,6 @@ const js=[
   "src/scripts/editor.js",
   "src/scripts/actions/editor-actions.js",
   "src/scripts/actions/file-actions.js",
-  "src/editors/simple/index.js",
   "src/editors/editor-manager.js",
 ].map(read).join("\n\n").replace(
   'var PREVIEW_COLOR_TOKENS = "";',
@@ -155,7 +154,6 @@ if (watchMode) {
     "src/right-menu",
     "src/editor",
     "src/editors",
-    "src/editors/simple",
     "src/editors/codemirror",
     "src/code-preview",
     "src/settings",

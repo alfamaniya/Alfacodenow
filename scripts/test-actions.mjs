@@ -278,4 +278,43 @@ assert.equal(dropResult.ok, true);
 assert.equal(htmlEditor.value, droppedFile.text);
 
 assert.ok(timers.size > 0, "Editor updates should schedule preview and persistence work.");
-process.stdout.write("Action registry and editor/file action tests passed.\n");
+
+const managerSource = read("../src/editors/editor-manager.js");
+assert.ok(!managerSource.includes('localStorage.getItem("alfa-code:editor-mode")'));
+assert.ok(!managerSource.includes("editorEngineSwitch"));
+assert.ok(managerSource.includes('getMode:function() { return "codemirror"; }'));
+assert.ok(!read("../src/header/index.html").includes("editorEngineSwitch"));
+assert.ok(!read("../scripts/build.mjs").includes("src/editors/simple/index.js"));
+const managerElements = {};
+const managerCreated = [];
+const managerDocument = {
+  readyState:"complete",
+  getElementById(id) { return managerElements[id] || null; },
+  createElement() { return {className:"",hidden:false,requestMeasure(){}}; },
+  addEventListener() {},
+  dispatchEvent() {}
+};
+for (const key of ["html","css","js"]) {
+  const textarea = {value:key+" source",hidden:false,addEventListener(){},dispatchEvent(){}};
+  managerElements["panel-"+key] = {
+    querySelector() { return textarea; },
+    appendChild(host) { managerCreated.push({key,host,textarea}); }
+  };
+}
+const managerWindow = {
+  AlfaCodeCodeMirror: {
+    create(host,language,value) {
+      managerCreated.find(item => item.host === host).language = language;
+      return {state:{doc:{toString:()=>value,length:value.length}},dispatch(){},requestMeasure(){}};
+    }
+  }
+};
+runInNewContext(managerSource,{window:managerWindow,document:managerDocument,Event:class{},CustomEvent:class{},console});
+assert.equal(managerWindow.AlfaCodeEditorManager.getMode(),"codemirror");
+assert.equal(managerCreated.length,3);
+assert.deepEqual(managerCreated.map(item=>item.language).sort(),["css","html","js"]);
+assert.ok(managerCreated.every(item=>item.textarea.hidden === true));
+assert.ok(managerCreated.every(item=>item.host.hidden === false));
+assert.equal(managerWindow.AlfaCodeEditorManager.setMode("simple"),false);
+
+process.stdout.write("Action registry, CodeMirror-only editor, and editor/file action tests passed.\n");
