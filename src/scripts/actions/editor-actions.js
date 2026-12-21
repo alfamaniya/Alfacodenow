@@ -380,6 +380,7 @@
     taHtml.value = parts.html || '';
     taCss.value = parts.css || '';
     taJs.value = parts.js || '';
+    if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.syncFromBuffers();
     persist();
     render();
 

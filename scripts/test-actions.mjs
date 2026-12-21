@@ -255,6 +255,10 @@ assert.equal(htmlEditor.value, "");
 assert.equal(cssEditor.value, "");
 assert.equal(jsEditor.value, "");
 
+let importSyncCalls = 0;
+fakeWindow.AlfaCodeEditorManager = {
+  syncFromBuffers() { importSyncCalls += 1; }
+};
 const importedDocument = "<!doctype html><html><body>imported</body></html>";
 const editorImportResult = await actions.run("editor", "import-html-document", {
   text: importedDocument,
@@ -262,6 +266,7 @@ const editorImportResult = await actions.run("editor", "import-html-document", {
 });
 assert.equal(editorImportResult.ok, true);
 assert.equal(htmlEditor.value, importedDocument);
+assert.equal(importSyncCalls, 1, "HTML document import must sync all CodeMirror buffers.");
 assert.equal(htmlTab.clicked, true);
 
 runInNewContext(read("../src/scripts/actions/file-actions.js"), actionSandbox);
@@ -277,6 +282,7 @@ const inputResult = await importFile.listeners.change({ target: inputTarget });
 assert.equal(inputTarget.value, "");
 assert.equal(inputResult.ok, true);
 assert.equal(htmlEditor.value, selectedFile.text);
+assert.equal(importSyncCalls, 2, "File-picker import must sync all CodeMirror buffers.");
 
 let dropPrevented = false;
 const droppedFile = {
