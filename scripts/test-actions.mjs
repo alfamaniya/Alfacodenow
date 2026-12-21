@@ -332,7 +332,7 @@ assert.ok(toolsHeader.includes('<span class="btn-label">Tools</span>'));
 assert.ok(toolsShell.includes("8. TOOLS PAGE: START"));
 assert.ok(toolsBuild.includes('src/tools/index.html'));
 assert.ok(toolsBuild.includes('id="toolsView"'));
-assert.ok(toolsBuild.includes('id="importFile"'));
+assert.ok(toolsBuild.includes('id=\\"importFile\\"'));
 assert.ok(toolsMarkup.includes('id="toolsDownloadButton"'));
 assert.ok(toolsMarkup.includes('id="toolsResetButton"'));
 assert.ok(toolsMarkup.includes('data-tools-target="download"'));
