@@ -182,15 +182,14 @@
     : null;
 
   function showMainView(view) {
-    if (["editor", "settings", "tools"].indexOf(view) === -1) {
+    if (["editor", "settings"].indexOf(view) === -1) {
       throw new TypeError("Unknown application view: " + view);
     }
     var views = {
       editor: document.getElementById("editorView"),
       settings: document.getElementById("settingsView"),
-      tools: document.getElementById("toolsView")
     };
-    if (!views.editor || !views.settings || !views.tools) {
+    if (!views.editor || !views.settings) {
       throw new Error("The requested application views are not available.");
     }
     Object.keys(views).forEach(function(name) {
@@ -265,7 +264,6 @@
     "request-clear": requestClear,
     "show-settings": function () { return showMainView("settings"); },
     "show-editor": function () { return showMainView("editor"); },
-    "show-tools": function () { return showMainView("tools"); },
     "reveal-sidebar": function (context) {
       var item = getSidebarController(context);
       item.controller.reveal();
@@ -326,7 +324,8 @@
   var splitDiv = document.getElementById("splitDivider");
   var settingsNavButton = document.getElementById("settingsNavButton");
   var backToEditorButtons = document.querySelectorAll("[data-back-to-editor]");
-  var toolsButton = document.getElementById("toolsButton");
+  var projectMenuButton = document.getElementById("projectMenuButton");
+  var projectMenu = document.getElementById("projectMenu");
 
   function load(key, fallback) {
     try {
@@ -674,74 +673,30 @@
       runUIAction("show-settings");
     });
   }
-  if (toolsButton) {
-    toolsButton.addEventListener("click", function () {
-      runUIAction("show-tools");
-    });
+  function setProjectMenuOpen(open) {
+    if (!projectMenuButton || !projectMenu) return;
+    projectMenu.hidden = !open;
+    projectMenuButton.setAttribute("aria-expanded", open ? "true" : "false");
   }
-
-  var toolNavItems = Array.prototype.slice.call(document.querySelectorAll("[data-tools-target]"));
-  var toolPanels = Array.prototype.slice.call(document.querySelectorAll("[data-tools-panel]"));
-  toolNavItems.forEach(function (item) {
-    item.addEventListener("click", function () {
-      var target = item.getAttribute("data-tools-target");
-      toolNavItems.forEach(function (navItem) {
-        navItem.setAttribute("aria-pressed", navItem === item ? "true" : "false");
-      });
-      toolPanels.forEach(function (panel) {
-        panel.hidden = panel.getAttribute("data-tools-panel") !== target;
-      });
+  if (projectMenuButton && projectMenu) {
+    projectMenuButton.addEventListener("click", function (event) {
+      event.stopPropagation();
+      setProjectMenuOpen(projectMenu.hidden);
     });
-  });
-
-  var toolsDownloadButton = document.getElementById("toolsDownloadButton");
-  if (toolsDownloadButton) {
-    toolsDownloadButton.addEventListener("click", function () {
-      var editor = window.AlfaCodeEditorDOM;
-      if (!editor) return;
-      var includeCss = document.getElementById("toolsIncludeCss").checked;
-      var includeJs = document.getElementById("toolsIncludeJs").checked;
-      var source = editor.html.value || "";
-      var output;
-      if (/<html[\s>]/i.test(source) || /<!doctype\s+html/i.test(source)) {
-        var parsed = new DOMParser().parseFromString(source, "text/html");
-        if (includeCss && editor.css.value) {
-          var styleNode = parsed.createElement("style");
-          styleNode.textContent = editor.css.value;
-          parsed.head.appendChild(styleNode);
-        }
-        if (includeJs && editor.js.value) {
-          var scriptNode = parsed.createElement("script");
-          scriptNode.textContent = editor.js.value;
-          parsed.body.appendChild(scriptNode);
-        }
-        output = "<!doctype html>\n" + parsed.documentElement.outerHTML;
-      } else {
-        var style = includeCss && editor.css.value ? "<style>\n" + editor.css.value + "\n</style>" : "";
-        var script = includeJs && editor.js.value ? "<script>\n" + editor.js.value + "\n<\/script>" : "";
-        output = "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" + style + "\n</head>\n<body>\n" + source + "\n" + script + "\n</body>\n</html>";
+    projectMenu.addEventListener("click", function (event) {
+      if (event.target.closest && event.target.closest(".project-menu-item")) setProjectMenuOpen(false);
+    });
+    document.addEventListener("pointerdown", function (event) {
+      if (!event.target.closest || !event.target.closest(".project-menu-wrap")) setProjectMenuOpen(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !projectMenu.hidden) {
+        setProjectMenuOpen(false);
+        projectMenuButton.focus();
       }
-      var blob = new Blob([output], { type: "text/html;charset=utf-8" });
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement("a");
-      link.href = url;
-      link.download = "alfa-code-export.html";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
     });
   }
 
-  var toolsResetButton = document.getElementById("toolsResetButton");
-  if (toolsResetButton) {
-    toolsResetButton.addEventListener("click", function () {
-      if (!window.confirm("Clear all HTML, CSS, and JavaScript editor content? This cannot be undone.")) return;
-      window.AlfaCodeActions.run("editor", "clear", { scope: "all" }).then(function (result) {
-        if (!result.ok) console.error("[Alfa-Code] Reset failed:", result.error);
-      });
-    });
-  }
   backToEditorButtons.forEach(function (button) {
     button.addEventListener("click", function () {
       runUIAction("show-editor");
@@ -784,11 +739,54 @@
 })(window);
 
 
-/* Project actions: project lifecycle and project-level operations. */
+/* Project actions: export and reset operations. */
 (function (global) {
   "use strict";
-  if (!global.AlfaCodeActions) throw new Error("Action registry must load first.");
-  global.AlfaCodeActions.registerGroup("project", {});
+  var registry = global.AlfaCodeActions;
+  if (!registry) throw new Error("Action registry must load first.");
+  function download() {
+    var editor = global.AlfaCodeEditorDOM;
+    if (!editor) throw new Error("Editor is not ready.");
+    var source = editor.html.value || "";
+    var parsed = new DOMParser().parseFromString(source, "text/html");
+    if (editor.css.value) {
+      var styleNode = parsed.createElement("style");
+      styleNode.textContent = editor.css.value;
+      parsed.head.appendChild(styleNode);
+    }
+    if (editor.js.value) {
+      var scriptNode = parsed.createElement("script");
+      scriptNode.textContent = editor.js.value;
+      parsed.body.appendChild(scriptNode);
+    }
+    var output = "<!doctype html>\n" + parsed.documentElement.outerHTML;
+    var blob = new Blob([output], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "alfa-code-export.html";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    return { downloaded: true, fileName: "alfa-code-export.html" };
+  }
+  function reset() {
+    if (!global.confirm("Clear all HTML, CSS, and JavaScript editor content? This cannot be undone.")) return { reset: false, cancelled: true };
+    return registry.run("editor", "clear", { scope: "all" }).then(function (result) {
+      if (!result.ok) throw result.error;
+      return { reset: true };
+    });
+  }
+  registry.registerGroup("project", { download: download, reset: reset });
+  var downloadButton = document.getElementById("projectDownloadButton");
+  var resetButton = document.getElementById("projectResetButton");
+  if (downloadButton) downloadButton.addEventListener("click", function () {
+    registry.run("project", "download").then(function (result) { if (!result.ok) console.error("[Alfa-Code] Download failed:", result.error); });
+  });
+  if (resetButton) resetButton.addEventListener("click", function () {
+    registry.run("project", "reset").then(function (result) { if (!result.ok) console.error("[Alfa-Code] Reset failed:", result.error); });
+  });
 })(window);
 
 
@@ -1525,7 +1523,7 @@
   }
 
   var importFile = document.getElementById("importFile");
-  var importButton = document.getElementById("toolsImportBtn");
+  var importButton = document.getElementById("projectImportButton");
 
   if (importFile) {
     importFile.addEventListener("change", function (event) {
