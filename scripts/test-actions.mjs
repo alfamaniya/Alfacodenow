@@ -335,6 +335,7 @@ assert.ok(!projectBuild.includes('src/tools/index.html'));
 assert.ok(!projectBuild.includes('id="toolsView"'));
 assert.ok(projectUi.includes('setProjectMenuOpen'));
 assert.ok(projectUi.includes('event.key === "Escape"'));
+assert.ok(!projectUi.includes("show-tools"));
 assert.ok(projectActions.includes('registerGroup("project"'));
 assert.ok(projectActions.includes('download: download'));
 assert.ok(projectActions.includes('reset: reset'));
