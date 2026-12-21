@@ -2,13 +2,27 @@
   "use strict";
   var editors = {};
   var ready = false;
+  function dispatchBufferSync(editor) {
+    if (!editor.view || editor.view.state.doc.toString() === editor.ta.value) return false;
+    var transaction = {
+      changes: {
+        from: 0,
+        to: editor.view.state.doc.length,
+        insert: editor.ta.value
+      }
+    };
+    var codeMirror = global.AlfaCodeCodeMirror;
+    if (codeMirror && codeMirror.closeHistory) {
+      transaction.annotations = codeMirror.closeHistory.of(true);
+    }
+    editor.view.dispatch(transaction);
+    return true;
+  }
   function sync() {
     Object.keys(editors).forEach(function(key) {
-      var editor = editors[key];
-      if (editor.view && editor.view.state.doc.toString() !== editor.ta.value) {
-        editor.view.dispatch({changes:{from:0,to:editor.view.state.doc.length,insert:editor.ta.value}});
-      }
+      dispatchBufferSync(editors[key]);
     });
+    updateHistoryButtons();
   }
   function refresh() {
     Object.keys(editors).forEach(function(key) {
@@ -52,10 +66,7 @@
       textarea.hidden = true;
       editors[key] = {ta:textarea,host:host,view:null};
       textarea.addEventListener("input", function() {
-        var view = editors[key].view;
-        if (view && view.state.doc.toString() !== textarea.value) {
-          view.dispatch({changes:{from:0,to:view.state.doc.length,insert:textarea.value}});
-        }
+        dispatchBufferSync(editors[key]);
         updateHistoryButtons();
       });
     });
