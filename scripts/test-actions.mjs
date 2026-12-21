@@ -307,7 +307,10 @@ assert.ok(!managerSource.includes("editorEngineSwitch"));
 assert.ok(managerSource.includes('getMode:function() { return "codemirror"; }'));
 assert.ok(!read("../src/header/index.html").includes("editorEngineSwitch"));
 assert.ok(!read("../scripts/build.mjs").includes("src/editors/simple/index.js"));
-const managerElements = {};
+const managerElements = {
+  editorUndoButton: { disabled: true },
+  editorRedoButton: { disabled: true }
+};
 const managerCreated = [];
 const managerDocument = {
   readyState:"complete",
@@ -326,9 +329,23 @@ for (const key of ["html","css","js"]) {
 }
 const managerWindow = {
   AlfaCodeCodeMirror: {
+    closeHistory: { of(value) { return { closeHistory: value }; } },
+    undoDepth(state) { return state.doc.toString().includes("updated") ? 1 : 0; },
+    redoDepth() { return 0; },
     create(host,language,value) {
-      managerCreated.find(item => item.host === host).language = language;
-      return {state:{doc:{toString:()=>value,length:value.length}},dispatch(){},requestMeasure(){}};
+      const item = managerCreated.find(entry => entry.host === host);
+      item.language = language;
+      let documentValue = value;
+      const view = {
+        state: { doc: { toString: () => documentValue, get length() { return documentValue.length; } } },
+        dispatch(transaction) {
+          item.lastTransaction = transaction;
+          if (transaction.changes) documentValue = transaction.changes.insert;
+        },
+        requestMeasure() {}
+      };
+      item.view = view;
+      return view;
     }
   }
 };
@@ -339,6 +356,16 @@ assert.deepEqual(managerCreated.map(item=>item.language).sort(),["css","html","j
 assert.ok(managerCreated.every(item=>item.textarea.hidden === true));
 assert.ok(managerCreated.every(item=>item.host.hidden === false));
 assert.equal(managerWindow.AlfaCodeEditorManager.setMode("simple"),false);
+
+// Programmatic buffer replacements (Import, Clear, Reset and split Paste) must
+// become one isolated history event per changed document and refresh toolbar state.
+for (const item of managerCreated) item.textarea.value = item.key + " updated";
+managerWindow.AlfaCodeEditorManager.syncFromBuffers();
+assert.ok(managerCreated.every(item => item.lastTransaction), "Every changed editor buffer must sync to CodeMirror.");
+assert.ok(managerCreated.every(item => item.lastTransaction.annotations.closeHistory === true), "Programmatic sync must close the previous history group.");
+assert.equal(managerElements.editorUndoButton.disabled, false, "Undo must become available after a buffer sync.");
+assert.equal(managerElements.editorRedoButton.disabled, true, "Redo must remain disabled when no redo event exists.");
+assert.ok(managerCreated.every(item => item.view.state.doc.toString() === item.textarea.value), "Textarea and CodeMirror documents must match after sync.");
 
 
 const projectHeader = read("../src/header/index.html");
