@@ -10,6 +10,45 @@
     background: var(--c-editor);
   }
 
+.editor-toolbar{
+    flex: 0 0 34px;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 0 12px;
+    background: var(--c-header-a);
+    box-shadow: var(--sh-b-bottom);
+  }
+  .editor-toolbar-button{
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--c-muted);
+    cursor: pointer;
+    transition: color .16s, background .16s;
+  }
+  .editor-toolbar-button:hover:not(:disabled){
+    color: var(--c-turquoise);
+    background: var(--c-tint-14);
+  }
+  .editor-toolbar-button:focus-visible{
+    outline: 2px solid var(--c-turquoise);
+    outline-offset: 1px;
+  }
+  .editor-toolbar-button:disabled{
+    opacity: .38;
+    cursor: default;
+  }
+  .editor-toolbar-button .icon{ width: 16px; height: 16px; flex: 0 0 16px; }
+
 .tabs{
     display: flex;
     gap: 4px;
@@ -112,6 +151,14 @@
 </head>
 <body>
       <section class="pane left" data-component-root="editor">
+        <div class="editor-toolbar" role="toolbar" aria-label="Editor history">
+          <button class="editor-toolbar-button" id="editorUndoButton" type="button" aria-label="Undo" title="Undo" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#i-undo-2"/></svg>
+          </button>
+          <button class="editor-toolbar-button" id="editorRedoButton" type="button" aria-label="Redo" title="Redo" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#i-redo-2"/></svg>
+          </button>
+        </div>
         <div class="tabs" role="tablist" aria-label="Code tabs">
           <button class="tab active" role="tab" data-tab="html" tabindex="0" aria-selected="true" aria-controls="panel-html" id="tab-html" type="button">
             <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>HTML
