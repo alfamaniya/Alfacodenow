@@ -564,7 +564,7 @@
       var includeJs = document.getElementById("toolsIncludeJs").checked;
       var source = editor.html.value || "";
       var output;
-      if (/<html[\\s>]/i.test(source) || /<!doctype\\s+html/i.test(source)) {
+      if (/<html[\s>]/i.test(source) || /<!doctype\s+html/i.test(source)) {
         var parsed = new DOMParser().parseFromString(source, "text/html");
         if (includeCss && editor.css.value) {
           var styleNode = parsed.createElement("style");
@@ -576,11 +576,11 @@
           scriptNode.textContent = editor.js.value;
           parsed.body.appendChild(scriptNode);
         }
-        output = "<!doctype html>\\n" + parsed.documentElement.outerHTML;
+        output = "<!doctype html>\n" + parsed.documentElement.outerHTML;
       } else {
-        var style = includeCss && editor.css.value ? "<style>\\n" + editor.css.value + "\\n</style>" : "";
-        var script = includeJs && editor.js.value ? "<script>\\n" + editor.js.value + "\\n<\\/script>" : "";
-        output = "<!doctype html>\\n<html lang=\\"en\\">\\n<head>\\n<meta charset=\\"UTF-8\\">\\n<meta name=\\"viewport\\" content=\\"width=device-width, initial-scale=1\\">\\n" + style + "\\n</head>\\n<body>\\n" + source + "\\n" + script + "\\n</body>\\n</html>";
+        var style = includeCss && editor.css.value ? "<style>\n" + editor.css.value + "\n</style>" : "";
+        var script = includeJs && editor.js.value ? "<script>\n" + editor.js.value + "\n<\/script>" : "";
+        output = "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" + style + "\n</head>\n<body>\n" + source + "\n" + script + "\n</body>\n</html>";
       }
       var blob = new Blob([output], { type: "text/html;charset=utf-8" });
       var url = URL.createObjectURL(blob);

@@ -321,6 +321,8 @@ assert.equal(managerWindow.AlfaCodeEditorManager.setMode("simple"),false);
 const toolsHeader = read("../src/header/index.html");
 const toolsShell = read("../src/app-shell.html");
 const toolsUi = read("../src/scripts/actions/ui-actions.js");
+const toolsMarkup = read("../src/tools/index.html");
+const fileActions = read("../src/scripts/actions/file-actions.js");
 const toolsBuild = read("../scripts/build.mjs");
 assert.ok(toolsHeader.includes('id="toolsButton"'));
 assert.ok(!toolsHeader.includes('aria-label="Download"'));
