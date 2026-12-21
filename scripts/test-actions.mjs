@@ -71,6 +71,7 @@ sidebarState.left = true;
 sidebarState.right = true;
 assert.equal((await actions.run("ui", "close-open-sidebars")).value.closed.length, 2);
 assert.equal(actions.has("ui", "request-clear"), true);
+assert.equal(actions.has("ui", "request-clear-active"), true);
 
 
 function makeElement() {
@@ -228,6 +229,21 @@ assert.equal(htmlEditor.value, "preserve html");
 assert.equal(cssEditor.value, "");
 assert.equal(jsEditor.value, "preserve js");
 
+cssEditor.value = "clear after confirmation";
+clearConfirmAnswers.push(false);
+const cancelledActiveClear = await actions.run("ui", "request-clear-active");
+assert.equal(cancelledActiveClear.ok, true);
+assert.equal(cancelledActiveClear.value.cancelled, true);
+assert.equal(cssEditor.value, "clear after confirmation");
+
+clearConfirmAnswers.push(true);
+const toolbarActiveClear = await actions.run("ui", "request-clear-active");
+assert.equal(toolbarActiveClear.ok, true);
+assert.equal(toolbarActiveClear.value.scope, "active");
+assert.equal(htmlEditor.value, "preserve html");
+assert.equal(cssEditor.value, "");
+assert.equal(jsEditor.value, "preserve js");
+
 htmlEditor.value = "clear all html";
 cssEditor.value = "clear all css";
 jsEditor.value = "clear all js";
@@ -360,6 +376,10 @@ const headerMarkup = read("../src/header/index.html");
 assert.ok(editorMarkup.indexOf('class="editor-toolbar"') < editorMarkup.indexOf('class="tabs"'), "The history toolbar must appear above the code tabs.");
 assert.ok(editorMarkup.includes('id="editorUndoButton"') && editorMarkup.includes('aria-label="Undo"'));
 assert.ok(editorMarkup.includes('id="editorRedoButton"') && editorMarkup.includes('aria-label="Redo"'));
+assert.ok(editorMarkup.includes('id="editorClearButton"') && editorMarkup.includes('aria-label="Clear active tab"'));
+assert.ok(editorMarkup.includes('href="#i-trash-2"'));
+assert.ok(projectUi.includes('"request-clear-active": requestClearActive'));
+assert.ok(projectUi.includes('active ' + 'tab? This cannot be undone.'));
 assert.ok(editorMarkup.includes('href="#i-undo-2"') && editorMarkup.includes('href="#i-redo-2"'));
 assert.ok(!headerMarkup.includes('aria-label="Undo"') && !headerMarkup.includes('aria-label="Redo"'), "Undo and Redo controls belong only in the editor toolbar.");
 const codeMirrorSource = read("../src/editors/codemirror/index.js");
