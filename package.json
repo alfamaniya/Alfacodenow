@@ -7,7 +7,7 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "node scripts/test-actions.mjs"Error: no test specified\" && exit 1"
+    "test": "node scripts/test-actions.mjs"
   },
   "repository": {
     "type": "git",
