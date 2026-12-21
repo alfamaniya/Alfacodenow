@@ -811,6 +811,45 @@
     background: var(--c-editor);
   }
 
+.editor-toolbar{
+    flex: 0 0 34px;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 0 12px;
+    background: var(--c-header-a);
+    box-shadow: var(--sh-b-bottom);
+  }
+  .editor-toolbar-button{
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--c-muted);
+    cursor: pointer;
+    transition: color .16s, background .16s;
+  }
+  .editor-toolbar-button:hover:not(:disabled){
+    color: var(--c-turquoise);
+    background: var(--c-tint-14);
+  }
+  .editor-toolbar-button:focus-visible{
+    outline: 2px solid var(--c-turquoise);
+    outline-offset: 1px;
+  }
+  .editor-toolbar-button:disabled{
+    opacity: .38;
+    cursor: default;
+  }
+  .editor-toolbar-button .icon{ width: 16px; height: 16px; flex: 0 0 16px; }
+
 .tabs{
     display: flex;
     gap: 4px;
