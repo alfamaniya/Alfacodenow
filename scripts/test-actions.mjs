@@ -7,9 +7,9 @@ const sandbox = { window: {}, console };
 runInNewContext(read("../src/scripts/actions/index.js"), sandbox);
 const actions = sandbox.window.AlfaCodeActions;
 const uiActionsSource = read("../src/scripts/actions/ui-actions.js");
-assert.match(uiActionsSource, /var direction = opts\\.reverse \\? -1 : 1;/, "Keyboard resizing must respect reversed sidebar direction.");
-assert.match(uiActionsSource, /cur - step \\* direction/, "ArrowLeft must use the configured resize direction.");
-assert.match(uiActionsSource, /cur \\+ step \\* direction/, "ArrowRight must use the configured resize direction.");
+assert.ok(uiActionsSource.includes("var direction = opts.reverse ? -1 : 1;"), "Keyboard resizing must respect reversed sidebar direction.");
+assert.ok(uiActionsSource.includes("cur - step * direction"), "ArrowLeft must use the configured resize direction.");
+assert.ok(uiActionsSource.includes("cur + step * direction"), "ArrowRight must use the configured resize direction.");
 for (const reverse of [false, true]) {
   const direction = reverse ? -1 : 1;
   assert.equal(100 - 16 * direction, reverse ? 116 : 84);
