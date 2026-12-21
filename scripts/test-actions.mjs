@@ -354,4 +354,21 @@ assert.ok(settingsMarkup.includes('data-settings-target="general"'));
 assert.ok(settingsMarkup.includes('class="settings-content"'));
 assert.ok(projectUi.includes('runUIAction("show-editor")'));
 
+
+const editorMarkup = read("../src/editor/index.html");
+const headerMarkup = read("../src/header/index.html");
+assert.ok(editorMarkup.indexOf('class="editor-toolbar"') < editorMarkup.indexOf('class="tabs"'), "The history toolbar must appear above the code tabs.");
+assert.ok(editorMarkup.includes('id="editorUndoButton"') && editorMarkup.includes('aria-label="Undo"'));
+assert.ok(editorMarkup.includes('id="editorRedoButton"') && editorMarkup.includes('aria-label="Redo"'));
+assert.ok(editorMarkup.includes('href="#i-undo-2"') && editorMarkup.includes('href="#i-redo-2"'));
+assert.ok(!headerMarkup.includes('aria-label="Undo"') && !headerMarkup.includes('aria-label="Redo"'), "Undo and Redo controls belong only in the editor toolbar.");
+const codeMirrorSource = read("../src/editors/codemirror/index.js");
+assert.ok(codeMirrorSource.includes('from "@codemirror/commands"'));
+assert.ok(codeMirrorSource.includes("export { undo, redo, undoDepth, redoDepth };"));
+const editorManagerSource = read("../src/editors/editor-manager.js");
+assert.ok(editorManagerSource.includes('getElementById("editorUndoButton")'));
+assert.ok(editorManagerSource.includes('getElementById("editorRedoButton")'));
+assert.ok(editorManagerSource.includes('runHistoryCommand("undo")'));
+assert.ok(editorManagerSource.includes('runHistoryCommand("redo")'));
+
 process.stdout.write("Action registry, CodeMirror-only editor, and editor/file action tests passed.\n");
