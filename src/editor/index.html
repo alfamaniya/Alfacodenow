@@ -13,14 +13,33 @@
 .editor-toolbar{
     flex: 0 0 34px;
     min-height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
-    padding: 0 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-border) transparent;
     background: var(--c-header-a);
     box-shadow: var(--sh-b-bottom);
   }
+  .editor-toolbar-inner{
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(26px, 1fr) auto minmax(26px, 1fr);
+    align-items: center;
+    gap: 4px;
+    width: max-content;
+    min-width: 100%;
+    min-height: 34px;
+    padding: 0 12px;
+  }
+  .editor-toolbar-group{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .editor-toolbar-group--start{ justify-content: flex-start; }
+  .editor-toolbar-group--center{ justify-content: center; }
+  .editor-toolbar-group--end{ justify-content: flex-end; }
   .editor-toolbar-button{
     width: 26px;
     height: 26px;
@@ -151,16 +170,24 @@
 </head>
 <body>
       <section class="pane left" data-component-root="editor">
-        <div class="editor-toolbar" role="toolbar" aria-label="Editor history">
-          <button class="editor-toolbar-button" id="editorUndoButton" type="button" aria-label="Undo" title="Undo" disabled>
-            <svg class="icon" aria-hidden="true"><use href="#i-undo-2"/></svg>
-          </button>
-          <button class="editor-toolbar-button" id="editorRedoButton" type="button" aria-label="Redo" title="Redo" disabled>
-            <svg class="icon" aria-hidden="true"><use href="#i-redo-2"/></svg>
-          </button>
-          <button class="editor-toolbar-button" id="editorClearButton" type="button" aria-label="Clear active tab" title="Clear active tab">
-            <svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>
-          </button>
+        <div class="editor-toolbar" role="toolbar" aria-label="Editor tools">
+          <div class="editor-toolbar-inner">
+            <div class="editor-toolbar-group editor-toolbar-group--start" role="group" aria-label="Undo">
+              <button class="editor-toolbar-button" id="editorUndoButton" type="button" aria-label="Undo" title="Undo" disabled>
+                <svg class="icon" aria-hidden="true"><use href="#i-undo-2"/></svg>
+              </button>
+            </div>
+            <div class="editor-toolbar-group editor-toolbar-group--center" role="group" aria-label="Editor actions">
+              <button class="editor-toolbar-button" id="editorClearButton" type="button" aria-label="Clear active tab" title="Clear active tab">
+                <svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>
+              </button>
+            </div>
+            <div class="editor-toolbar-group editor-toolbar-group--end" role="group" aria-label="Redo">
+              <button class="editor-toolbar-button" id="editorRedoButton" type="button" aria-label="Redo" title="Redo" disabled>
+                <svg class="icon" aria-hidden="true"><use href="#i-redo-2"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
         <div class="tabs" role="tablist" aria-label="Code tabs">
           <button class="tab active" role="tab" data-tab="html" tabindex="0" aria-selected="true" aria-controls="panel-html" id="tab-html" type="button">
