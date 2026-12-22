@@ -132,6 +132,17 @@ assert.equal((await actions.run("ui", "close-open-sidebars")).value.closed.lengt
 assert.equal(actions.has("ui", "request-clear"), true);
 assert.equal(actions.has("ui", "request-clear-active"), true);
 assert.equal(actions.has("ui", "format-document"), true);
+let formatInvocations = 0;
+sandbox.window.AlfaCodeEditorManager = {
+  formatActiveDocument() {
+    formatInvocations += 1;
+    return Promise.resolve({ formatted: true, language: "html" });
+  }
+};
+const formatActionResult = await actions.run("ui", "format-document");
+assert.equal(formatActionResult.ok, true);
+assert.equal(formatInvocations, 1, "The toolbar action delegates to the active editor manager.");
+delete sandbox.window.AlfaCodeEditorManager;
 assert.ok(read("../src/editor/index.html").includes("id=\"editorFormatButton\""), "The toolbar exposes Format Document.");
 
 
