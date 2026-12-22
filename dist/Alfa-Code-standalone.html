@@ -7,9 +7,9 @@
 
 
 
-<meta name="application-version" content="1.0.0+283" />
-<meta name="application-build" content="283" />
-<meta name="application-updated-at" content="2026-12-22T17:49:44.733Z" />
+<meta name="application-version" content="1.0.0+301" />
+<meta name="application-build" content="301" />
+<meta name="application-updated-at" content="2026-12-22T17:54:00.853Z" />
 <style>
 /* Centralized project color and color-derived shadow tokens. */
 :root {
@@ -1280,7 +1280,7 @@
   <!-- ==================== 6. FOOTER: START ==================== -->
 <footer class="footer">
     <span class="footer-brand">Alfa-Code</span>
-    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 283 · 2026-12-22 17:49 UTC</span>
+    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 301 · 2026-12-22 17:54 UTC</span>
     <nav class="footer-links" aria-label="Footer links">
       <a href="#">Privacy</a>
       <a href="#">Terms</a>
@@ -53946,11 +53946,280 @@ $1 $2
     return true;
   }
 
+  // src/editors/codemirror/completions/snippets.mjs
+  function createSnippetSource(definitions, excludedNodes = []) {
+    const options = definitions.map((definition) => snippetCompletion(
+      definition.template,
+      {
+        label: definition.label,
+        detail: definition.detail,
+        type: "text",
+        section: "AlfaCode Snippets",
+        boost: 20
+      }
+    ));
+    const source = (context) => {
+      const match = context.matchBefore(/[A-Za-z][\w-]*$/);
+      if (!match && !context.explicit) return null;
+      return {
+        from: match ? match.from : context.pos,
+        options,
+        validFor: /^[\w-]*$/
+      };
+    };
+    return excludedNodes.length ? ifNotIn(excludedNodes, source) : source;
+  }
+
+  // src/editors/codemirror/completions/html.mjs
+  var htmlSnippets = Object.freeze([
+    {
+      label: "html5",
+      detail: "HTML5 document with responsive metadata and local assets",
+      template: '<!doctype html>\n<html lang="${1:en}">\n<head>\n	<meta charset="${2:UTF-8}">\n	<meta name="viewport" content="width=device-width, initial-scale=1.0">\n	<title>${3:Document}</title>\n	<link rel="stylesheet" href="${4:styles.css}">\n</head>\n<body>\n	${0}\n	<script src="${5:script.js}" defer><\/script>\n</body>\n</html>'
+    },
+    {
+      label: "form",
+      detail: "Accessible label, input, and submit button",
+      template: '<form action="${1:#}" method="${2:post}">\n	<label for="${3:field}">${4:Label}</label>\n	<input id="${3}" name="${3}" type="${5:text}">\n	<button type="submit">${6:Submit}</button>\n</form>${0}'
+    },
+    {
+      label: "button",
+      detail: "Button with an explicit type",
+      template: '<button type="${1:button}">${2:Click me}</button>${0}'
+    },
+    {
+      label: "image",
+      detail: "Responsive image with alternative text",
+      template: '<img src="${1:image.webp}" alt="${2:Description}" loading="lazy">${0}'
+    },
+    {
+      label: "link-css",
+      detail: "Link a local CSS stylesheet",
+      template: '<link rel="stylesheet" href="${1:styles.css}">${0}'
+    },
+    {
+      label: "script-js",
+      detail: "Load a local JavaScript file after HTML parsing",
+      template: '<script src="${1:script.js}" defer><\/script>${0}'
+    }
+  ]);
+  var htmlSnippetSource = createSnippetSource(
+    htmlSnippets,
+    ["Comment", "AttributeValue", "AttributeName", "TagName", "OpenTag", "CloseTag"]
+  );
+  var htmlCompletionExtension = htmlLanguage.data.of({
+    autocomplete: htmlSnippetSource
+  });
+
+  // src/editors/codemirror/completions/css.mjs
+  var cssSnippets = Object.freeze([
+    {
+      label: "flex-center",
+      detail: "Center children with Flexbox",
+      template: "display: flex;\n	align-items: center;\n	justify-content: center;\n	gap: ${1:1rem};${0}"
+    },
+    {
+      label: "grid-auto",
+      detail: "Responsive auto-fit CSS Grid",
+      template: "display: grid;\n	grid-template-columns: repeat(auto-fit, minmax(${1:16rem}, 1fr));\n	gap: ${2:1rem};${0}"
+    },
+    {
+      label: "media",
+      detail: "Responsive media query",
+      template: "@media (max-width: ${1:48rem}) {\n	${0}\n}"
+    },
+    {
+      label: "transition",
+      detail: "Reusable transition declaration",
+      template: "transition: ${1:all} ${2:200ms} ${3:ease};${0}"
+    },
+    {
+      label: "visually-hidden",
+      detail: "Visually hide content while keeping it accessible",
+      template: "position: absolute;\n	width: 1px;\n	height: 1px;\n	padding: 0;\n	margin: -1px;\n	overflow: hidden;\n	clip: rect(0, 0, 0, 0);\n	white-space: nowrap;\n	border: 0;${0}"
+    }
+  ]);
+  var cssSnippetSource = createSnippetSource(
+    cssSnippets,
+    ["Comment", "String"]
+  );
+  var cssCompletionExtension = cssLanguage.data.of({
+    autocomplete: cssSnippetSource
+  });
+
+  // src/editors/codemirror/completions/javascript.mjs
+  var javascriptSnippets = Object.freeze([
+    {
+      label: "dom-ready",
+      detail: "Run code after the document has been parsed",
+      template: 'document.addEventListener("DOMContentLoaded", () => {\n	${0}\n});'
+    },
+    {
+      label: "event-listener",
+      detail: "Register a DOM event listener",
+      template: '${1:element}.addEventListener("${2:click}", (event) => {\n	${0}\n});'
+    },
+    {
+      label: "query-selector",
+      detail: "Select the first matching DOM element",
+      template: 'const ${1:element} = document.querySelector("${2:.selector}");${0}'
+    },
+    {
+      label: "fetch-json",
+      detail: "Fetch and parse a JSON response with error handling",
+      template: "async function ${1:loadData}(${2:url}) {\n	const response = await fetch(url);\n	if (!response.ok) throw new Error(`Request failed: ${response.status}`);\n	return response.json();\n}${0}"
+    },
+    {
+      label: "try-catch",
+      detail: "Try/catch error handling block",
+      template: "try {\n	${0}\n} catch (error) {\n	console.error(error);\n}"
+    }
+  ]);
+  var snippetSource = createSnippetSource(
+    javascriptSnippets,
+    ["String", "BlockComment", "LineComment"]
+  );
+  var browserApi = Object.freeze({
+    window: [
+      { label: "document", detail: "Current page Document", type: "property" },
+      { label: "location", detail: "Current URL and navigation", type: "property" },
+      { label: "navigator", detail: "Browser and device capabilities", type: "property" },
+      { label: "localStorage", detail: "Persistent origin storage", type: "property" },
+      { label: "sessionStorage", detail: "Per-tab origin storage", type: "property" },
+      { label: "fetch", detail: "Make an HTTP request", type: "function" },
+      { label: "setTimeout", detail: "Schedule a callback", type: "function" },
+      { label: "requestAnimationFrame", detail: "Schedule work before repaint", type: "function" },
+      { label: "matchMedia", detail: "Query a media condition", type: "function" }
+    ],
+    document: [
+      snippetCompletion('querySelector("${1:.selector}")', {
+        label: "querySelector",
+        detail: "Find the first matching element",
+        type: "function",
+        section: "Browser APIs",
+        boost: 30
+      }),
+      snippetCompletion('querySelectorAll("${1:.selector}")', {
+        label: "querySelectorAll",
+        detail: "Find all matching elements",
+        type: "function",
+        section: "Browser APIs",
+        boost: 30
+      }),
+      snippetCompletion('getElementById("${1:elementId}")', {
+        label: "getElementById",
+        detail: "Find an element by ID",
+        type: "function",
+        section: "Browser APIs",
+        boost: 30
+      }),
+      snippetCompletion('createElement("${1:div}")', {
+        label: "createElement",
+        detail: "Create a DOM element",
+        type: "function",
+        section: "Browser APIs",
+        boost: 30
+      }),
+      snippetCompletion('addEventListener("${1:DOMContentLoaded}", (event) => {\n	${0}\n});', {
+        label: "addEventListener",
+        detail: "Listen for a document event",
+        type: "function",
+        section: "Browser APIs",
+        boost: 30
+      }),
+      { label: "body", detail: "Document body element", type: "property", section: "Browser APIs" },
+      { label: "head", detail: "Document head element", type: "property", section: "Browser APIs" },
+      { label: "documentElement", detail: "Root HTML element", type: "property", section: "Browser APIs" }
+    ],
+    navigator: [
+      { label: "userAgent", detail: "Browser identification string", type: "property" },
+      { label: "language", detail: "Preferred browser language", type: "property" },
+      { label: "onLine", detail: "Browser network connectivity hint", type: "property" },
+      { label: "clipboard", detail: "Clipboard API", type: "property" },
+      { label: "geolocation", detail: "Geolocation API", type: "property" },
+      { label: "mediaDevices", detail: "Media device APIs", type: "property" }
+    ],
+    console: [
+      "log",
+      "info",
+      "warn",
+      "error",
+      "table",
+      "group",
+      "groupEnd",
+      "time",
+      "timeEnd"
+    ].map((label) => ({ label, detail: "Console method", type: "function" })),
+    localStorage: [
+      "getItem",
+      "setItem",
+      "removeItem",
+      "clear",
+      "key"
+    ].map((label) => ({ label, detail: "Web Storage method", type: "function" })),
+    sessionStorage: [
+      "getItem",
+      "setItem",
+      "removeItem",
+      "clear",
+      "key"
+    ].map((label) => ({ label, detail: "Web Storage method", type: "function" })),
+    location: [
+      "href",
+      "pathname",
+      "search",
+      "hash",
+      "assign",
+      "replace",
+      "reload"
+    ].map((label) => ({ label, detail: "Location property or method", type: "property" })),
+    history: [
+      "back",
+      "forward",
+      "go",
+      "pushState",
+      "replaceState",
+      "state",
+      "length"
+    ].map((label) => ({ label, detail: "History API member", type: "function" })),
+    performance: [
+      "now",
+      "mark",
+      "measure",
+      "getEntriesByType"
+    ].map((label) => ({ label, detail: "Performance API method", type: "function" }))
+  });
+  function browserApiCompletionSource(context) {
+    if (context.tokenBefore(["String", "BlockComment", "LineComment"])) return null;
+    const line = context.state.doc.lineAt(context.pos);
+    const before = line.text.slice(0, context.pos - line.from);
+    const match = /(?:^|[^\w$.])(window|document|navigator|console|localStorage|sessionStorage|location|history|performance)\.([A-Za-z_$][\w$]*)?$/.exec(before);
+    if (!match) return null;
+    const receiver = match[1];
+    const typed = match[2] || "";
+    const from = context.pos - typed.length;
+    const options = browserApi[receiver];
+    if (!options) return null;
+    return {
+      from,
+      options,
+      validFor: /^[\w$]*$/
+    };
+  }
+  var safeBrowserApiSource = ifNotIn(
+    ["String", "BlockComment", "LineComment"],
+    browserApiCompletionSource
+  );
+  var javascriptCompletionSource = (context) => safeBrowserApiSource(context) || snippetSource(context);
+  var javascriptCompletionExtension = javascriptLanguage.data.of({
+    autocomplete: javascriptCompletionSource
+  });
+
   // src/editors/codemirror/index.js
   var languages = {
-    html: html(),
-    css: css(),
-    js: javascript()
+    html: [html(), htmlCompletionExtension],
+    css: [css(), cssCompletionExtension],
+    js: [javascript(), javascriptCompletionExtension]
   };
   function create(parent, language2, value, onChange) {
     return new EditorView({
