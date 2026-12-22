@@ -1348,10 +1348,15 @@
         throw new TypeError("Clear scope must be 'active' or 'all'.");
       }
 
-      targets.forEach(function (target) {
-        target.value = "";
-      });
-      if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.syncFromBuffers();
+      if (scope === "all" && global.AlfaCodeEditorManager &&
+          typeof global.AlfaCodeEditorManager.resetAll === "function") {
+        global.AlfaCodeEditorManager.resetAll();
+      } else {
+        targets.forEach(function (target) {
+          target.value = "";
+        });
+        if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.syncFromBuffers();
+      }
 
       if (timer) {
         clearTimeout(timer);
@@ -1589,6 +1594,8 @@
   "use strict";
   var editors = {};
   var ready = false;
+  var coordinatedReset = null;
+  var tabKeys = ["html", "css", "js"];
   function dispatchBufferSync(editor) {
     if (!editor.view || editor.view.state.doc.toString() === editor.ta.value) return false;
     var transaction = {
@@ -1622,9 +1629,60 @@
     var key = activeTab && activeTab.dataset ? activeTab.dataset.tab : "html";
     return editors[key] || null;
   }
+  function readBuffers() {
+    var values = {};
+    tabKeys.forEach(function(key) {
+      values[key] = editors[key] ? editors[key].ta.value : "";
+    });
+    return values;
+  }
+  function buffersMatch(values) {
+    if (!values) return false;
+    return tabKeys.every(function(key) {
+      return !!editors[key] && editors[key].ta.value === values[key];
+    });
+  }
+  function applyBuffers(values) {
+    tabKeys.forEach(function(key) {
+      if (editors[key]) editors[key].ta.value = values[key];
+    });
+    sync();
+  }
+  function resetAll() {
+    var before = readBuffers();
+    var after = { html: "", css: "", js: "" };
+    coordinatedReset = { before: before, after: after, phase: "applied" };
+    applyBuffers(after);
+    return true;
+  }
+  function runCoordinatedHistory(command) {
+    if (!coordinatedReset) return false;
+    if (command === "undo" && coordinatedReset.phase === "applied" &&
+        buffersMatch(coordinatedReset.after)) {
+      applyBuffers(coordinatedReset.before);
+      coordinatedReset.phase = "undone";
+      updateHistoryButtons();
+      return true;
+    }
+    if (command === "redo" && coordinatedReset.phase === "undone" &&
+        buffersMatch(coordinatedReset.before)) {
+      applyBuffers(coordinatedReset.after);
+      coordinatedReset.phase = "applied";
+      updateHistoryButtons();
+      return true;
+    }
+    return false;
+  }
+  function canRunCoordinatedHistory(command) {
+    if (!coordinatedReset) return false;
+    return command === "undo"
+      ? coordinatedReset.phase === "applied" && buffersMatch(coordinatedReset.after)
+      : coordinatedReset.phase === "undone" && buffersMatch(coordinatedReset.before);
+  }
   function runHistoryCommand(command) {
     var editor = activeEditor();
     var codeMirror = global.AlfaCodeCodeMirror;
+    if (runCoordinatedHistory(command)) return true;
     if (!editor || !editor.view || !codeMirror || typeof codeMirror[command] !== "function") return false;
     return codeMirror[command](editor.view);
   }
@@ -1648,8 +1706,8 @@
     var view = editor && editor.view;
     var history = view && view.state;
     var codeMirror = global.AlfaCodeCodeMirror;
-    undoButton.disabled = !history || !codeMirror || !codeMirror.undoDepth || codeMirror.undoDepth(history) === 0;
-    redoButton.disabled = !history || !codeMirror || !codeMirror.redoDepth || codeMirror.redoDepth(history) === 0;
+    undoButton.disabled = !canRunCoordinatedHistory("undo") && (!history || !codeMirror || !codeMirror.undoDepth || codeMirror.undoDepth(history) === 0);
+    redoButton.disabled = !canRunCoordinatedHistory("redo") && (!history || !codeMirror || !codeMirror.redoDepth || codeMirror.redoDepth(history) === 0);
   }
   function init() {
     if (ready) return;
@@ -1693,6 +1751,7 @@
     setMode:function(next) { return next === "codemirror"; },
     getMode:function() { return "codemirror"; },
     syncFromBuffers:sync,
+    resetAll:resetAll,
     refresh:refresh,
     undo:function() { return runHistoryCommand("undo"); },
     redo:function() { return runHistoryCommand("redo"); },
