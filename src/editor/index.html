@@ -185,6 +185,25 @@
     max-width: none;
     box-sizing: border-box;
   }
+  .cm-editor .cm-search [name="close"]{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: var(--c-turquoise);
+    background: var(--c-tint-09);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-sm);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .cm-editor .cm-search [name="close"]:hover{
+    color: var(--c-text);
+    background: var(--c-tint-14);
+  }
   .tab-panel textarea.is-dragover{
     box-shadow: var(--sh-b-accent), var(--sh-glow);
   }
