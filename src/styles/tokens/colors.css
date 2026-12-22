@@ -42,4 +42,11 @@
       inset var(--bs-neg) 0 0 0 var(--c-border),
       inset 0 var(--accent-w) 0 0 var(--c-turquoise),
       inset 0 var(--bs-neg) 0 0 var(--c-editor);
+  --c-editor-light-bg: #ffffff;
+  --c-editor-light-text: #1f2937;
+  --c-editor-light-gutter: #f3f4f6;
+  --c-editor-light-muted: #6b7280;
+  --c-editor-light-border: #d1d5db;
+  --c-editor-light-active: #f3f4f6;
+  --c-editor-light-selection: #bfdbfe;
 }
