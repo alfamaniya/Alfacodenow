@@ -6,12 +6,12 @@ export const javascriptSnippets = Object.freeze([
   {
     label: "dom-ready",
     detail: "Run code after the document has been parsed",
-    template: 'document.addEventListener("DOMContentLoaded", () => {\\n\\t${0}\\n});'
+    template: 'document.addEventListener("DOMContentLoaded", () => {\n\t${0}\n});'
   },
   {
     label: "event-listener",
     detail: "Register a DOM event listener",
-    template: '${1:element}.addEventListener("${2:click}", (event) => {\\n\\t${0}\\n});'
+    template: '${1:element}.addEventListener("${2:click}", (event) => {\n\t${0}\n});'
   },
   {
     label: "query-selector",
@@ -21,12 +21,12 @@ export const javascriptSnippets = Object.freeze([
   {
     label: "fetch-json",
     detail: "Fetch and parse a JSON response with error handling",
-    template: 'async function ${1:loadData}(${2:url}) {\\n\\tconst response = await fetch(url);\\n\\tif (!response.ok) throw new Error(`Request failed: ${"$"}{response.status}`);\\n\\treturn response.json();\\n}${0}'
+    template: 'async function ${1:loadData}(${2:url}) {\n\tconst response = await fetch(url);\n\tif (!response.ok) throw new Error(`Request failed: ${response.status}`);\n\treturn response.json();\n}${0}'
   },
   {
     label: "try-catch",
     detail: "Try/catch error handling block",
-    template: 'try {\\n\\t${0}\\n} catch (error) {\\n\\tconsole.error(error);\\n}'
+    template: 'try {\n\t${0}\n} catch (error) {\n\tconsole.error(error);\n}'
   }
 ]);
 
@@ -60,7 +60,7 @@ const browserApi = Object.freeze({
     snippetCompletion('createElement("${1:div}")', {
       label: "createElement", detail: "Create a DOM element", type: "function", section: "Browser APIs", boost: 30
     }),
-    snippetCompletion('addEventListener("${1:DOMContentLoaded}", (event) => {\\n\\t${0}\\n});', {
+    snippetCompletion('addEventListener("${1:DOMContentLoaded}", (event) => {\n\t${0}\n});', {
       label: "addEventListener", detail: "Listen for a document event", type: "function", section: "Browser APIs", boost: 30
     }),
     { label: "body", detail: "Document body element", type: "property", section: "Browser APIs" },
@@ -100,7 +100,7 @@ export function browserApiCompletionSource(context) {
 
   const line = context.state.doc.lineAt(context.pos);
   const before = line.text.slice(0, context.pos - line.from);
-  const match = /(?:^|[^\\w$.])(window|document|navigator|console|localStorage|sessionStorage|location|history|performance)\\.([A-Za-z_$][\\w$]*)?$/.exec(before);
+  const match = /(?:^|[^\w$.])(window|document|navigator|console|localStorage|sessionStorage|location|history|performance)\.([A-Za-z_$][\w$]*)?$/.exec(before);
   if (!match) return null;
 
   const receiver = match[1];
@@ -112,7 +112,7 @@ export function browserApiCompletionSource(context) {
   return {
     from,
     options,
-    validFor: /^[\\w$]*$/
+    validFor: /^[\w$]*$/
   };
 }
 
