@@ -1,5 +1,7 @@
 # Alfa-Code
 
+> **AI contributors:** Read the mandatory repository rules in [AGENTS.md](AGENTS.md) before making any changes. Work must be registered and tracked through [WORK-ORDERS/](WORK-ORDERS/README.md).
+
 ## Project rules
 
 1. **UI language:** All user-interface text, buttons, messages, notifications, help content, and labels must be in English.
