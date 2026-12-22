@@ -41,6 +41,12 @@
     if (!editor || !editor.view || !codeMirror || typeof codeMirror[command] !== "function") return false;
     return codeMirror[command](editor.view);
   }
+  function openSearchPanel() {
+    var editor = activeEditor();
+    var codeMirror = global.AlfaCodeCodeMirror;
+    if (!editor || !editor.view || !codeMirror || typeof codeMirror.openSearchPanel !== "function") return false;
+    return codeMirror.openSearchPanel(editor.view);
+  }
   function updateHistoryButtons() {
     var undoButton = document.getElementById("editorUndoButton");
     var redoButton = document.getElementById("editorRedoButton");
@@ -96,7 +102,8 @@
     syncFromBuffers:sync,
     refresh:refresh,
     undo:function() { return runHistoryCommand("undo"); },
-    redo:function() { return runHistoryCommand("redo"); }
+    redo:function() { return runHistoryCommand("redo"); },
+    openSearchPanel:openSearchPanel
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
   else init();
