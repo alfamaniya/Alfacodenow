@@ -431,7 +431,7 @@ const codeMirrorSource = read("../src/editors/codemirror/index.js");
 assert.ok(codeMirrorSource.includes('from "@codemirror/commands"'));
 assert.ok(codeMirrorSource.includes('from "@codemirror/search"'));
 assert.ok(codeMirrorSource.includes("openSearchPanel"));
-assert.ok(codeMirrorSource.includes("export { undo, redo, undoDepth, redoDepth, isolateHistory };"));
+assert.ok(codeMirrorSource.includes("export { undo, redo, undoDepth, redoDepth, isolateHistory, openSearchPanel };"));
 const editorManagerSource = read("../src/editors/editor-manager.js");
 assert.ok(editorManagerSource.includes('getElementById("editorUndoButton")'));
 assert.ok(editorManagerSource.includes('getElementById("editorRedoButton")'));
