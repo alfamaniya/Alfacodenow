@@ -78,7 +78,7 @@ const htmlCompletion = makeCompletionContext("html", "html5", html());
 const htmlResult = htmlSnippetSource(htmlCompletion.context);
 assert.ok(htmlResult, "HTML snippets are offered for a matching trigger.");
 assert.ok(htmlResult.options.some(option => option.label === "html5"));
-assert.ok(htmlSnippets.every(item => item.detail && item.template.includes("\n")));
+assert.ok(htmlSnippets.every(item => item.detail && item.template.includes("${")));
 assert.ok(htmlCompletion.state.languageDataAt("autocomplete", 2).length > 0);
 const htmlIntegrated = EditorState.create({
   doc: "<di",
@@ -93,7 +93,7 @@ const cssCompletion = makeCompletionContext("css", "flex-center", css());
 const cssResult = cssSnippetSource(cssCompletion.context);
 assert.ok(cssResult, "CSS snippets are offered for a matching trigger.");
 assert.ok(cssResult.options.some(option => option.label === "flex-center"));
-assert.ok(cssSnippets.every(item => item.detail && item.template.includes("\n")));
+assert.ok(cssSnippets.every(item => item.detail && item.template.includes("${")));
 const cssIntegrated = EditorState.create({
   doc: ".card { color: red; }",
   extensions: [css(), cssCompletionExtension]
@@ -106,7 +106,7 @@ assert.ok(
 const jsSnippetCompletion = makeCompletionContext("js", "event-listener", javascript());
 const jsSnippetResult = javascriptCompletionSource(jsSnippetCompletion.context);
 assert.ok(jsSnippetResult.options.some(option => option.label === "event-listener"));
-assert.ok(javascriptSnippets.every(item => item.detail && item.template.includes("\n")));
+assert.ok(javascriptSnippets.every(item => item.detail && item.template.includes("${")));
 
 const browserCompletion = makeCompletionContext("js", "document.que", javascript());
 const browserResult = browserApiCompletionSource(browserCompletion.context);
