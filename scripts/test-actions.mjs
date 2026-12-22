@@ -310,7 +310,7 @@ assert.ok(!read("../scripts/build.mjs").includes("src/editors/simple/index.js"))
 const managerElements = {
   editorUndoButton: { disabled: true, addEventListener() {} },
   editorRedoButton: { disabled: true, addEventListener() {} },
-  searchBtn: { addEventListener(type, handler) { this.clickHandler = handler; } }
+  editorSearchButton: { addEventListener(type, handler) { this.clickHandler = handler; } }
 };
 const managerCreated = [];
 let managerSearchView = null;
@@ -361,8 +361,8 @@ assert.ok(managerCreated.every(item=>item.host.hidden === false));
 assert.equal(managerWindow.AlfaCodeEditorManager.setMode("simple"),false);
 assert.equal(managerWindow.AlfaCodeEditorManager.openSearchPanel(), true, "Search must open the native CodeMirror panel.");
 assert.equal(managerSearchView, managerCreated[0].view, "Search must target the currently active editor.");
-assert.ok(read("../src/header/index.html").includes('id="searchBtn"'), "The existing Search button must have a stable hook.");
-assert.ok(read("../src/scripts/actions/ui-actions.js").includes('getElementById("searchBtn")'), "The existing Search button must call the editor manager.");
+assert.ok(read("../src/editor/index.html").includes('id="editorSearchButton"'), "The Search button must be in the editor toolbar.");
+assert.ok(read("../src/scripts/actions/ui-actions.js").includes('getElementById("editorSearchButton")'), "The existing Search button must call the editor manager.");
 
 // Programmatic buffer replacements (Import, Clear, Reset and split Paste) must
 // become one isolated history event per changed document and refresh toolbar state.
@@ -427,6 +427,8 @@ assert.ok(projectUi.includes("Clear all content in the active "));
 assert.ok(projectUi.includes("Use Undo to restore the previous content."));
 assert.ok(editorMarkup.includes('href="#i-undo-2"') && editorMarkup.includes('href="#i-redo-2"'));
 assert.ok(!headerMarkup.includes('aria-label="Undo"') && !headerMarkup.includes('aria-label="Redo"'), "Undo and Redo controls belong only in the editor toolbar.");
+assert.ok(!headerMarkup.includes('id="searchBtn"'), "Search must no longer be in the header.");
+assert.ok(editorMarkup.includes('id="editorSearchButton"') && editorMarkup.includes('aria-label="Search"') && !editorMarkup.includes(">Search<"), "The editor toolbar Search control must be icon-only.");
 const codeMirrorSource = read("../src/editors/codemirror/index.js");
 assert.ok(codeMirrorSource.includes('from "@codemirror/commands"'));
 assert.ok(codeMirrorSource.includes('from "@codemirror/search"'));
