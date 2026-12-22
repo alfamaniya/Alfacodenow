@@ -953,6 +953,15 @@
     box-shadow: var(--sh-b-accent), var(--sh-glow-soft);
   }
 
+  .cm-editor-host{
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .cm-editor{
+    min-width: 320px;
+  }
   .cm-editor .cm-panels.cm-panels-top{
     width: 320px;
     min-width: 320px;
