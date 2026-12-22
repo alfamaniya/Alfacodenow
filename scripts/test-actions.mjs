@@ -39,12 +39,12 @@ assert.deepEqual(normalizeEditorSettings({
 assert.deepEqual(normalizeEditorSettings({
   lineWrapping: true,
   tabSize: 2,
-  indentUnit: "\\t",
+  indentUnit: "\t",
   theme: "light"
 }), {
   lineWrapping: true,
   tabSize: 2,
-  indentUnit: "\\t",
+  indentUnit: "\t",
   theme: "light"
 }, "Valid global settings must be retained.");
 
@@ -54,7 +54,7 @@ const settingsCompartments = createEditorSettingsCompartments(
   []
 );
 let settingsState = EditorState.create({
-  doc: "const value = 1;\\n",
+  doc: "const value = 1;\n",
   extensions: settingsCompartments.extensions
 });
 assert.equal(settingsState.facet(EditorState.tabSize), 4);
@@ -64,7 +64,7 @@ assert.deepEqual(settingsCompartments.compartments.lineWrapping.get(settingsStat
 const updatedEditorSettings = {
   lineWrapping: true,
   tabSize: 2,
-  indentUnit: "\\t",
+  indentUnit: "\t",
   theme: "light"
 };
 settingsState = settingsState.update({
@@ -77,9 +77,9 @@ settingsState = settingsState.update({
 }).state;
 assert.equal(settingsState.facet(EditorState.tabSize), 2,
   "Tab Size must update the visual tab-stop facet.");
-assert.equal(settingsState.facet(indentUnit), "\\t",
+assert.equal(settingsState.facet(indentUnit), "\t",
   "Indent Unit must update inserted indentation independently from Tab Size.");
-assert.equal(settingsState.doc.toString(), "const value = 1;\\n",
+assert.equal(settingsState.doc.toString(), "const value = 1;\n",
   "Changing editor preferences must never rewrite source content.");
 assert.equal(
   settingsCompartments.compartments.lineWrapping.get(settingsState),
@@ -794,7 +794,7 @@ runInNewContext(read("../src/editors/editor-manager.js"), {
   console
 });
 const manager = fakeWindow.AlfaCodeEditorManager;
-assert.ok(manager, "The editor manager should initialize.");\nassert.equal(typeof manager.applySettings, "function", "The editor manager must expose global settings propagation.");\nconst globalEditorSettings = { lineWrapping: true, tabSize: 2, indentUnit: "\\t", theme: "light" };\nassert.equal(manager.applySettings(globalEditorSettings), true);\nassert.equal(multiTabScenarioAppliedSettings.length, 3, "Global settings must be applied to all three editor views, not only the active tab.");\nassert.ok(multiTabScenarioAppliedSettings.every(item => item.settings === globalEditorSettings));
+assert.ok(manager, "The editor manager should initialize.");\nassert.equal(typeof manager.applySettings, "function", "The editor manager must expose global settings propagation.");\nconst globalEditorSettings = { lineWrapping: true, tabSize: 2, indentUnit: "\t", theme: "light" };\nassert.equal(manager.applySettings(globalEditorSettings), true);\nassert.equal(multiTabScenarioAppliedSettings.length, 3, "Global settings must be applied to all three editor views, not only the active tab.");\nassert.ok(multiTabScenarioAppliedSettings.every(item => item.settings === globalEditorSettings));
 assert.equal(manager.resetAll(), true, "Project reset should be registered as a coordinated operation.");
 assert.deepEqual(
   [multiTabScenarioTextareas.html.value, multiTabScenarioTextareas.css.value, multiTabScenarioTextareas.js.value],
