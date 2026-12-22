@@ -8,11 +8,14 @@ import { openSearchPanel, closeSearchPanel, searchPanelOpen, search } from "@cod
 import { createSyntaxDiagnostics } from "./diagnostics.mjs";
 import { createStyleDiagnostics } from "./style-diagnostics.mjs";
 import { formatDocument as formatDocumentOperation } from "./formatter.mjs";
+import { htmlCompletionExtension } from "./completions/html.mjs";
+import { cssCompletionExtension } from "./completions/css.mjs";
+import { javascriptCompletionExtension } from "./completions/javascript.mjs";
 
 const languages = {
-  html: html(),
-  css: css(),
-  js: javascript()
+  html: [html(), htmlCompletionExtension],
+  css: [css(), cssCompletionExtension],
+  js: [javascript(), javascriptCompletionExtension]
 };
 
 export { undo, redo, undoDepth, redoDepth, isolateHistory, openSearchPanel, closeSearchPanel, searchPanelOpen };
