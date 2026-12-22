@@ -5,7 +5,7 @@ import { css } from "@codemirror/lang-css";
 import { javascript } from "@codemirror/lang-javascript";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { openSearchPanel, closeSearchPanel, searchPanelOpen, search } from "@codemirror/search";
-import { createSyntaxDiagnostics } from "./diagnostics.js";
+import { createSyntaxDiagnostics } from "./diagnostics.mjs";
 
 const languages = {
   html: html(),
