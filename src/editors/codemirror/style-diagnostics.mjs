@@ -1,12 +1,6 @@
 import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import { linter } from "@codemirror/lint";
 
-const languageNames = {
-  html: "HTML",
-  css: "CSS",
-  js: "JavaScript"
-};
-
 function visit(node, ancestors, callback) {
   if (!node) return;
   callback(node, ancestors);
@@ -47,7 +41,7 @@ function hasUnescapedQuote(value, quote) {
   return false;
 }
 
-function quoteWarning(node, source, document, label, quoteName) {
+function quoteWarning(node, source, document, label) {
   const raw = document.slice(node.from, node.to);
   if (!raw.startsWith("'") || !raw.endsWith("'")) return null;
   const content = raw.slice(1, -1);
@@ -97,15 +91,15 @@ function collectJavaScriptWarnings(tree, document, result) {
     }
   }
 
-  visit(tree.topNode, [], node => {
+  visit(tree.topNode, [], (node, ancestors) => {
     if (node.name === "String") {
-      const warning = quoteWarning(node, source, document, "JavaScript string", "quote");
+      const warning = quoteWarning(node, source, document, "JavaScript string");
       if (warning) addWarning(result, source, warning.from, warning.to, warning.message, document.length);
     }
 
     if (node.name === "VariableDeclaration" || node.name === "ExpressionStatement") {
       const inForHeader = node.name === "VariableDeclaration" &&
-        node.parent && node.parent.name === "ForSpec";
+        ancestors.some(parent => parent.name === "ForSpec");
       if (inForHeader) return;
       const raw = document.slice(node.from, node.to).trimEnd();
       if (raw && !raw.endsWith(";")) {
@@ -143,7 +137,7 @@ function collectCSSWarnings(tree, document, result) {
 
   visit(tree.topNode, [], (node, ancestors) => {
     if (node.name === "StringLiteral") {
-      const warning = quoteWarning(node, source, document, "CSS string", "quote");
+      const warning = quoteWarning(node, source, document, "CSS string");
       if (warning) addWarning(result, source, warning.from, warning.to, warning.message, document.length);
     }
 
@@ -199,7 +193,7 @@ function collectHTMLWarnings(tree, document, result) {
     }
 
     if (node.name === "AttributeValue") {
-      const warning = quoteWarning(node, source, document, "HTML attribute value", "quote");
+      const warning = quoteWarning(node, source, document, "HTML attribute value");
       if (warning) addWarning(result, source, warning.from, warning.to, warning.message, document.length);
     }
 
