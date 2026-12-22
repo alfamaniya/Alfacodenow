@@ -26,16 +26,18 @@ await assert.rejects(() => formatDocumentText("const = ;", "js"));
 await assert.rejects(() => formatDocumentText("source", "unknown"));
 
 function makeFormattingView(source, cursor) {
-  return {
+  const view = {
     state: EditorState.create({
       doc: source,
       selection: EditorSelection.cursor(cursor === undefined ? 0 : cursor),
       extensions: [history()]
     }),
-    dispatch(spec) {
-      this.state = this.state.update(spec).state;
-    }
+    dispatch: null
   };
+  view.dispatch = function (spec) {
+    view.state = view.state.update(spec).state;
+  };
+  return view;
 }
 const originalJs = "const answer=42;console.log(answer)";
 const inactiveBuffers = {
