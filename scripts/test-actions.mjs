@@ -89,7 +89,8 @@ assert.equal(
   EditorView.lineWrapping,
   "Line Wrapping must reconfigure the visual editor extension."
 );
-\nconst formattedHtml = await formatDocumentText("<main><h1>Hello</h1><p>World</p></main>", "html");
+
+const formattedHtml = await formatDocumentText("<main><h1>Hello</h1><p>World</p></main>", "html");
 assert.match(formattedHtml, /<main>\n  <h1>Hello<\/h1>\n  <p>World<\/p>\n<\/main>/);
 const formattedCss = await formatDocumentText(".card{color:red;background:#fff}", "css");
 assert.match(formattedCss, /\.card \{\n  color: red;\n  background: #fff;\n\}/);
