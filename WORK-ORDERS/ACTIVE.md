@@ -6,4 +6,4 @@
 | WO-005 | Document active CodeMirror keyboard shortcuts | Verification | [2026/12/WO-005.md](2026/12/WO-005.md) |
 | WO-006 | Add offline syntax Diagnostics for HTML/CSS/JS | Verification | [2026/12/WO-006.md](2026/12/WO-006.md) |
 | WO-007 | Add offline style and quality lint warnings for HTML/CSS/JS | Verification | [2026/12/WO-007.md](2026/12/WO-007.md) |
-| WO-008 | Add explicit offline Format Document for HTML/CSS/JS | In Progress | [2026/12/WO-008.md](2026/12/WO-008.md) |
+| WO-008 | Add explicit offline Format Document for HTML/CSS/JS | Verification | [2026/12/WO-008.md](2026/12/WO-008.md) |
