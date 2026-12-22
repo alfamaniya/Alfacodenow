@@ -8,6 +8,7 @@ import { htmlLanguage } from "@codemirror/lang-html";
 import { cssLanguage } from "@codemirror/lang-css";
 import { javascriptLanguage } from "@codemirror/lang-javascript";
 import { collectParserDiagnostics } from "../src/editors/codemirror/diagnostics.mjs";
+import { collectStyleDiagnostics } from "../src/editors/codemirror/style-diagnostics.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const sandbox = { window: {}, console };
@@ -647,5 +648,95 @@ for (const testCase of parserDiagnosticCases) {
   assert.deepEqual(collectParserDiagnostics(testCase.parser.parse(""), 0, testCase.name), [],
     testCase.name + " empty documents must not produce diagnostics.");
 }
+
+
+const styleDiagnosticSource = read("../src/editors/codemirror/style-diagnostics.mjs");
+assert.ok(styleDiagnosticSource.includes("createStyleDiagnostics") && styleDiagnosticSource.includes("delay: 750"),
+  "Style lint must use the existing local CodeMirror lint infrastructure with a debounce.");
+assert.ok(codeMirrorEditorSource.includes("createStyleDiagnostics(language)"),
+  "Style lint must be installed in all three language editors.");
+
+const styleCases = [
+  {
+    name: "js",
+    parser: javascriptLanguage.parser,
+    valid: 'const used = "world"; console.log(used);',
+    styled: "const unused = 'hello'\\nconst used = \"world\";\\nconsole.log(used)",
+    rules: ["Unused variable", "single quotes", "Missing semicolon"]
+  },
+  {
+    name: "css",
+    parser: cssLanguage.parser,
+    valid: ".box { color: red; background: blue; }",
+    styled: ".box { color: 'red'; color: blue }",
+    rules: ["single quotes", "Duplicate CSS property", "trailing semicolon"]
+  },
+  {
+    name: "html",
+    parser: htmlLanguage.parser,
+    valid: '<div id="box" class="card"></div>',
+    styled: "<div id=box class='card' class=\"wide\"></div>",
+    rules: ["Quote this HTML attribute", "single quotes", "Duplicate HTML attribute"]
+  }
+];
+
+for (const testCase of styleCases) {
+  const validWarnings = collectStyleDiagnostics(
+    testCase.parser.parse(testCase.valid),
+    testCase.valid,
+    testCase.name
+  );
+  assert.deepEqual(validWarnings, [], testCase.name + " consistent style must not produce warnings.");
+
+  const warnings = collectStyleDiagnostics(
+    testCase.parser.parse(testCase.styled),
+    testCase.styled,
+    testCase.name
+  );
+  for (const expectedRule of testCase.rules) {
+    assert.ok(warnings.some(item => item.message.includes(expectedRule)),
+      testCase.name + " must report the " + expectedRule + " rule.");
+  }
+  for (const warning of warnings) {
+    assert.equal(warning.severity, "warning");
+    assert.ok(warning.from >= 0 && warning.to <= testCase.styled.length && warning.from < warning.to,
+      testCase.name + " warning ranges must be non-empty and within the document.");
+    assert.ok(warning.source.startsWith("AlfaCode "));
+  }
+  assert.deepEqual(
+    collectStyleDiagnostics(testCase.parser.parse(testCase.valid), testCase.valid, testCase.name),
+    [],
+    testCase.name + " warnings must clear after correcting the style."
+  );
+}
+
+const jsFalsePositiveSample = [
+  "// const ignored = 'comment';",
+  "const text = `a 'single' and \"double\" quote`;",
+  'const quoted = \'say "hello"\';',
+  "console.log(text, quoted);"
+].join("\\n");
+const jsFalsePositiveWarnings = collectStyleDiagnostics(
+  javascriptLanguage.parser.parse(jsFalsePositiveSample),
+  jsFalsePositiveSample,
+  "js"
+);
+assert.deepEqual(jsFalsePositiveWarnings, [],
+  "Comments, template literals, and single-quoted strings containing a double quote must not trigger quote/unused warnings.");
+
+const jsMixed = "const unused = 'text'; const broken = ;";
+const mixedSyntax = collectParserDiagnostics(
+  javascriptLanguage.parser.parse(jsMixed),
+  jsMixed.length,
+  "js"
+);
+const mixedStyle = collectStyleDiagnostics(
+  javascriptLanguage.parser.parse(jsMixed),
+  jsMixed,
+  "js"
+);
+assert.ok(mixedSyntax.length > 0, "Syntax errors must remain available when style warnings are present.");
+assert.ok(mixedStyle.some(item => item.message.includes("Unused variable")),
+  "Style warnings must coexist with parser syntax diagnostics.");
 
 process.stdout.write("Action registry, CodeMirror editor, and email delivery tests passed.\n");
