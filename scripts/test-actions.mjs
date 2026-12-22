@@ -470,4 +470,40 @@ assert.ok(editorManagerSource.includes('getElementById("editorRedoButton")'));
 assert.ok(editorManagerSource.includes('runHistoryCommand("undo")'));
 assert.ok(editorManagerSource.includes('runHistoryCommand("redo")'));
 
-process.stdout.write("Action registry, CodeMirror-only editor, and editor/file action tests passed.\n");
+
+const emailWorkflow = read("../.github/workflows/email-standalone.yml");
+const emailPartsScript = read("./prepare-email-parts.mjs");
+assert.ok(emailWorkflow.includes("workflow_dispatch:"), "Email delivery must be manually triggered.");
+assert.ok(emailWorkflow.includes("confirm_send:") && emailWorkflow.includes("if: inputs.confirm_send == true"), "Email delivery must require explicit confirmation.");
+assert.ok(emailWorkflow.includes('to: "a.mamghanian@isaco.ir"'), "The delivery recipient must be fixed to the requested address.");
+assert.ok(emailWorkflow.includes('from: "AlfaCode <alfamaniya93@gmail.com>"'), "The delivery sender must be the requested Gmail account.");
+assert.ok(emailWorkflow.includes("\${{ secrets.SMTP_PASSWORD }}") && emailWorkflow.includes("\${{ secrets.SMTP_USERNAME }}"), "SMTP credentials must be provided only through GitHub secrets.");
+assert.ok(emailWorkflow.includes("dist/Alfa-Code-standalone.html"), "The workflow must send the generated standalone output.");
+assert.ok(emailWorkflow.includes("attachments: \${{ steps.parts.outputs.attachments }}"), "All generated BIN parts must be attached to the email.");
+assert.ok(emailPartsScript.includes("1024 * 1024"), "The splitter must enforce a one-MiB attachment ceiling.");
+assert.ok(emailPartsScript.includes(".bin"), "Generated attachment files must use the BIN extension.");
+assert.ok(emailPartsScript.includes("Buffer.concat") && emailPartsScript.includes("reconstructed.equals(source)"), "The splitter must verify byte-for-byte reconstruction.");
+assert.ok(!emailPartsScript.includes("OFFLINE-EMAIL-TRANSFER"), "No transfer markers may be inserted into attachment contents.");
+
+const emailTemp = mkdtempSync(join(tmpdir(), "alfacode-email-parts-"));
+try {
+  const sourcePath = join(emailTemp, "standalone.html");
+  const outputPath = join(emailTemp, "parts");
+  const sourceBytes = Buffer.from("<!doctype html>\n<div>سلام AlfaCode ✓</div>\n" + "x".repeat(40), "utf8");
+  writeFileSync(sourcePath, sourceBytes);
+  execFileSync(process.execPath, [new URL("./prepare-email-parts.mjs", import.meta.url).pathname, sourcePath, outputPath, "32"]);
+  const partNames = readdirSync(outputPath).sort();
+  assert.ok(partNames.length > 1, "The test source must be split into multiple parts.");
+  assert.ok(partNames.every(name => /^alfacode-part-\d{3}-of-\d{3}\.bin$/.test(name)), "Attachment filenames must carry ordering metadata while retaining the BIN extension.");
+  const partBuffers = partNames.map(name => {
+    const partPath = join(outputPath, name);
+    assert.ok(statSync(partPath).size <= 32, "Every part must remain within the configured byte ceiling.");
+    return readFileSync(partPath);
+  });
+  assert.deepEqual(Buffer.concat(partBuffers), sourceBytes, "Concatenating attachments in filename order must reproduce the exact original code bytes.");
+  assert.ok(partBuffers.every(part => part.toString("utf8").length > 0), "Each attachment must contain a non-empty raw code segment.");
+} finally {
+  rmSync(emailTemp, { recursive: true, force: true });
+}
+
+process.stdout.write("Action registry, CodeMirror editor, and email delivery tests passed.\n");
