@@ -17651,6 +17651,17 @@ var AlfaCodeCodeMirror = (() => {
     let field = state.field(Language.state, false);
     return field ? field.tree : Tree.empty;
   }
+  function ensureSyntaxTree(state, upto, timeout = 50) {
+    var _a2;
+    let parse = (_a2 = state.field(Language.state, false)) === null || _a2 === void 0 ? void 0 : _a2.context;
+    if (!parse)
+      return null;
+    let oldVieport = parse.viewport;
+    parse.updateViewport({ from: 0, to: upto });
+    let result = parse.isDone(upto) || parse.work(timeout, upto) ? parse.tree : null;
+    parse.updateViewport(oldVieport);
+    return result;
+  }
   var DocInput = class {
     /**
     Create an input object for the given document.
@@ -23230,6 +23241,11 @@ var AlfaCodeCodeMirror = (() => {
   function maybeEnableLint(state, effects) {
     return state.field(lintState, false) ? effects : effects.concat(StateEffect.appendConfig.of(lintExtensions));
   }
+  function setDiagnostics(state, diagnostics) {
+    return {
+      effects: maybeEnableLint(state, [setDiagnosticsEffect.of(diagnostics)])
+    };
+  }
   var setDiagnosticsEffect = /* @__PURE__ */ StateEffect.define();
   var togglePanel2 = /* @__PURE__ */ StateEffect.define();
   var movePanelSelection = /* @__PURE__ */ StateEffect.define();
@@ -23331,6 +23347,65 @@ var AlfaCodeCodeMirror = (() => {
     { key: "Mod-Shift-m", run: openLintPanel, preventDefault: true },
     { key: "F8", run: nextDiagnostic }
   ];
+  var lintPlugin = /* @__PURE__ */ ViewPlugin.fromClass(class {
+    constructor(view) {
+      this.view = view;
+      this.timeout = -1;
+      this.set = true;
+      let { delay } = view.state.facet(lintConfig);
+      this.lintTime = Date.now() + delay;
+      this.run = this.run.bind(this);
+      this.timeout = setTimeout(this.run, delay);
+    }
+    run() {
+      clearTimeout(this.timeout);
+      let now = Date.now();
+      if (now < this.lintTime - 10) {
+        this.timeout = setTimeout(this.run, this.lintTime - now);
+      } else {
+        this.set = false;
+        let { state } = this.view, { sources } = state.facet(lintConfig);
+        if (sources.length)
+          batchResults(sources.map((s) => Promise.resolve(s(this.view))), (annotations) => {
+            if (this.view.state.doc == state.doc)
+              this.view.dispatch(setDiagnostics(this.view.state, annotations.reduce((a, b) => a.concat(b))));
+          }, (error) => {
+            logException(this.view.state, error);
+          });
+      }
+    }
+    update(update) {
+      let config2 = update.state.facet(lintConfig);
+      if (update.docChanged || config2 != update.startState.facet(lintConfig) || config2.needsRefresh && config2.needsRefresh(update)) {
+        this.lintTime = Date.now() + config2.delay;
+        if (!this.set) {
+          this.set = true;
+          this.timeout = setTimeout(this.run, config2.delay);
+        }
+      }
+    }
+    force() {
+      if (this.set) {
+        this.lintTime = Date.now();
+        this.run();
+      }
+    }
+    destroy() {
+      clearTimeout(this.timeout);
+    }
+  });
+  function batchResults(promises, sink, error) {
+    let collected = [], timeout = -1;
+    for (let p of promises)
+      p.then((value) => {
+        collected.push(value);
+        clearTimeout(timeout);
+        if (collected.length == promises.length)
+          sink(collected);
+        else
+          timeout = setTimeout(() => sink(collected), 200);
+      }, error);
+  }
   var lintConfig = /* @__PURE__ */ Facet.define({
     combine(input) {
       return {
@@ -23354,6 +23429,13 @@ var AlfaCodeCodeMirror = (() => {
   });
   function combineFilter(a, b) {
     return !a ? b : !b ? a : (d, s) => b(a(d, s), s);
+  }
+  function linter(source, config2 = {}) {
+    return [
+      lintConfig.of({ source, config: config2 }),
+      lintPlugin,
+      lintExtensions
+    ];
   }
   function assignKeys(actions) {
     let assigned = [];
@@ -28331,6 +28413,52 @@ var AlfaCodeCodeMirror = (() => {
   ]);
   var oneDark = [oneDarkTheme, /* @__PURE__ */ syntaxHighlighting(oneDarkHighlightStyle)];
 
+  // src/editors/codemirror/diagnostics.mjs
+  var languageNames = {
+    html: "HTML",
+    css: "CSS",
+    js: "JavaScript"
+  };
+  function collectParserDiagnostics(tree, documentLength, language2) {
+    if (!tree || !Number.isInteger(documentLength) || documentLength <= 0) return [];
+    const label = languageNames[language2] || String(language2 || "Code");
+    const diagnostics = [];
+    const seen = /* @__PURE__ */ new Set();
+    tree.iterate({
+      enter(node) {
+        if (!node.type || !node.type.isError) return;
+        let from = Math.max(0, Math.min(documentLength, node.from));
+        let to = Math.max(from, Math.min(documentLength, node.to));
+        if (from === to) {
+          if (to < documentLength) {
+            to += 1;
+          } else {
+            from = Math.max(0, from - 1);
+          }
+        }
+        if (from === to) return;
+        const key = from + ":" + to;
+        if (seen.has(key)) return;
+        seen.add(key);
+        diagnostics.push({
+          from,
+          to,
+          severity: "error",
+          source: "AlfaCode syntax parser",
+          message: label + " syntax error reported by the language parser."
+        });
+      }
+    });
+    return diagnostics.sort((a, b) => a.from - b.from || a.to - b.to);
+  }
+  function createSyntaxDiagnostics(language2) {
+    return linter((view) => {
+      const state = view.state;
+      const tree = ensureSyntaxTree(state, state.doc.length, 50) || syntaxTree(state);
+      return collectParserDiagnostics(tree, state.doc.length, language2);
+    });
+  }
+
   // src/editors/codemirror/index.js
   var languages = {
     html: html(),
@@ -28345,6 +28473,7 @@ var AlfaCodeCodeMirror = (() => {
         basicSetup,
         search({ top: true }),
         languages[language2],
+        createSyntaxDiagnostics(language2),
         oneDark,
         EditorView.updateListener.of(function(update) {
           if (update.docChanged) onChange(update.state.doc.toString());
