@@ -9,8 +9,59 @@ import { cssLanguage } from "@codemirror/lang-css";
 import { javascriptLanguage } from "@codemirror/lang-javascript";
 import { collectParserDiagnostics } from "../src/editors/codemirror/diagnostics.mjs";
 import { collectStyleDiagnostics } from "../src/editors/codemirror/style-diagnostics.mjs";
+import { EditorState, EditorSelection } from "@codemirror/state";
+import { history, undo, undoDepth } from "@codemirror/commands";
+import { formatDocument, formatDocumentText } from "../src/editors/codemirror/formatter.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+
+const formattedHtml = await formatDocumentText("<main><h1>Hello</h1><p>World</p></main>", "html");
+assert.match(formattedHtml, /<main>\\n  <h1>Hello<\\/h1>\\n  <p>World<\\/p>\\n<\\/main>/);
+const formattedCss = await formatDocumentText(".card{color:red;background:#fff}", "css");
+assert.match(formattedCss, /\\.card \\{\\n  color: red;\\n  background: #fff;\\n\\}/);
+const formattedJs = await formatDocumentText("const answer=42;console.log(answer)", "js");
+assert.match(formattedJs, /const answer = 42;\\nconsole\\.log\\(answer\\);/);
+assert.equal(await formatDocumentText("", "html"), "");
+await assert.rejects(() => formatDocumentText("const = ;", "js"));
+await assert.rejects(() => formatDocumentText("source", "unknown"));
+
+function makeFormattingView(source, cursor) {
+  return {
+    state: EditorState.create({
+      doc: source,
+      selection: EditorSelection.cursor(cursor === undefined ? 0 : cursor),
+      extensions: [history()]
+    }),
+    dispatch(spec) {
+      this.state = this.state.update(spec).state;
+    }
+  };
+}
+const originalJs = "const answer=42;console.log(answer)";
+const inactiveBuffers = {
+  html: "<h1>Leave HTML unchanged</h1>",
+  css: ".keep{color:red}"
+};
+const jsView = makeFormattingView(originalJs, originalJs.indexOf("answer") + 2);
+assert.equal(await formatDocument(jsView, "js"), true);
+assert.match(jsView.state.doc.toString(), /const answer = 42;/);
+assert.equal(inactiveBuffers.html, "<h1>Leave HTML unchanged</h1>");
+assert.equal(inactiveBuffers.css, ".keep{color:red}");
+assert.ok(jsView.state.selection.main.head <= jsView.state.doc.length);
+assert.equal(undoDepth(jsView.state), 1, "Format should create one isolated history event.");
+assert.equal(undo(jsView), true, "One Undo should reverse the complete formatting operation.");
+assert.equal(jsView.state.doc.toString(), originalJs);
+
+const invalidView = makeFormattingView("function {", 0);
+await assert.rejects(() => formatDocument(invalidView, "js"));
+assert.equal(invalidView.state.doc.toString(), "function {", "A failed format must not alter the source.");
+assert.equal(undoDepth(invalidView.state), 0, "A failed format must not create history.");
+
+const unchangedView = makeFormattingView("const value = 1;\\n", 0);
+assert.equal(await formatDocument(unchangedView, "js"), false);
+assert.equal(undoDepth(unchangedView.state), 0);
+
+
 const sandbox = { window: {}, console };
 runInNewContext(read("../src/scripts/actions/index.js"), sandbox);
 const actions = sandbox.window.AlfaCodeActions;
@@ -80,6 +131,8 @@ sidebarState.right = true;
 assert.equal((await actions.run("ui", "close-open-sidebars")).value.closed.length, 2);
 assert.equal(actions.has("ui", "request-clear"), true);
 assert.equal(actions.has("ui", "request-clear-active"), true);
+assert.equal(actions.has("ui", "format-document"), true);
+assert.ok(read("../src/editor/index.html").includes("id=\"editorFormatButton\""), "The toolbar exposes Format Document.");
 
 
 function makeElement() {
