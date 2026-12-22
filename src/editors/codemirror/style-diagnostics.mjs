@@ -163,7 +163,10 @@ function collectCSSWarnings(tree, document, result) {
     }
 
     const next = skipCSSWhitespaceAndComments(document, node.to);
-    if (next < document.length && document[next] === "}") {
+    const rawDeclaration = document.slice(node.from, node.to).trimEnd();
+    const terminated = rawDeclaration.endsWith(";") ||
+      (rawDeclaration.endsWith("}") && rawDeclaration.slice(0, -1).trimEnd().endsWith(";"));
+    if (!terminated && ((next < document.length && document[next] === "}") || rawDeclaration.endsWith("}"))) {
       addWarning(
         result,
         source,
