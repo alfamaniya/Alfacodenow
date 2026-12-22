@@ -536,7 +536,7 @@
   var searchButton = document.getElementById("editorSearchButton");
   if (searchButton) {
     searchButton.addEventListener("click", function () {
-      if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.openSearchPanel();
+      if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.toggleSearchPanel();
     });
   }
 
