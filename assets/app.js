@@ -672,6 +672,13 @@
     });
   }
 
+  var searchButton = document.getElementById("searchBtn");
+  if (searchButton) {
+    searchButton.addEventListener("click", function () {
+      if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.openSearchPanel();
+    });
+  }
+
   var tabs   = Array.prototype.slice.call(document.querySelectorAll(".tab"));
   var panels = document.querySelectorAll(".tab-panel");
   tabs.forEach(function (tab, index) {
@@ -1621,6 +1628,12 @@
     if (!editor || !editor.view || !codeMirror || typeof codeMirror[command] !== "function") return false;
     return codeMirror[command](editor.view);
   }
+  function openSearchPanel() {
+    var editor = activeEditor();
+    var codeMirror = global.AlfaCodeCodeMirror;
+    if (!editor || !editor.view || !codeMirror || typeof codeMirror.openSearchPanel !== "function") return false;
+    return codeMirror.openSearchPanel(editor.view);
+  }
   function updateHistoryButtons() {
     var undoButton = document.getElementById("editorUndoButton");
     var redoButton = document.getElementById("editorRedoButton");
@@ -1676,7 +1689,8 @@
     syncFromBuffers:sync,
     refresh:refresh,
     undo:function() { return runHistoryCommand("undo"); },
-    redo:function() { return runHistoryCommand("redo"); }
+    redo:function() { return runHistoryCommand("redo"); },
+    openSearchPanel:openSearchPanel
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
   else init();

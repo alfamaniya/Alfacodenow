@@ -22,6 +22,7 @@ var AlfaCodeCodeMirror = (() => {
   __export(index_exports, {
     create: () => create,
     isolateHistory: () => isolateHistory,
+    openSearchPanel: () => openSearchPanel,
     redo: () => redo,
     redoDepth: () => redoDepth,
     undo: () => undo,
