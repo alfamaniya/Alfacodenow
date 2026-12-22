@@ -42,6 +42,13 @@
       inset var(--bs-neg) 0 0 0 var(--c-border),
       inset 0 var(--accent-w) 0 0 var(--c-turquoise),
       inset 0 var(--bs-neg) 0 0 var(--c-editor);
+  --c-editor-light-bg: #ffffff;
+  --c-editor-light-text: #1f2937;
+  --c-editor-light-gutter: #f3f4f6;
+  --c-editor-light-muted: #6b7280;
+  --c-editor-light-border: #d1d5db;
+  --c-editor-light-active: #f3f4f6;
+  --c-editor-light-selection: #bfdbfe;
 }
 
   :root {
@@ -416,8 +423,15 @@
 .settings-panel[hidden]{display:none!important;}
 .settings-panel h2{margin:0 0 8px;color:var(--c-turquoise);font-size:19px;letter-spacing:.04em;}
 .settings-description{margin:0 0 22px;color:var(--c-muted);font-size:13px;}
-.settings-placeholder{padding:20px;border-radius:var(--r-md);background:var(--c-panel);color:var(--c-muted);box-shadow:var(--sh-b);font-size:13px;}
-@media(max-width:640px){.settings-view{grid-template-columns:126px minmax(0,1fr);}.settings-menu{padding:14px 7px;gap:5px;}.settings-title{margin:0 5px 10px;font-size:14px;}.settings-nav-item{gap:7px;padding:9px 7px;font-size:11px;}.settings-nav-item .icon{width:16px;height:16px;flex-basis:16px;}.settings-content{padding:18px 14px;}}
+.editor-settings-list{display:grid;gap:12px;}
+.editor-setting{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px;padding:14px 16px;border-radius:var(--r-md);background:var(--c-panel);box-shadow:var(--sh-b);}
+.editor-setting-copy{min-width:0;display:grid;gap:4px;}
+.editor-setting-label{color:var(--c-text);font-size:13px;font-weight:650;}
+.editor-setting-help{color:var(--c-muted);font-size:12px;line-height:1.45;}
+.editor-setting-control{flex:0 0 auto;min-width:112px;min-height:34px;padding:6px 10px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-panel-deep);color:var(--c-text);font:inherit;font-size:13px;}
+.editor-setting-control:focus-visible{outline:2px solid var(--c-turquoise);outline-offset:2px;}
+.editor-setting-control--toggle{width:20px;min-width:20px;height:20px;min-height:20px;accent-color:var(--c-turquoise);}
+@media(max-width:640px){.settings-view{grid-template-columns:126px minmax(0,1fr);}.settings-menu{padding:14px 7px;gap:5px;}.settings-title{margin:0 5px 10px;font-size:14px;}.settings-nav-item{gap:7px;padding:9px 7px;font-size:11px;}.settings-nav-item .icon{width:16px;height:16px;flex-basis:16px;}.settings-content{padding:18px 14px;}.editor-setting{align-items:flex-start;gap:10px;padding:12px;}.editor-setting-control{min-width:94px;}.editor-setting-help{max-width:220px;}}
 /* COMPONENT: SETTINGS: END */
 
 /* COMPONENT: TOOLS: START */

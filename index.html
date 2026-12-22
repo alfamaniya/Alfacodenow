@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Alfa-Code Layout</title>
 
-<link rel="stylesheet" href="assets/app.css?v=80930e54ed2b" />
+<link rel="stylesheet" href="assets/app.css?v=f9b12138104b" />
 <link rel="stylesheet" href="assets/codemirror.css?v=c595f91c75a6" />
-<meta name="application-version" content="1.0.0+305" />
-<meta name="application-build" content="305" />
-<meta name="application-updated-at" content="2026-12-22T18:04:37.909Z" />
+<meta name="application-version" content="1.0.0+323" />
+<meta name="application-build" content="323" />
+<meta name="application-updated-at" content="2026-12-22T18:10:23.528Z" />
 </head>
 <body>
 
@@ -62,7 +62,7 @@
       <button class="btn btn--header" id="clearBtn" type="button" aria-label="Clear editor content" title="Clear editor content">
         <svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg><span class="btn-label">Clear</span>
       </button>
-      <button class="btn btn--header" type="button" aria-label="Settings" title="Settings">
+      <button class="btn btn--header" id="settingsButton" type="button" aria-label="Settings" title="Settings">
         <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="btn-label">Settings</span>
       </button>
       <button class="btn btn--header btn--header-end" type="button" aria-label="Help" title="Help">
@@ -234,9 +234,49 @@
   </nav>
   <div class="settings-content">
     <section class="settings-panel" data-settings-panel="general">
-      <h2>General</h2>
-      <p class="settings-description">Manage your Alfa-Code workspace preferences.</p>
-      <div class="settings-placeholder">Settings options will be added here.</div>
+      <h2>Editor</h2>
+      <p class="settings-description">Configure shared editor preferences. Changes apply to all code tabs immediately.</p>
+      <div class="editor-settings-list">
+        <div class="editor-setting">
+          <div class="editor-setting-copy">
+            <label class="editor-setting-label" for="editorSettingLineWrapping">Line Wrapping</label>
+            <span class="editor-setting-help">Wrap long lines inside the editor without changing your source code.</span>
+          </div>
+          <input class="editor-setting-control editor-setting-control--toggle" id="editorSettingLineWrapping" type="checkbox" />
+        </div>
+        <div class="editor-setting">
+          <div class="editor-setting-copy">
+            <label class="editor-setting-label" for="editorSettingTabSize">Tab Size</label>
+            <span class="editor-setting-help">Set the visual width of tab characters.</span>
+          </div>
+          <select class="editor-setting-control" id="editorSettingTabSize">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="8">8 spaces</option>
+          </select>
+        </div>
+        <div class="editor-setting">
+          <div class="editor-setting-copy">
+            <label class="editor-setting-label" for="editorSettingIndentUnit">Indent Unit</label>
+            <span class="editor-setting-help">Choose what editor indentation commands insert.</span>
+          </div>
+          <select class="editor-setting-control" id="editorSettingIndentUnit">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tab character</option>
+          </select>
+        </div>
+        <div class="editor-setting">
+          <div class="editor-setting-copy">
+            <label class="editor-setting-label" for="editorSettingTheme">Editor Theme</label>
+            <span class="editor-setting-help">Change the editor colors without changing the rest of the application.</span>
+          </div>
+          <select class="editor-setting-control" id="editorSettingTheme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+      </div>
     </section>
 <!-- ==================== 7. SETTINGS PAGE: END ==================== -->
 
@@ -245,7 +285,7 @@
   <!-- ==================== 6. FOOTER: START ==================== -->
 <footer class="footer">
     <span class="footer-brand">Alfa-Code</span>
-    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 305 · 2026-12-22 18:04 UTC</span>
+    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 323 · 2026-12-22 18:10 UTC</span>
     <nav class="footer-links" aria-label="Footer links">
       <a href="#">Privacy</a>
       <a href="#">Terms</a>
@@ -257,8 +297,8 @@
 
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-<script src="assets/codemirror.js?v=b78e9690f24d" defer></script>
-<script src="assets/app.js?v=de55277bd602" defer></script>
+<script src="assets/codemirror.js?v=d672a2c2305b" defer></script>
+<script src="assets/app.js?v=7f9b22b3ad18" defer></script>
 
 
 </body>

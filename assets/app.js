@@ -811,11 +811,113 @@
 })(window);
 
 
-/* Settings actions: application preference and settings operations. */
+/* Settings actions: global editor preferences and persistence. */
 (function (global) {
   "use strict";
-  if (!global.AlfaCodeActions) throw new Error("Action registry must load first.");
-  global.AlfaCodeActions.registerGroup("settings", {});
+  var registry = global.AlfaCodeActions;
+  if (!registry) throw new Error("Action registry must load first.");
+
+  var STORAGE_KEY = "alfa-code:editor-settings";
+
+  function normalize(value) {
+    var codeMirror = global.AlfaCodeCodeMirror;
+    if (!codeMirror || typeof codeMirror.normalizeEditorSettings !== "function") {
+      throw new Error("Editor settings are not available.");
+    }
+    return codeMirror.normalizeEditorSettings(value);
+  }
+
+  function readSettings() {
+    var defaults = global.AlfaCodeCodeMirror.DEFAULT_EDITOR_SETTINGS;
+    var stored = null;
+    try {
+      var raw = global.localStorage.getItem(STORAGE_KEY);
+      if (raw !== null) stored = JSON.parse(raw);
+    } catch (error) {
+      stored = null;
+    }
+    var settings = normalize(stored || defaults);
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    } catch (error) {
+      console.warn("[Alfa-Code] Could not save editor settings.", error);
+    }
+    return settings;
+  }
+
+  var current = readSettings();
+
+  function persistAndApply(next) {
+    current = normalize(next);
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+    } catch (error) {
+      console.warn("[Alfa-Code] Could not save editor settings.", error);
+    }
+    if (global.AlfaCodeEditorManager &&
+        typeof global.AlfaCodeEditorManager.applySettings === "function") {
+      global.AlfaCodeEditorManager.applySettings(current);
+    }
+    return Object.assign({}, current);
+  }
+
+  function update(context) {
+    var values = context && context.values && typeof context.values === "object"
+      ? context.values
+      : {};
+    return persistAndApply(Object.assign({}, current, values));
+  }
+
+  registry.registerGroup("settings", {
+    get: function () { return Object.assign({}, current); },
+    update: update,
+    reset: function () {
+      return persistAndApply(global.AlfaCodeCodeMirror.DEFAULT_EDITOR_SETTINGS);
+    }
+  });
+
+  global.AlfaCodeEditorSettings = Object.freeze({
+    get: function () { return Object.assign({}, current); },
+    update: function (values) { return update({ values: values }); }
+  });
+
+  function bindControl(id, key, readValue) {
+    var control = document.getElementById(id);
+    if (!control) return;
+    control.addEventListener("change", function () {
+      var value = readValue ? readValue(control) : control.value;
+      update({ values: (function () {
+        var result = {};
+        result[key] = value;
+        return result;
+      })() });
+    });
+    if (key === "lineWrapping") control.checked = current.lineWrapping;
+    else if (key === "tabSize") control.value = String(current.tabSize);
+    else if (key === "indentUnit") control.value = current.indentUnit === "\t" ? "tab" : String(current.indentUnit.length);
+    else if (key === "theme") control.value = current.theme;
+  }
+
+  function initializeSettingsUI() {
+    bindControl("editorSettingLineWrapping", "lineWrapping", function (control) {
+      return !!control.checked;
+    });
+    bindControl("editorSettingTabSize", "tabSize", function (control) {
+      return Number(control.value);
+    });
+    bindControl("editorSettingIndentUnit", "indentUnit", function (control) {
+      return control.value === "tab" ? "\t" : " ".repeat(Number(control.value));
+    });
+    bindControl("editorSettingTheme", "theme");
+    var headerButton = document.getElementById("settingsButton");
+    if (headerButton) {
+      headerButton.addEventListener("click", function () {
+        registry.run("ui", "show-settings");
+      });
+    }
+  }
+
+  initializeSettingsUI();
 })(window);
 
 
@@ -896,7 +998,7 @@
   var taJs = dom.js;
   var showToast = dom.showToast;
   /* ---------- Default demo content ---------- */
-  var PREVIEW_COLOR_TOKENS = "/* Centralized project color and color-derived shadow tokens. */\n:root {\n  --c-preview-canvas: #fff;\n  --c-bg: #061a22;\n  --c-panel: #0a2830;\n  --c-panel-deep: #04141a;\n  --c-drawer: #0c2a35;\n  --c-drawer-deep: #040f14;\n  --c-editor: #082630;\n  --c-textarea: #041620;\n  --c-header-a: #061a22;\n  --c-header-b: #0d3845;\n  --c-turquoise: #45d8e8;\n  --c-turquoise-soft: #1faabb;\n  --c-glow: rgba(69, 216, 232, .42);\n  --c-glow-soft: rgba(69, 216, 232, .18);\n  --c-text: #d6f5fb;\n  --c-muted: #7fc0d0;\n  --c-border: #215b6c;\n  --c-overlay: rgba(2, 12, 18, .72);\n  --c-drawer-shadow: rgba(0, 0, 0, .65);\n  --c-shadow-toast: rgba(0, 0, 0, .4);\n  --c-shadow-overlay: rgba(0, 0, 0, .35);\n  --c-shadow-deep: rgba(0, 0, 0, .7);\n  --c-error: #c44;\n  --c-error-text: #ffb3b3;\n  --c-tint-02: rgba(69, 216, 232, .03);\n  --c-tint-05: rgba(69, 216, 232, .06);\n  --c-tint-06: rgba(69, 216, 232, .08);\n  --c-tint-09: rgba(69, 216, 232, .12);\n  --c-tint-14: rgba(69, 216, 232, .18);\n  --sh-b: inset 0 0 0 var(--bs) var(--c-border);\n  --sh-b-top: inset 0 var(--bs) 0 0 var(--c-border);\n  --sh-b-bottom: inset 0 var(--bs-neg) 0 0 var(--c-border);\n  --sh-b-left: inset var(--bs) 0 0 0 var(--c-border);\n  --sh-b-right: inset var(--bs-neg) 0 0 0 var(--c-border);\n  --sh-b-accent: inset 0 0 0 var(--bs) var(--c-turquoise-soft);\n  --sh-glow: 0 0 16px var(--c-glow);\n  --sh-glow-soft: 0 0 16px var(--c-glow-soft);\n  --sh-tab-active:\n      inset var(--bs) 0 0 0 var(--c-border),\n      inset var(--bs-neg) 0 0 0 var(--c-border),\n      inset 0 var(--accent-w) 0 0 var(--c-turquoise),\n      inset 0 var(--bs-neg) 0 0 var(--c-editor);\n}\n";
+  var PREVIEW_COLOR_TOKENS = "/* Centralized project color and color-derived shadow tokens. */\n:root {\n  --c-preview-canvas: #fff;\n  --c-bg: #061a22;\n  --c-panel: #0a2830;\n  --c-panel-deep: #04141a;\n  --c-drawer: #0c2a35;\n  --c-drawer-deep: #040f14;\n  --c-editor: #082630;\n  --c-textarea: #041620;\n  --c-header-a: #061a22;\n  --c-header-b: #0d3845;\n  --c-turquoise: #45d8e8;\n  --c-turquoise-soft: #1faabb;\n  --c-glow: rgba(69, 216, 232, .42);\n  --c-glow-soft: rgba(69, 216, 232, .18);\n  --c-text: #d6f5fb;\n  --c-muted: #7fc0d0;\n  --c-border: #215b6c;\n  --c-overlay: rgba(2, 12, 18, .72);\n  --c-drawer-shadow: rgba(0, 0, 0, .65);\n  --c-shadow-toast: rgba(0, 0, 0, .4);\n  --c-shadow-overlay: rgba(0, 0, 0, .35);\n  --c-shadow-deep: rgba(0, 0, 0, .7);\n  --c-error: #c44;\n  --c-error-text: #ffb3b3;\n  --c-tint-02: rgba(69, 216, 232, .03);\n  --c-tint-05: rgba(69, 216, 232, .06);\n  --c-tint-06: rgba(69, 216, 232, .08);\n  --c-tint-09: rgba(69, 216, 232, .12);\n  --c-tint-14: rgba(69, 216, 232, .18);\n  --sh-b: inset 0 0 0 var(--bs) var(--c-border);\n  --sh-b-top: inset 0 var(--bs) 0 0 var(--c-border);\n  --sh-b-bottom: inset 0 var(--bs-neg) 0 0 var(--c-border);\n  --sh-b-left: inset var(--bs) 0 0 0 var(--c-border);\n  --sh-b-right: inset var(--bs-neg) 0 0 0 var(--c-border);\n  --sh-b-accent: inset 0 0 0 var(--bs) var(--c-turquoise-soft);\n  --sh-glow: 0 0 16px var(--c-glow);\n  --sh-glow-soft: 0 0 16px var(--c-glow-soft);\n  --sh-tab-active:\n      inset var(--bs) 0 0 0 var(--c-border),\n      inset var(--bs-neg) 0 0 0 var(--c-border),\n      inset 0 var(--accent-w) 0 0 var(--c-turquoise),\n      inset 0 var(--bs-neg) 0 0 var(--c-editor);\n  --c-editor-light-bg: #ffffff;\n  --c-editor-light-text: #1f2937;\n  --c-editor-light-gutter: #f3f4f6;\n  --c-editor-light-muted: #6b7280;\n  --c-editor-light-border: #d1d5db;\n  --c-editor-light-active: #f3f4f6;\n  --c-editor-light-selection: #bfdbfe;\n}\n";
   var DEFAULT_HTML = [
     '<div class="demo-card">',
     '  <h1>Hello, Alfa-Code!</h1>',
@@ -1741,6 +1843,15 @@
     });
   }
 
+  function applySettings(settings) {
+    var codeMirror = global.AlfaCodeCodeMirror;
+    if (!codeMirror || typeof codeMirror.applySettings !== "function") return false;
+    Object.keys(editors).forEach(function(key) {
+      if (editors[key].view) codeMirror.applySettings(editors[key].view, settings);
+    });
+    return true;
+  }
+
   function updateHistoryButtons() {
     var undoButton = document.getElementById("editorUndoButton");
     var redoButton = document.getElementById("editorRedoButton");
@@ -1776,11 +1887,14 @@
     }
     Object.keys(editors).forEach(function(key) {
       var editor = editors[key];
+      var settings = global.AlfaCodeEditorSettings && typeof global.AlfaCodeEditorSettings.get === "function"
+        ? global.AlfaCodeEditorSettings.get()
+        : undefined;
       editor.view = global.AlfaCodeCodeMirror.create(editor.host,key,editor.ta.value,function(value) {
         editor.ta.value = value;
         editor.ta.dispatchEvent(new Event("input",{bubbles:true}));
         updateHistoryButtons();
-      });
+      }, settings);
     });
     var undoButton = document.getElementById("editorUndoButton");
     var redoButton = document.getElementById("editorRedoButton");
@@ -1799,7 +1913,8 @@
     undo:function() { return runHistoryCommand("undo"); },
     redo:function() { return runHistoryCommand("redo"); },
     toggleSearchPanel:toggleSearchPanel,
-    formatActiveDocument:formatActiveDocument
+    formatActiveDocument:formatActiveDocument,
+    applySettings:applySettings
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
   else init();

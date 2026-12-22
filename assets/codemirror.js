@@ -20,10 +20,13 @@ var AlfaCodeCodeMirror = (() => {
   // src/editors/codemirror/index.js
   var index_exports = {};
   __export(index_exports, {
+    DEFAULT_EDITOR_SETTINGS: () => DEFAULT_EDITOR_SETTINGS,
+    applySettings: () => applySettings,
     closeSearchPanel: () => closeSearchPanel,
     create: () => create,
     formatDocument: () => formatDocument,
     isolateHistory: () => isolateHistory,
+    normalizeEditorSettings: () => normalizeEditorSettings,
     openSearchPanel: () => openSearchPanel,
     redo: () => redo,
     redoDepth: () => redoDepth,
@@ -52920,14 +52923,80 @@ $1 $2
     autocomplete: javascriptCompletionSource
   });
 
+  // src/editors/codemirror/editor-settings.mjs
+  var DEFAULT_EDITOR_SETTINGS = Object.freeze({
+    lineWrapping: false,
+    tabSize: 4,
+    indentUnit: "  ",
+    theme: "dark"
+  });
+  var TAB_SIZES = [2, 4, 8];
+  var INDENT_UNITS = ["  ", "    ", "	"];
+  var THEMES = ["dark", "light"];
+  function normalizeEditorSettings(value) {
+    const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    return {
+      lineWrapping: typeof source.lineWrapping === "boolean" ? source.lineWrapping : DEFAULT_EDITOR_SETTINGS.lineWrapping,
+      tabSize: TAB_SIZES.includes(source.tabSize) ? source.tabSize : DEFAULT_EDITOR_SETTINGS.tabSize,
+      indentUnit: INDENT_UNITS.includes(source.indentUnit) ? source.indentUnit : DEFAULT_EDITOR_SETTINGS.indentUnit,
+      theme: THEMES.includes(source.theme) ? source.theme : DEFAULT_EDITOR_SETTINGS.theme
+    };
+  }
+  function createEditorSettingsCompartments(settings, lightTheme2, darkTheme2) {
+    const normalized = normalizeEditorSettings(settings);
+    const compartments = {
+      lineWrapping: new Compartment(),
+      tabSize: new Compartment(),
+      indentUnit: new Compartment(),
+      theme: new Compartment()
+    };
+    return {
+      compartments,
+      extensions: [
+        compartments.lineWrapping.of(normalized.lineWrapping ? EditorView.lineWrapping : []),
+        compartments.tabSize.of(EditorState.tabSize.of(normalized.tabSize)),
+        compartments.indentUnit.of(indentUnit.of(normalized.indentUnit)),
+        compartments.theme.of(normalized.theme === "light" ? lightTheme2 : darkTheme2)
+      ]
+    };
+  }
+  function editorSettingsEffects(compartments, settings, lightTheme2, darkTheme2) {
+    const normalized = normalizeEditorSettings(settings);
+    return [
+      compartments.lineWrapping.reconfigure(normalized.lineWrapping ? EditorView.lineWrapping : []),
+      compartments.tabSize.reconfigure(EditorState.tabSize.of(normalized.tabSize)),
+      compartments.indentUnit.reconfigure(indentUnit.of(normalized.indentUnit)),
+      compartments.theme.reconfigure(normalized.theme === "light" ? lightTheme2 : darkTheme2)
+    ];
+  }
+
   // src/editors/codemirror/index.js
   var languages = {
     html: [html(), htmlCompletionExtension],
     css: [css(), cssCompletionExtension],
     js: [javascript(), javascriptCompletionExtension]
   };
-  function create(parent, language2, value, onChange) {
-    return new EditorView({
+  var lightTheme = EditorView.theme({
+    "&": { backgroundColor: "var(--c-editor-light-bg)", color: "var(--c-editor-light-text)" },
+    ".cm-content": { caretColor: "var(--c-editor-light-text)" },
+    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--c-editor-light-text)" },
+    ".cm-gutters": {
+      backgroundColor: "var(--c-editor-light-gutter)",
+      color: "var(--c-editor-light-muted)",
+      borderRight: "1px solid var(--c-editor-light-border)"
+    },
+    ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--c-editor-light-active)" },
+    ".cm-selectionBackground, ::selection": { backgroundColor: "var(--c-editor-light-selection)" },
+    "&.cm-focused .cm-selectionBackground": { backgroundColor: "var(--c-editor-light-selection)" }
+  }, { dark: false });
+  var viewSettings = /* @__PURE__ */ new WeakMap();
+  function create(parent, language2, value, onChange, settings) {
+    const configured = createEditorSettingsCompartments(
+      settings || DEFAULT_EDITOR_SETTINGS,
+      lightTheme,
+      oneDark
+    );
+    const view = new EditorView({
       parent,
       doc: value || "",
       extensions: [
@@ -52936,12 +53005,22 @@ $1 $2
         languages[language2],
         createSyntaxDiagnostics(language2),
         createStyleDiagnostics(language2),
-        oneDark,
+        configured.extensions,
         EditorView.updateListener.of(function(update) {
           if (update.docChanged) onChange(update.state.doc.toString());
         })
       ]
     });
+    viewSettings.set(view, configured.compartments);
+    return view;
+  }
+  function applySettings(view, settings) {
+    const compartments = viewSettings.get(view);
+    if (!compartments || !view || view.destroyed) return false;
+    view.dispatch({
+      effects: editorSettingsEffects(compartments, settings, lightTheme, oneDark)
+    });
+    return true;
   }
   return __toCommonJS(index_exports);
 })();

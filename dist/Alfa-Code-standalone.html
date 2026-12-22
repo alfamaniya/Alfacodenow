@@ -7,9 +7,9 @@
 
 
 
-<meta name="application-version" content="1.0.0+305" />
-<meta name="application-build" content="305" />
-<meta name="application-updated-at" content="2026-12-22T18:04:37.909Z" />
+<meta name="application-version" content="1.0.0+323" />
+<meta name="application-build" content="323" />
+<meta name="application-updated-at" content="2026-12-22T18:10:23.528Z" />
 <style>
 /* Centralized project color and color-derived shadow tokens. */
 :root {
@@ -55,6 +55,13 @@
       inset var(--bs-neg) 0 0 0 var(--c-border),
       inset 0 var(--accent-w) 0 0 var(--c-turquoise),
       inset 0 var(--bs-neg) 0 0 var(--c-editor);
+  --c-editor-light-bg: #ffffff;
+  --c-editor-light-text: #1f2937;
+  --c-editor-light-gutter: #f3f4f6;
+  --c-editor-light-muted: #6b7280;
+  --c-editor-light-border: #d1d5db;
+  --c-editor-light-active: #f3f4f6;
+  --c-editor-light-selection: #bfdbfe;
 }
 
   :root {
@@ -429,8 +436,15 @@
 .settings-panel[hidden]{display:none!important;}
 .settings-panel h2{margin:0 0 8px;color:var(--c-turquoise);font-size:19px;letter-spacing:.04em;}
 .settings-description{margin:0 0 22px;color:var(--c-muted);font-size:13px;}
-.settings-placeholder{padding:20px;border-radius:var(--r-md);background:var(--c-panel);color:var(--c-muted);box-shadow:var(--sh-b);font-size:13px;}
-@media(max-width:640px){.settings-view{grid-template-columns:126px minmax(0,1fr);}.settings-menu{padding:14px 7px;gap:5px;}.settings-title{margin:0 5px 10px;font-size:14px;}.settings-nav-item{gap:7px;padding:9px 7px;font-size:11px;}.settings-nav-item .icon{width:16px;height:16px;flex-basis:16px;}.settings-content{padding:18px 14px;}}
+.editor-settings-list{display:grid;gap:12px;}
+.editor-setting{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px;padding:14px 16px;border-radius:var(--r-md);background:var(--c-panel);box-shadow:var(--sh-b);}
+.editor-setting-copy{min-width:0;display:grid;gap:4px;}
+.editor-setting-label{color:var(--c-text);font-size:13px;font-weight:650;}
+.editor-setting-help{color:var(--c-muted);font-size:12px;line-height:1.45;}
+.editor-setting-control{flex:0 0 auto;min-width:112px;min-height:34px;padding:6px 10px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-panel-deep);color:var(--c-text);font:inherit;font-size:13px;}
+.editor-setting-control:focus-visible{outline:2px solid var(--c-turquoise);outline-offset:2px;}
+.editor-setting-control--toggle{width:20px;min-width:20px;height:20px;min-height:20px;accent-color:var(--c-turquoise);}
+@media(max-width:640px){.settings-view{grid-template-columns:126px minmax(0,1fr);}.settings-menu{padding:14px 7px;gap:5px;}.settings-title{margin:0 5px 10px;font-size:14px;}.settings-nav-item{gap:7px;padding:9px 7px;font-size:11px;}.settings-nav-item .icon{width:16px;height:16px;flex-basis:16px;}.settings-content{padding:18px 14px;}.editor-setting{align-items:flex-start;gap:10px;padding:12px;}.editor-setting-control{min-width:94px;}.editor-setting-help{max-width:220px;}}
 /* COMPONENT: SETTINGS: END */
 
 /* COMPONENT: TOOLS: START */
@@ -1097,7 +1111,7 @@
       <button class="btn btn--header" id="clearBtn" type="button" aria-label="Clear editor content" title="Clear editor content">
         <svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg><span class="btn-label">Clear</span>
       </button>
-      <button class="btn btn--header" type="button" aria-label="Settings" title="Settings">
+      <button class="btn btn--header" id="settingsButton" type="button" aria-label="Settings" title="Settings">
         <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="btn-label">Settings</span>
       </button>
       <button class="btn btn--header btn--header-end" type="button" aria-label="Help" title="Help">
@@ -1269,9 +1283,49 @@
   </nav>
   <div class="settings-content">
     <section class="settings-panel" data-settings-panel="general">
-      <h2>General</h2>
-      <p class="settings-description">Manage your Alfa-Code workspace preferences.</p>
-      <div class="settings-placeholder">Settings options will be added here.</div>
+      <h2>Editor</h2>
+      <p class="settings-description">Configure shared editor preferences. Changes apply to all code tabs immediately.</p>
+      <div class="editor-settings-list">
+        <div class="editor-setting">
+          <div class="editor-setting-copy">
+            <label class="editor-setting-label" for="editorSettingLineWrapping">Line Wrapping</label>
+            <span class="editor-setting-help">Wrap long lines inside the editor without changing your source code.</span>
+          </div>
+          <input class="editor-setting-control editor-setting-control--toggle" id="editorSettingLineWrapping" type="checkbox" />
+        </div>
+        <div class="editor-setting">
+          <div class="editor-setting-copy">
+            <label class="editor-setting-label" for="editorSettingTabSize">Tab Size</label>
+            <span class="editor-setting-help">Set the visual width of tab characters.</span>
+          </div>
+          <select class="editor-setting-control" id="editorSettingTabSize">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="8">8 spaces</option>
+          </select>
+        </div>
+        <div class="editor-setting">
+          <div class="editor-setting-copy">
+            <label class="editor-setting-label" for="editorSettingIndentUnit">Indent Unit</label>
+            <span class="editor-setting-help">Choose what editor indentation commands insert.</span>
+          </div>
+          <select class="editor-setting-control" id="editorSettingIndentUnit">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tab character</option>
+          </select>
+        </div>
+        <div class="editor-setting">
+          <div class="editor-setting-copy">
+            <label class="editor-setting-label" for="editorSettingTheme">Editor Theme</label>
+            <span class="editor-setting-help">Change the editor colors without changing the rest of the application.</span>
+          </div>
+          <select class="editor-setting-control" id="editorSettingTheme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+      </div>
     </section>
 <!-- ==================== 7. SETTINGS PAGE: END ==================== -->
 
@@ -1280,7 +1334,7 @@
   <!-- ==================== 6. FOOTER: START ==================== -->
 <footer class="footer">
     <span class="footer-brand">Alfa-Code</span>
-    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 305 · 2026-12-22 18:04 UTC</span>
+    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 323 · 2026-12-22 18:10 UTC</span>
     <nav class="footer-links" aria-label="Footer links">
       <a href="#">Privacy</a>
       <a href="#">Terms</a>
@@ -1315,10 +1369,13 @@ var AlfaCodeCodeMirror = (() => {
   // src/editors/codemirror/index.js
   var index_exports = {};
   __export(index_exports, {
+    DEFAULT_EDITOR_SETTINGS: () => DEFAULT_EDITOR_SETTINGS,
+    applySettings: () => applySettings,
     closeSearchPanel: () => closeSearchPanel,
     create: () => create,
     formatDocument: () => formatDocument,
     isolateHistory: () => isolateHistory,
+    normalizeEditorSettings: () => normalizeEditorSettings,
     openSearchPanel: () => openSearchPanel,
     redo: () => redo,
     redoDepth: () => redoDepth,
@@ -54215,14 +54272,80 @@ $1 $2
     autocomplete: javascriptCompletionSource
   });
 
+  // src/editors/codemirror/editor-settings.mjs
+  var DEFAULT_EDITOR_SETTINGS = Object.freeze({
+    lineWrapping: false,
+    tabSize: 4,
+    indentUnit: "  ",
+    theme: "dark"
+  });
+  var TAB_SIZES = [2, 4, 8];
+  var INDENT_UNITS = ["  ", "    ", "	"];
+  var THEMES = ["dark", "light"];
+  function normalizeEditorSettings(value) {
+    const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    return {
+      lineWrapping: typeof source.lineWrapping === "boolean" ? source.lineWrapping : DEFAULT_EDITOR_SETTINGS.lineWrapping,
+      tabSize: TAB_SIZES.includes(source.tabSize) ? source.tabSize : DEFAULT_EDITOR_SETTINGS.tabSize,
+      indentUnit: INDENT_UNITS.includes(source.indentUnit) ? source.indentUnit : DEFAULT_EDITOR_SETTINGS.indentUnit,
+      theme: THEMES.includes(source.theme) ? source.theme : DEFAULT_EDITOR_SETTINGS.theme
+    };
+  }
+  function createEditorSettingsCompartments(settings, lightTheme2, darkTheme2) {
+    const normalized = normalizeEditorSettings(settings);
+    const compartments = {
+      lineWrapping: new Compartment(),
+      tabSize: new Compartment(),
+      indentUnit: new Compartment(),
+      theme: new Compartment()
+    };
+    return {
+      compartments,
+      extensions: [
+        compartments.lineWrapping.of(normalized.lineWrapping ? EditorView.lineWrapping : []),
+        compartments.tabSize.of(EditorState.tabSize.of(normalized.tabSize)),
+        compartments.indentUnit.of(indentUnit.of(normalized.indentUnit)),
+        compartments.theme.of(normalized.theme === "light" ? lightTheme2 : darkTheme2)
+      ]
+    };
+  }
+  function editorSettingsEffects(compartments, settings, lightTheme2, darkTheme2) {
+    const normalized = normalizeEditorSettings(settings);
+    return [
+      compartments.lineWrapping.reconfigure(normalized.lineWrapping ? EditorView.lineWrapping : []),
+      compartments.tabSize.reconfigure(EditorState.tabSize.of(normalized.tabSize)),
+      compartments.indentUnit.reconfigure(indentUnit.of(normalized.indentUnit)),
+      compartments.theme.reconfigure(normalized.theme === "light" ? lightTheme2 : darkTheme2)
+    ];
+  }
+
   // src/editors/codemirror/index.js
   var languages = {
     html: [html(), htmlCompletionExtension],
     css: [css(), cssCompletionExtension],
     js: [javascript(), javascriptCompletionExtension]
   };
-  function create(parent, language2, value, onChange) {
-    return new EditorView({
+  var lightTheme = EditorView.theme({
+    "&": { backgroundColor: "var(--c-editor-light-bg)", color: "var(--c-editor-light-text)" },
+    ".cm-content": { caretColor: "var(--c-editor-light-text)" },
+    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--c-editor-light-text)" },
+    ".cm-gutters": {
+      backgroundColor: "var(--c-editor-light-gutter)",
+      color: "var(--c-editor-light-muted)",
+      borderRight: "1px solid var(--c-editor-light-border)"
+    },
+    ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--c-editor-light-active)" },
+    ".cm-selectionBackground, ::selection": { backgroundColor: "var(--c-editor-light-selection)" },
+    "&.cm-focused .cm-selectionBackground": { backgroundColor: "var(--c-editor-light-selection)" }
+  }, { dark: false });
+  var viewSettings = /* @__PURE__ */ new WeakMap();
+  function create(parent, language2, value, onChange, settings) {
+    const configured = createEditorSettingsCompartments(
+      settings || DEFAULT_EDITOR_SETTINGS,
+      lightTheme,
+      oneDark
+    );
+    const view = new EditorView({
       parent,
       doc: value || "",
       extensions: [
@@ -54231,12 +54354,22 @@ $1 $2
         languages[language2],
         createSyntaxDiagnostics(language2),
         createStyleDiagnostics(language2),
-        oneDark,
+        configured.extensions,
         EditorView.updateListener.of(function(update) {
           if (update.docChanged) onChange(update.state.doc.toString());
         })
       ]
     });
+    viewSettings.set(view, configured.compartments);
+    return view;
+  }
+  function applySettings(view, settings) {
+    const compartments = viewSettings.get(view);
+    if (!compartments || !view || view.destroyed) return false;
+    view.dispatch({
+      effects: editorSettingsEffects(compartments, settings, lightTheme, oneDark)
+    });
+    return true;
   }
   return __toCommonJS(index_exports);
 })();
@@ -55056,11 +55189,113 @@ $1 $2
 })(window);
 
 
-/* Settings actions: application preference and settings operations. */
+/* Settings actions: global editor preferences and persistence. */
 (function (global) {
   "use strict";
-  if (!global.AlfaCodeActions) throw new Error("Action registry must load first.");
-  global.AlfaCodeActions.registerGroup("settings", {});
+  var registry = global.AlfaCodeActions;
+  if (!registry) throw new Error("Action registry must load first.");
+
+  var STORAGE_KEY = "alfa-code:editor-settings";
+
+  function normalize(value) {
+    var codeMirror = global.AlfaCodeCodeMirror;
+    if (!codeMirror || typeof codeMirror.normalizeEditorSettings !== "function") {
+      throw new Error("Editor settings are not available.");
+    }
+    return codeMirror.normalizeEditorSettings(value);
+  }
+
+  function readSettings() {
+    var defaults = global.AlfaCodeCodeMirror.DEFAULT_EDITOR_SETTINGS;
+    var stored = null;
+    try {
+      var raw = global.localStorage.getItem(STORAGE_KEY);
+      if (raw !== null) stored = JSON.parse(raw);
+    } catch (error) {
+      stored = null;
+    }
+    var settings = normalize(stored || defaults);
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    } catch (error) {
+      console.warn("[Alfa-Code] Could not save editor settings.", error);
+    }
+    return settings;
+  }
+
+  var current = readSettings();
+
+  function persistAndApply(next) {
+    current = normalize(next);
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+    } catch (error) {
+      console.warn("[Alfa-Code] Could not save editor settings.", error);
+    }
+    if (global.AlfaCodeEditorManager &&
+        typeof global.AlfaCodeEditorManager.applySettings === "function") {
+      global.AlfaCodeEditorManager.applySettings(current);
+    }
+    return Object.assign({}, current);
+  }
+
+  function update(context) {
+    var values = context && context.values && typeof context.values === "object"
+      ? context.values
+      : {};
+    return persistAndApply(Object.assign({}, current, values));
+  }
+
+  registry.registerGroup("settings", {
+    get: function () { return Object.assign({}, current); },
+    update: update,
+    reset: function () {
+      return persistAndApply(global.AlfaCodeCodeMirror.DEFAULT_EDITOR_SETTINGS);
+    }
+  });
+
+  global.AlfaCodeEditorSettings = Object.freeze({
+    get: function () { return Object.assign({}, current); },
+    update: function (values) { return update({ values: values }); }
+  });
+
+  function bindControl(id, key, readValue) {
+    var control = document.getElementById(id);
+    if (!control) return;
+    control.addEventListener("change", function () {
+      var value = readValue ? readValue(control) : control.value;
+      update({ values: (function () {
+        var result = {};
+        result[key] = value;
+        return result;
+      })() });
+    });
+    if (key === "lineWrapping") control.checked = current.lineWrapping;
+    else if (key === "tabSize") control.value = String(current.tabSize);
+    else if (key === "indentUnit") control.value = current.indentUnit === "\t" ? "tab" : String(current.indentUnit.length);
+    else if (key === "theme") control.value = current.theme;
+  }
+
+  function initializeSettingsUI() {
+    bindControl("editorSettingLineWrapping", "lineWrapping", function (control) {
+      return !!control.checked;
+    });
+    bindControl("editorSettingTabSize", "tabSize", function (control) {
+      return Number(control.value);
+    });
+    bindControl("editorSettingIndentUnit", "indentUnit", function (control) {
+      return control.value === "tab" ? "\t" : " ".repeat(Number(control.value));
+    });
+    bindControl("editorSettingTheme", "theme");
+    var headerButton = document.getElementById("settingsButton");
+    if (headerButton) {
+      headerButton.addEventListener("click", function () {
+        registry.run("ui", "show-settings");
+      });
+    }
+  }
+
+  initializeSettingsUI();
 })(window);
 
 
@@ -55141,7 +55376,7 @@ $1 $2
   var taJs = dom.js;
   var showToast = dom.showToast;
   /* ---------- Default demo content ---------- */
-  var PREVIEW_COLOR_TOKENS = "/* Centralized project color and color-derived shadow tokens. */\n:root {\n  --c-preview-canvas: #fff;\n  --c-bg: #061a22;\n  --c-panel: #0a2830;\n  --c-panel-deep: #04141a;\n  --c-drawer: #0c2a35;\n  --c-drawer-deep: #040f14;\n  --c-editor: #082630;\n  --c-textarea: #041620;\n  --c-header-a: #061a22;\n  --c-header-b: #0d3845;\n  --c-turquoise: #45d8e8;\n  --c-turquoise-soft: #1faabb;\n  --c-glow: rgba(69, 216, 232, .42);\n  --c-glow-soft: rgba(69, 216, 232, .18);\n  --c-text: #d6f5fb;\n  --c-muted: #7fc0d0;\n  --c-border: #215b6c;\n  --c-overlay: rgba(2, 12, 18, .72);\n  --c-drawer-shadow: rgba(0, 0, 0, .65);\n  --c-shadow-toast: rgba(0, 0, 0, .4);\n  --c-shadow-overlay: rgba(0, 0, 0, .35);\n  --c-shadow-deep: rgba(0, 0, 0, .7);\n  --c-error: #c44;\n  --c-error-text: #ffb3b3;\n  --c-tint-02: rgba(69, 216, 232, .03);\n  --c-tint-05: rgba(69, 216, 232, .06);\n  --c-tint-06: rgba(69, 216, 232, .08);\n  --c-tint-09: rgba(69, 216, 232, .12);\n  --c-tint-14: rgba(69, 216, 232, .18);\n  --sh-b: inset 0 0 0 var(--bs) var(--c-border);\n  --sh-b-top: inset 0 var(--bs) 0 0 var(--c-border);\n  --sh-b-bottom: inset 0 var(--bs-neg) 0 0 var(--c-border);\n  --sh-b-left: inset var(--bs) 0 0 0 var(--c-border);\n  --sh-b-right: inset var(--bs-neg) 0 0 0 var(--c-border);\n  --sh-b-accent: inset 0 0 0 var(--bs) var(--c-turquoise-soft);\n  --sh-glow: 0 0 16px var(--c-glow);\n  --sh-glow-soft: 0 0 16px var(--c-glow-soft);\n  --sh-tab-active:\n      inset var(--bs) 0 0 0 var(--c-border),\n      inset var(--bs-neg) 0 0 0 var(--c-border),\n      inset 0 var(--accent-w) 0 0 var(--c-turquoise),\n      inset 0 var(--bs-neg) 0 0 var(--c-editor);\n}\n";
+  var PREVIEW_COLOR_TOKENS = "/* Centralized project color and color-derived shadow tokens. */\n:root {\n  --c-preview-canvas: #fff;\n  --c-bg: #061a22;\n  --c-panel: #0a2830;\n  --c-panel-deep: #04141a;\n  --c-drawer: #0c2a35;\n  --c-drawer-deep: #040f14;\n  --c-editor: #082630;\n  --c-textarea: #041620;\n  --c-header-a: #061a22;\n  --c-header-b: #0d3845;\n  --c-turquoise: #45d8e8;\n  --c-turquoise-soft: #1faabb;\n  --c-glow: rgba(69, 216, 232, .42);\n  --c-glow-soft: rgba(69, 216, 232, .18);\n  --c-text: #d6f5fb;\n  --c-muted: #7fc0d0;\n  --c-border: #215b6c;\n  --c-overlay: rgba(2, 12, 18, .72);\n  --c-drawer-shadow: rgba(0, 0, 0, .65);\n  --c-shadow-toast: rgba(0, 0, 0, .4);\n  --c-shadow-overlay: rgba(0, 0, 0, .35);\n  --c-shadow-deep: rgba(0, 0, 0, .7);\n  --c-error: #c44;\n  --c-error-text: #ffb3b3;\n  --c-tint-02: rgba(69, 216, 232, .03);\n  --c-tint-05: rgba(69, 216, 232, .06);\n  --c-tint-06: rgba(69, 216, 232, .08);\n  --c-tint-09: rgba(69, 216, 232, .12);\n  --c-tint-14: rgba(69, 216, 232, .18);\n  --sh-b: inset 0 0 0 var(--bs) var(--c-border);\n  --sh-b-top: inset 0 var(--bs) 0 0 var(--c-border);\n  --sh-b-bottom: inset 0 var(--bs-neg) 0 0 var(--c-border);\n  --sh-b-left: inset var(--bs) 0 0 0 var(--c-border);\n  --sh-b-right: inset var(--bs-neg) 0 0 0 var(--c-border);\n  --sh-b-accent: inset 0 0 0 var(--bs) var(--c-turquoise-soft);\n  --sh-glow: 0 0 16px var(--c-glow);\n  --sh-glow-soft: 0 0 16px var(--c-glow-soft);\n  --sh-tab-active:\n      inset var(--bs) 0 0 0 var(--c-border),\n      inset var(--bs-neg) 0 0 0 var(--c-border),\n      inset 0 var(--accent-w) 0 0 var(--c-turquoise),\n      inset 0 var(--bs-neg) 0 0 var(--c-editor);\n  --c-editor-light-bg: #ffffff;\n  --c-editor-light-text: #1f2937;\n  --c-editor-light-gutter: #f3f4f6;\n  --c-editor-light-muted: #6b7280;\n  --c-editor-light-border: #d1d5db;\n  --c-editor-light-active: #f3f4f6;\n  --c-editor-light-selection: #bfdbfe;\n}\n";
   var DEFAULT_HTML = [
     '<div class="demo-card">',
     '  <h1>Hello, Alfa-Code!</h1>',
@@ -55986,6 +56221,15 @@ $1 $2
     });
   }
 
+  function applySettings(settings) {
+    var codeMirror = global.AlfaCodeCodeMirror;
+    if (!codeMirror || typeof codeMirror.applySettings !== "function") return false;
+    Object.keys(editors).forEach(function(key) {
+      if (editors[key].view) codeMirror.applySettings(editors[key].view, settings);
+    });
+    return true;
+  }
+
   function updateHistoryButtons() {
     var undoButton = document.getElementById("editorUndoButton");
     var redoButton = document.getElementById("editorRedoButton");
@@ -56021,11 +56265,14 @@ $1 $2
     }
     Object.keys(editors).forEach(function(key) {
       var editor = editors[key];
+      var settings = global.AlfaCodeEditorSettings && typeof global.AlfaCodeEditorSettings.get === "function"
+        ? global.AlfaCodeEditorSettings.get()
+        : undefined;
       editor.view = global.AlfaCodeCodeMirror.create(editor.host,key,editor.ta.value,function(value) {
         editor.ta.value = value;
         editor.ta.dispatchEvent(new Event("input",{bubbles:true}));
         updateHistoryButtons();
-      });
+      }, settings);
     });
     var undoButton = document.getElementById("editorUndoButton");
     var redoButton = document.getElementById("editorRedoButton");
@@ -56044,7 +56291,8 @@ $1 $2
     undo:function() { return runHistoryCommand("undo"); },
     redo:function() { return runHistoryCommand("redo"); },
     toggleSearchPanel:toggleSearchPanel,
-    formatActiveDocument:formatActiveDocument
+    formatActiveDocument:formatActiveDocument,
+    applySettings:applySettings
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
   else init();
