@@ -688,11 +688,16 @@ for (const testCase of styleCases) {
   );
   assert.deepEqual(validWarnings, [], testCase.name + " consistent style must not produce warnings.");
 
-  const warnings = collectStyleDiagnostics(
-    testCase.parser.parse(testCase.styled),
-    testCase.styled,
-    testCase.name
-  );
+  const styleTree = testCase.parser.parse(testCase.styled);
+  const warnings = collectStyleDiagnostics(styleTree, testCase.styled, testCase.name);
+  if (testCase.name === "css") {
+    const nodes = [];
+    styleTree.iterate({ enter(node) {
+      nodes.push({ name: node.name, from: node.from, to: node.to, text: testCase.styled.slice(node.from, node.to) });
+    }});
+    process.stdout.write("CSS TREE DEBUG " + JSON.stringify(nodes) + "\\n");
+    process.stdout.write("CSS WARNINGS DEBUG " + JSON.stringify(warnings) + "\\n");
+  }
   for (const expectedRule of testCase.rules) {
     assert.ok(warnings.some(item => item.message.includes(expectedRule)),
       testCase.name + " must report the " + expectedRule + " rule.");
