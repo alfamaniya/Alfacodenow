@@ -452,6 +452,7 @@ const searchPackageSource = read("../node_modules/@codemirror/search/dist/index.
 assert.ok(searchPackageSource.includes('name: "close"'), "The installed CodeMirror Search package must expose its native close button by the documented name attribute.");
 assert.ok(searchPackageSource.includes('onclick: () => closeSearchPanel(view)'), "The native close button must call CodeMirror's closeSearchPanel command.");
 assert.ok(searchPackageSource.includes('"aria-label": phrase(view, "close")'), "The native close button must expose an accessible close label.");
+assert.ok(searchPanelStyles.includes('.cm-panels.cm-panels-top .cm-search{\n    position: relative;\n    width: 320px;'), "The fixed-width Search panel must establish its own positioning context so the close button stays inside it, away from the editor/preview divider.");
 assert.ok(searchPanelStyles.includes('.cm-search button[name="close"]{') && searchPanelStyles.includes("position: absolute;") && searchPanelStyles.includes("z-index: 2;"), "The exact native Search close button must be visibly positioned above the panel.");
 assert.ok(searchPanelStyles.includes('.cm-search button[name="close"]:focus-visible{') && searchPanelStyles.includes("outline: 2px solid var(--c-turquoise);"), "The Search close button must have a visible keyboard focus state.");
 assert.ok(searchPanelStyles.includes("width: 26px;") && searchPanelStyles.includes("height: 26px;") && searchPanelStyles.includes("background: var(--c-tint-09);"), "The Search close button must have a distinct, consistently sized visual surface.");
