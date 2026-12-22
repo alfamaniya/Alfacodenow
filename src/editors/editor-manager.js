@@ -12,7 +12,7 @@
       }
     };
     var codeMirror = global.AlfaCodeCodeMirror;
-    if (codeMirror && codeMirror.closeHistory) {
+    if (codeMirror && codeMirror.isolateHistory) {
       transaction.annotations = codeMirror.isolateHistory.of("full");
     }
     editor.view.dispatch(transaction);
