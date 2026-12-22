@@ -3,3 +3,4 @@
 | ID | Title | Status | Record |
 |---|---|---|---|
 | WO-004 | Global Undo for multi-tab Reset | Verification | [2026/12/WO-004.md](2026/12/WO-004.md) |
+| WO-005 | Document active CodeMirror keyboard shortcuts | In Progress | [2026/12/WO-005.md](2026/12/WO-005.md) |
