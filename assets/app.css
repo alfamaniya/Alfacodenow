@@ -955,11 +955,15 @@
 
   .cm-editor .cm-panels.cm-panels-top{
     width: 320px;
-    max-width: 100%;
+    min-width: 320px;
+    max-width: none;
+    flex: 0 0 320px;
     box-sizing: border-box;
   }
   .cm-editor .cm-panels.cm-panels-top .cm-search{
-    width: 100%;
+    width: 320px;
+    min-width: 320px;
+    max-width: none;
     box-sizing: border-box;
   }
   .tab-panel textarea.is-dragover{
