@@ -6,6 +6,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { openSearchPanel, closeSearchPanel, searchPanelOpen, search } from "@codemirror/search";
 import { createSyntaxDiagnostics } from "./diagnostics.mjs";
+import { createStyleDiagnostics } from "./style-diagnostics.mjs";
 
 const languages = {
   html: html(),
@@ -24,6 +25,7 @@ export function create(parent, language, value, onChange) {
       search({ top: true }),
       languages[language],
       createSyntaxDiagnostics(language),
+      createStyleDiagnostics(language),
       oneDark,
       EditorView.updateListener.of(function (update) {
         if (update.docChanged) onChange(update.state.doc.toString());
