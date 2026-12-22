@@ -314,6 +314,8 @@ const managerElements = {
 };
 const managerCreated = [];
 let managerSearchView = null;
+let managerSearchOpen = false;
+let managerSearchCloseCalls = 0;
 const managerDocument = {
   readyState:"complete",
   getElementById(id) { return managerElements[id] || null; },
@@ -334,7 +336,9 @@ const managerWindow = {
     isolateHistory: { of(value) { return { isolateHistory: value }; } },
     undoDepth(state) { return state.doc.toString().includes("updated") ? 1 : 0; },
     redoDepth() { return 0; },
-    openSearchPanel(view) { managerSearchView = view; return true; },
+    openSearchPanel(view) { managerSearchView = view; managerSearchOpen = true; return true; },
+    closeSearchPanel(view) { managerSearchCloseCalls += 1; managerSearchOpen = false; return true; },
+    searchPanelOpen() { return managerSearchOpen; },
     create(host,language,value) {
       const item = managerCreated.find(entry => entry.host === host);
       item.language = language;
@@ -359,10 +363,16 @@ assert.deepEqual(managerCreated.map(item=>item.language).sort(),["css","html","j
 assert.ok(managerCreated.every(item=>item.textarea.hidden === true));
 assert.ok(managerCreated.every(item=>item.host.hidden === false));
 assert.equal(managerWindow.AlfaCodeEditorManager.setMode("simple"),false);
-assert.equal(managerWindow.AlfaCodeEditorManager.openSearchPanel(), true, "Search must open the native CodeMirror panel.");
+assert.equal(managerWindow.AlfaCodeEditorManager.toggleSearchPanel(), true, "Search must open the native CodeMirror panel.");
 assert.equal(managerSearchView, managerCreated[0].view, "Search must target the currently active editor.");
+assert.equal(managerSearchOpen, true);
+assert.equal(managerWindow.AlfaCodeEditorManager.toggleSearchPanel(), true, "Clicking Search again must close the panel.");
+assert.equal(managerSearchOpen, false);
+assert.equal(managerSearchCloseCalls, 1);
 assert.ok(read("../src/editor/index.html").includes('id="editorSearchButton"'), "The Search button must be in the editor toolbar.");
 assert.ok(read("../src/scripts/actions/ui-actions.js").includes('getElementById("editorSearchButton")'), "The existing Search button must call the editor manager.");
+assert.ok(read("../src/scripts/actions/ui-actions.js").includes("toggleSearchPanel()"), "The Search toolbar button must toggle the panel open and closed.");
+assert.ok(codeMirrorSource.includes("closeSearchPanel") && codeMirrorSource.includes("searchPanelOpen"), "CodeMirror native panel close and visibility APIs must be exposed.");
 
 // Programmatic buffer replacements (Import, Clear, Reset and split Paste) must
 // become one isolated history event per changed document and refresh toolbar state.
