@@ -41,11 +41,8 @@ const lightTheme = EditorView.theme({
 
 const viewSettings = new WeakMap();
 
-export {
-  undo, redo, undoDepth, redoDepth, isolateHistory,
-  openSearchPanel, closeSearchPanel, searchPanelOpen,
-  DEFAULT_EDITOR_SETTINGS, normalizeEditorSettings
-};
+export { undo, redo, undoDepth, redoDepth, isolateHistory, openSearchPanel, closeSearchPanel, searchPanelOpen };
+export { DEFAULT_EDITOR_SETTINGS, normalizeEditorSettings };
 
 export { formatDocumentOperation as formatDocument };
 
