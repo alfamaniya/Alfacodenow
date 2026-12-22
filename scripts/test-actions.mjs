@@ -507,32 +507,32 @@ try {
 }
 
 
-const resetManagerTextareas = {
+const multiTabScenarioTextareas = {
   html: makeElement(),
   css: makeElement(),
   js: makeElement()
 };
-resetManagerTextareas.html.value = "<h1>Before reset</h1>";
-resetManagerTextareas.css.value = "body { color: red; }";
-resetManagerTextareas.js.value = "console.log('before');";
-const resetManagerButtons = { editorUndoButton: makeElement(), editorRedoButton: makeElement() };
-const resetManagerPanels = {
-  "panel-html": { appendChild() {} , querySelector() { return resetManagerTextareas.html; } },
-  "panel-css": { appendChild() {} , querySelector() { return resetManagerTextareas.css; } },
-  "panel-js": { appendChild() {} , querySelector() { return resetManagerTextareas.js; } }
+multiTabScenarioTextareas.html.value = "<h1>Before reset</h1>";
+multiTabScenarioTextareas.css.value = "body { color: red; }";
+multiTabScenarioTextareas.js.value = "console.log('before');";
+const multiTabScenarioButtons = { editorUndoButton: makeElement(), editorRedoButton: makeElement() };
+const multiTabScenarioPanels = {
+  "panel-html": { appendChild() {} , querySelector() { return multiTabScenarioTextareas.html; } },
+  "panel-css": { appendChild() {} , querySelector() { return multiTabScenarioTextareas.css; } },
+  "panel-js": { appendChild() {} , querySelector() { return multiTabScenarioTextareas.js; } }
 };
-let resetManagerActiveTab = { dataset: { tab: "html" } };
-const resetManagerDocument = {
+let multiTabScenarioActiveTab = { dataset: { tab: "html" } };
+const multiTabScenarioDocument = {
   readyState: "complete",
-  getElementById(id) { return resetManagerButtons[id] || resetManagerPanels[id] || null; },
-  querySelector(selector) { return selector === ".tab.active" ? resetManagerActiveTab : null; },
+  getElementById(id) { return multiTabScenarioButtons[id] || multiTabScenarioPanels[id] || null; },
+  querySelector(selector) { return selector === ".tab.active" ? multiTabScenarioActiveTab : null; },
   createElement() { return { className: "", appendChild() {} }; },
   addEventListener() {},
   dispatchEvent() {}
 };
-const resetManagerViews = {};
-let resetNativeUndoCalls = 0;
-let resetNativeRedoCalls = 0;
+const multiTabScenarioViews = {};
+let multiTabScenarioUndoCalls = 0;
+let multiTabScenarioRedoCalls = 0;
 fakeWindow.AlfaCodeCodeMirror = {
   create(host, key, value) {
     const view = {
@@ -543,17 +543,17 @@ fakeWindow.AlfaCodeCodeMirror = {
         view.state.doc = { toString: () => next, get length() { return next.length; } };
       }
     };
-    resetManagerViews[key] = view;
+    multiTabScenarioViews[key] = view;
     return view;
   },
-  undo() { resetNativeUndoCalls++; return false; },
-  redo() { resetNativeRedoCalls++; return false; },
+  undo() { multiTabScenarioUndoCalls++; return false; },
+  redo() { multiTabScenarioRedoCalls++; return false; },
   undoDepth() { return 0; },
   redoDepth() { return 0; }
 };
 runInNewContext(read("../src/editors/editor-manager.js"), {
   window: fakeWindow,
-  document: resetManagerDocument,
+  document: multiTabScenarioDocument,
   Event,
   CustomEvent: class CustomEvent { constructor(type, init) { this.type = type; this.detail = init && init.detail; } },
   console
@@ -562,25 +562,25 @@ const manager = fakeWindow.AlfaCodeEditorManager;
 assert.ok(manager, "The editor manager should initialize.");
 assert.equal(manager.resetAll(), true, "Project reset should be registered as a coordinated operation.");
 assert.deepEqual(
-  [resetManagerTextareas.html.value, resetManagerTextareas.css.value, resetManagerTextareas.js.value],
+  [multiTabScenarioTextareas.html.value, multiTabScenarioTextareas.css.value, multiTabScenarioTextareas.js.value],
   ["", "", ""],
   "Reset should clear all three tab buffers."
 );
 assert.equal(manager.undo(), true, "One Undo should restore the coordinated reset.");
 assert.deepEqual(
-  [resetManagerTextareas.html.value, resetManagerTextareas.css.value, resetManagerTextareas.js.value],
+  [multiTabScenarioTextareas.html.value, multiTabScenarioTextareas.css.value, multiTabScenarioTextareas.js.value],
   ["<h1>Before reset</h1>", "body { color: red; }", "console.log('before');"],
   "One Undo must restore inactive and active tabs together."
 );
 assert.equal(manager.redo(), true, "One Redo should reapply the coordinated reset.");
 assert.deepEqual(
-  [resetManagerTextareas.html.value, resetManagerTextareas.css.value, resetManagerTextareas.js.value],
+  [multiTabScenarioTextareas.html.value, multiTabScenarioTextareas.css.value, multiTabScenarioTextareas.js.value],
   ["", "", ""],
   "One Redo must clear all three tabs together."
 );
-resetManagerTextareas.html.value = "new edit after reset";
+multiTabScenarioTextareas.html.value = "new edit after reset";
 manager.syncFromBuffers();
 assert.equal(manager.undo(), false, "A later edit must prevent the older coordinated reset from skipping ahead of normal editor history.");
-assert.equal(resetNativeUndoCalls, 1, "Normal CodeMirror Undo should remain available after a subsequent edit.");
+assert.equal(multiTabScenarioUndoCalls, 1, "Normal CodeMirror Undo should remain available after a subsequent edit.");
 
 process.stdout.write("Action registry, CodeMirror editor, and email delivery tests passed.\n");
