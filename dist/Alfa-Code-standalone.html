@@ -7,9 +7,9 @@
 
 
 
-<meta name="application-version" content="1.0.0+138" />
-<meta name="application-build" content="138" />
-<meta name="application-updated-at" content="2026-12-22T07:24:30.919Z" />
+<meta name="application-version" content="1.0.0+141" />
+<meta name="application-build" content="141" />
+<meta name="application-updated-at" content="2026-12-22T07:35:54.386Z" />
 <style>
 /* Centralized project color and color-derived shadow tokens. */
 :root {
@@ -965,6 +965,16 @@
   .tab-panel textarea:focus{
     box-shadow: var(--sh-b-accent), var(--sh-glow-soft);
   }
+
+  .cm-editor .cm-panels.cm-panels-top{
+    width: 320px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .cm-editor .cm-panels.cm-panels-top .cm-search{
+    width: 100%;
+    box-sizing: border-box;
+  }
   .tab-panel textarea.is-dragover{
     box-shadow: var(--sh-b-accent), var(--sh-glow);
   }
@@ -1217,7 +1227,7 @@
   <!-- ==================== 6. FOOTER: START ==================== -->
 <footer class="footer">
     <span class="footer-brand">Alfa-Code</span>
-    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 138 · 2026-12-22 07:24 UTC</span>
+    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 141 · 2026-12-22 07:35 UTC</span>
     <nav class="footer-links" aria-label="Footer links">
       <a href="#">Privacy</a>
       <a href="#">Terms</a>
@@ -21892,6 +21902,9 @@ var AlfaCodeCodeMirror = (() => {
       });
     }
   });
+  function search(config2) {
+    return config2 ? [searchConfigFacet.of(config2), searchExtensions] : searchExtensions;
+  }
   var SearchQuery = class {
     /**
     Create a query object.
@@ -29566,6 +29579,7 @@ var AlfaCodeCodeMirror = (() => {
       doc: value || "",
       extensions: [
         basicSetup,
+        search({ top: true }),
         languages[language2],
         oneDark,
         EditorView.updateListener.of(function(update) {

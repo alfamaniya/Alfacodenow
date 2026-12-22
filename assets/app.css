@@ -952,6 +952,16 @@
   .tab-panel textarea:focus{
     box-shadow: var(--sh-b-accent), var(--sh-glow-soft);
   }
+
+  .cm-editor .cm-panels.cm-panels-top{
+    width: 320px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .cm-editor .cm-panels.cm-panels-top .cm-search{
+    width: 100%;
+    box-sizing: border-box;
+  }
   .tab-panel textarea.is-dragover{
     box-shadow: var(--sh-b-accent), var(--sh-glow);
   }

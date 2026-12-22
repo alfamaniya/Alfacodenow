@@ -20660,6 +20660,9 @@ var AlfaCodeCodeMirror = (() => {
       });
     }
   });
+  function search(config2) {
+    return config2 ? [searchConfigFacet.of(config2), searchExtensions] : searchExtensions;
+  }
   var SearchQuery = class {
     /**
     Create a query object.
@@ -28334,6 +28337,7 @@ var AlfaCodeCodeMirror = (() => {
       doc: value || "",
       extensions: [
         basicSetup,
+        search({ top: true }),
         languages[language2],
         oneDark,
         EditorView.updateListener.of(function(update) {
