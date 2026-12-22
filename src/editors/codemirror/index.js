@@ -5,6 +5,7 @@ import { css } from "@codemirror/lang-css";
 import { javascript } from "@codemirror/lang-javascript";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { openSearchPanel, closeSearchPanel, searchPanelOpen, search } from "@codemirror/search";
+import { createSyntaxDiagnostics } from "./diagnostics.js";
 
 const languages = {
   html: html(),
@@ -22,6 +23,7 @@ export function create(parent, language, value, onChange) {
       basicSetup,
       search({ top: true }),
       languages[language],
+      createSyntaxDiagnostics(language),
       oneDark,
       EditorView.updateListener.of(function (update) {
         if (update.docChanged) onChange(update.state.doc.toString());
