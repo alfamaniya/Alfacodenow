@@ -121,13 +121,13 @@
 | Go to Line | فعال | میان‌بر Search Keymap آن را فراهم می‌کند. |
 | Multiple Cursors | فعال | چند انتخاب و انتخاب رخداد بعدی فعال‌اند. |
 | Code Folding پایه | فعال | Fold Gutter و Fold Keymap فعال‌اند. |
-| Autocomplete پایه | فعال | Autocomplete و اطلاعات زبان‌ها فعال‌اند. |
+| Autocomplete پایه و اختصاصی | فعال، نسخه اولیه | موتور و پیشنهادهای بومی زبان حفظ شده‌اند؛ منبع محلی Browser API برای JavaScript و Snippetهای اختصاصی HTML/CSS/JS به آن اضافه شده‌اند. |
 | Parser-based Syntax Diagnostics | فعال، نسخه پایه | Error Nodeهای Parserهای HTML/CSS/JavaScript به Diagnostic محلی تبدیل می‌شوند؛ قواعد Style Lint هنوز فعال نیستند. |
 | HTML/CSS/JS Style Linting | فعال، مجموعه اولیه | هشدارهای محلی برای متغیر استفاده‌نشده، کوتیشن و سمی‌کالن در JavaScript؛ کوتیشن، Property تکراری و سمی‌کالن انتهایی در CSS؛ و Attribute بدون کوتیشن/تکراری در HTML. |
-| Formatting | غیرفعال | Formatter یا فرمان Format متصل نیست. |
+| Formatting | فعال، نسخه اولیه | دکمه صریح Format document با Prettier محلی برای HTML/CSS/JS؛ تأیید دستی UI همچنان باقی است. |
 | Line Wrapping | غیرفعال | Extension مربوط به Wrap فعال نشده است. |
 | تنظیمات قابل‌تغییر Editor | غیرفعال | تنظیمات کاربری برای Tab Size، Indent و Theme وجود ندارد. |
-| Emmet و Snippets اختصاصی | غیرفعال | منبع Completion اختصاصی یا Emmet فعال نیست. |
+| Snippets اختصاصی | فعال، نسخه اولیه | کاتالوگ HTML/CSS/JS با Tab Stop فعال است؛ Emmet همچنان غیرفعال است. |
 | Vim / Emacs | غیرفعال | Keymap جایگزین پیکربندی نشده است. |
 | Minimap و Indent Guides | غیرفعال | Extension یا ماژول مربوط وجود ندارد. |
 | Diff و Merge | غیرفعال | گردش‌کار مقایسه نسخه‌ها پیاده نشده است. |
@@ -254,8 +254,8 @@
 | Autocomplete Engine | فعال | `autocompletion()` در Basic Setup فعال است. |
 | Completion Popup | فعال | پنجره پیشنهادها و کلیدهای پیمایش آن فراهم است. |
 | Language Completion Data | فعال | بسته‌های HTML، CSS و JavaScript داده‌های زبان خود را فراهم می‌کنند. |
-| Custom Completion Sources | غیرفعال | منبع اختصاصی برای APIهای مرورگر، توابع پروژه یا متغیرهای Bufferهای دیگر تعریف نشده است. |
-| Custom Snippets | غیرفعال | مجموعه Snippet اختصاصی Alfa-Code ثبت نشده است. |
+| Custom Completion Sources | فعال، محدود | منابع جداگانه HTML/CSS/JS اضافه شده‌اند؛ Browser APIهای رایج JavaScript در Context گیرنده‌های شناخته‌شده پیشنهاد می‌شوند. Completion توابع پروژه و Symbolهای Bufferهای دیگر هنوز وجود ندارد. |
+| Custom Snippets | فعال، نسخه اولیه | Snippetهای HTML/CSS/JS با نام، توضیح و Placeholder/Tab Stop؛ تأیید دستی تعامل هنوز لازم است. |
 | Signature Help | غیرفعال | راهنمای پارامترها و امضای توابع پیاده نشده است. |
 | Hover Documentation | غیرفعال | راهنمای مستندات هنگام Hover تنظیم نشده است. |
 | Code Actions | غیرفعال | پیشنهاد اصلاح یا عملیات وابسته به Diagnosticها فعال نیست. |
@@ -346,10 +346,10 @@ CodeMirror 6 به‌عنوان یک پلتفرم قابلیت‌های دیگر�
 
 | قابلیت | وضعیت | کار لازم |
 |---|---|---|
-| Alfa-Code Completion Sources | غیرفعال | منبع پیشنهادهای اختصاصی برنامه |
-| Browser API Completion | غیرفعال / پایه | تکمیل هدفمند DOM، CSSOM و Web APIs |
+| Alfa-Code Completion Sources | فعال، پایه | منابع اختصاصی زبان‌ها در ماژول‌های جداگانه؛ API عمومی اختصاصی برنامه تعریف نشده است. |
+| Browser API Completion | فعال، محدود | پیشنهادهای هدفمند window، document، navigator، console، Storage، location، history و performance در JavaScript. |
 | Cross-buffer Symbol Completion | غیرفعال | دسترسی به متغیرها و توابع تعریف‌شده در Bufferهای دیگر |
-| Snippets | غیرفعال | تعریف Snippetهای HTML/CSS/JS |
+| Snippets | فعال، نسخه اولیه | Snippetهای HTML/CSS/JS با Tab Stop و توضیح؛ فهرست قابل گسترش است. |
 | Emmet | غیرفعال | افزودن Adapter مناسب برای HTML و CSS |
 | Signature Help | غیرفعال | اتصال اطلاعات پارامترها |
 | Hover Documentation | غیرفعال | منبع مستندات و Tooltip |
@@ -411,7 +411,7 @@ CodeMirror 6 به‌عنوان یک پلتفرم قابلیت‌های دیگر�
 1. **Basic Setup یک بسته Extension تجمیعی است.** نصب یا واردکردن آن مجموعه‌ای از قابلیت‌ها را روشن می‌کند؛ اما تمام قابلیت‌های CodeMirror را فعال نمی‌کند.
 2. **Search در حال حاضر فعال است.** وجود `searchKeymap` باعث می‌شود میان‌بر بازکردن Search Panel و فرمان‌های Search در دسترس باشند. خود پنل امکانات Replace، Regex، Match Case و Whole Word را فراهم می‌کند.
 3. **Linting اکنون در سطح پایه فعال است.** حضور `lintKeymap` به‌تنهایی کافی نبود؛ Alfa-Code اکنون Parser Diagnostics و Ruleهای محلی Style را از طریق Linter Source اجرا می‌کند. پوشش Ruleها هنوز محدود و قابل گسترش است.
-4. **Autocomplete پایه فعال است.** پیشنهادهای زبان از Language Data می‌آیند؛ ولی این قابلیت معادل LSP، تکمیل Symbolهای پروژه یا Signature Help نیست.
+4. **Autocomplete پایه و منابع تکمیلی فعال‌اند.** منابع سفارشی از Language Data هر زبان به موتور موجود اضافه می‌شوند و با پیشنهادهای بومی ادغام می‌شوند؛ این قابلیت معادل LSP، تکمیل Symbolهای پروژه یا Signature Help نیست.
 5. **وجود بسته در Lockfile با فعال بودن آن برابر نیست.** باید بررسی شود که Extension مربوط در آرایه `extensions` ثبت شده باشد یا در زمان اجرا توسط یک فرمان/Extension فعال شود.
 6. **قابلیت‌های برنامه با CodeMirror یکی نیستند.** ذخیره‌سازی LocalStorage، Import، Reset، Live Preview و انتقال پیام‌های خطای iframe در لایه Alfa-Code انجام می‌شوند.
 7. **History حافظه‌ای CodeMirror، Version History نیست.** با Reload یا بازکردن دوباره برنامه، تاریخچه Undo/Redo نباید به‌عنوان تاریخچه دائمی فرض شود.
@@ -446,7 +446,7 @@ CodeMirror 6 به‌عنوان یک پلتفرم قابلیت‌های دیگر�
 | 5 | Diagnostics پایه | پیاده‌سازی اولیه انجام شده | Error Nodeهای Parser موجود برای هر سه زبان به Diagnostic محلی تبدیل می‌شوند؛ تأیید دستی UI همچنان باقی است. |
 | 6 | HTML/CSS/JS Linting | مجموعه اولیه پیاده‌سازی شده | Ruleهای پایه JavaScript، CSS و HTML فعال‌اند؛ گسترش پوشش، Scope-aware unused analysis و Ruleهای بیشتر در ادامه قابل انجام است. |
 | 7 | Format Document | کد خواناتر و یکدست‌تر می‌شود. | Formatter محلی مانند Prettier، با فرمان صریح و مستقل برای هر زبان. |
-| 8 | Custom Snippets و Completion Sources | Autocomplete پایه موجود است؛ پیشنهادهای اختصاصی می‌توانند بهره‌وری را بیشتر کنند. | Snippetهای متداول و منابع تکمیل Browser API و پروژه را جداگانه اضافه کن. |
+| 8 | Custom Snippets و Completion Sources | نسخه اولیه پیاده‌سازی شده؛ تست دستی UI باقی است. | منابع محلی HTML/CSS/JS، پیشنهادهای Browser API در JavaScript و Snippetهای دارای Tab Stop اضافه شده‌اند؛ Cross-buffer و API عمومی AlfaCode خارج از محدوده‌اند. |
 | — | Comment / Uncomment | از قبل در `defaultKeymap` موجود در `basicSetup` فعال است؛ قابلیت جدیدی برای آن لازم نیست. بررسی دستی رفتار آن برای هر زبان همچنان مفید است. |
 
 **معیار پذیرش P1:**
@@ -541,11 +541,16 @@ AI Assistant، اجرای Remote، همگام‌سازی ابری و سرویس�
 
 ### مرحله پنج — Completion و Snippets
 
-- Completionهای اختصاصی در فایل‌های جداگانه برای HTML، CSS و JavaScript تعریف شوند.
-- پیشنهادهای API مرورگر از پیشنهادهای عمومی زبان تفکیک شوند.
-- Snippetها با نام، توضیح و Tab Stopهای مشخص اضافه شوند.
-- اولویت پیشنهادها نباید با Completionهای زبان تداخل نامطلوب داشته باشد.
-- برای هر منبع Completion تست Context و نتیجه لازم است.
+- **پیاده‌سازی اولیه انجام شده؛ تأیید دستی در مرورگر/سیستم کاربر به دلیل در دسترس نبودن محیط تست به تعویق افتاده است.**
+- منابع تکمیلی در ماژول‌های جداگانه HTML، CSS و JavaScript ثبت شده‌اند و به Language Data همان زبان اضافه می‌شوند؛ موتور و Popup موجود `basicSetup` حفظ شده‌اند.
+- HTML: Snippetهای `html5`، `form`، `button`، `image`، `link-css` و `script-js`.
+- CSS: Snippetهای `flex-center`، `grid-auto`، `media`، `transition` و `visually-hidden`.
+- JavaScript: Snippetهای `dom-ready`، `event-listener`، `query-selector`، `fetch-json` و `try-catch`.
+- Browser API Completion برای گیرنده‌های شناخته‌شده `window`، `document`، `navigator`، `console`، `localStorage`، `sessionStorage`، `location`، `history` و `performance` ارائه می‌شود؛ منبع فقط در Context مناسب JavaScript فعال است و در String/Comment پیشنهاد نمی‌دهد.
+- پیشنهادهای بومی HTML/CSS/JavaScript حفظ و با منابع تکمیلی ترکیب می‌شوند؛ منبع جدید جایگزین Completion بومی نشده است.
+- پس از پذیرفتن Snippet با Enter، کلیدهای Tab و Shift+Tab برای حرکت بین Placeholderها و Escape برای خروج از حالت Snippet به کار می‌روند. این Keymap فقط هنگام فعال بودن Snippet دارای Tab Stop اضافه می‌شود.
+- تست خودکار منبع‌ها، Context، گزینه‌ها، Metadata، ادغام با Language Data و حرکت بین Tab Stopها اضافه شده است؛ بررسی واقعی Popup و رفتار کلیدها در مرورگر هنوز لازم است.
+- Cross-buffer Symbol Completion، Emmet، LSP، Signature Help و API عمومی اختصاصی AlfaCode همچنان خارج از این مرحله‌اند.
 
 ### مرحله شش — تنظیمات و امکانات پیشرفته
 
@@ -645,10 +650,10 @@ CodeMirror 6 در Alfa-Code صرفاً یک Textarea پیشرفته نیست؛ �
 2. مرجع میان‌برهای فعال به‌صورت منبع‌محور در `CODEMIRROR-KEYBOARD-SHORTCUTS.md` ثبت شده است؛ بررسی دستی روی سیستم‌عامل‌ها جدا از تأیید سورس است.
 3. Syntax Diagnostics و مجموعه اولیه Style Lint برای هر سه زبان پیاده‌سازی شده‌اند؛ شکاف بعدی، گسترش دقیق Ruleها و تکمیل بررسی Scope-aware است.
 4. پس از تثبیت Diagnostics/Lint، Format Document به‌صورت صریح و آفلاین اجرا شود.
-5. سپس Completion و Snippetهای اختصاصی پروژه ارزیابی شوند.
+5. Completion و Snippetهای اختصاصی در نسخه اولیه پیاده‌سازی شده‌اند؛ پس از دسترسی به محیط واقعی، Popup و Tab Stopها دستی بررسی شوند.
 6. تنظیمات Editor و قابلیت‌های پیشرفته در مراحل بعدی قرار دارند.
 
-**پیشنهاد نهایی:** P0 از نظر پیاده‌سازی عمدتاً انجام شده و مرجع میان‌برها ثبت شده است؛ Syntax Diagnostics و Style Lint پایه نیز پیاده‌سازی شده‌اند. پس از تأیید دستی WO-004، WO-005 و WO-006/007، اولویت بعدی Format Document آفلاین و سپس Completion/Snippets خواهد بود. در تمام مراحل، ظاهر و چیدمان فعلی Alfa-Code و سازگاری آفلاین نسخه Standalone باید حفظ شوند.
+**پیشنهاد نهایی:** P0 از نظر پیاده‌سازی عمدتاً انجام شده و مرجع میان‌برها ثبت شده است؛ Syntax Diagnostics، Style Lint، Format Document و Completion/Snippets نسخه اولیه پیاده‌سازی شده‌اند. WO-004 تا WO-009 تا زمان بررسی دستی واقعی در Verification باقی می‌مانند. گام بعدی نقشه‌راه پس از تثبیت این مرحله، تنظیمات Editor مانند Line Wrapping و Tab Size است؛ بدون تغییر UI یا رفتار موجود مگر با تأیید کاربر.
 
 
 ## 13. مرجع میان‌برهای صفحه‌کلید
