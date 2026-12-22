@@ -135,6 +135,15 @@
     });
   }
 
+  function applySettings(settings) {
+    var codeMirror = global.AlfaCodeCodeMirror;
+    if (!codeMirror || typeof codeMirror.applySettings !== "function") return false;
+    Object.keys(editors).forEach(function(key) {
+      if (editors[key].view) codeMirror.applySettings(editors[key].view, settings);
+    });
+    return true;
+  }
+
   function updateHistoryButtons() {
     var undoButton = document.getElementById("editorUndoButton");
     var redoButton = document.getElementById("editorRedoButton");
@@ -170,11 +179,14 @@
     }
     Object.keys(editors).forEach(function(key) {
       var editor = editors[key];
+      var settings = global.AlfaCodeEditorSettings && typeof global.AlfaCodeEditorSettings.get === "function"
+        ? global.AlfaCodeEditorSettings.get()
+        : undefined;
       editor.view = global.AlfaCodeCodeMirror.create(editor.host,key,editor.ta.value,function(value) {
         editor.ta.value = value;
         editor.ta.dispatchEvent(new Event("input",{bubbles:true}));
         updateHistoryButtons();
-      });
+      }, settings);
     });
     var undoButton = document.getElementById("editorUndoButton");
     var redoButton = document.getElementById("editorRedoButton");
@@ -193,7 +205,8 @@
     undo:function() { return runHistoryCommand("undo"); },
     redo:function() { return runHistoryCommand("redo"); },
     toggleSearchPanel:toggleSearchPanel,
-    formatActiveDocument:formatActiveDocument
+    formatActiveDocument:formatActiveDocument,
+    applySettings:applySettings
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
   else init();
