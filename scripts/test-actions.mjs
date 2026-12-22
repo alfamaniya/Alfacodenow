@@ -309,9 +309,11 @@ assert.ok(!read("../src/header/index.html").includes("editorEngineSwitch"));
 assert.ok(!read("../scripts/build.mjs").includes("src/editors/simple/index.js"));
 const managerElements = {
   editorUndoButton: { disabled: true, addEventListener() {} },
-  editorRedoButton: { disabled: true, addEventListener() {} }
+  editorRedoButton: { disabled: true, addEventListener() {} },
+  searchBtn: { addEventListener(type, handler) { this.clickHandler = handler; } }
 };
 const managerCreated = [];
+let managerSearchView = null;
 const managerDocument = {
   readyState:"complete",
   getElementById(id) { return managerElements[id] || null; },
@@ -332,6 +334,7 @@ const managerWindow = {
     isolateHistory: { of(value) { return { isolateHistory: value }; } },
     undoDepth(state) { return state.doc.toString().includes("updated") ? 1 : 0; },
     redoDepth() { return 0; },
+    openSearchPanel(view) { managerSearchView = view; return true; },
     create(host,language,value) {
       const item = managerCreated.find(entry => entry.host === host);
       item.language = language;
@@ -356,6 +359,10 @@ assert.deepEqual(managerCreated.map(item=>item.language).sort(),["css","html","j
 assert.ok(managerCreated.every(item=>item.textarea.hidden === true));
 assert.ok(managerCreated.every(item=>item.host.hidden === false));
 assert.equal(managerWindow.AlfaCodeEditorManager.setMode("simple"),false);
+assert.equal(managerWindow.AlfaCodeEditorManager.openSearchPanel(), true, "Search must open the native CodeMirror panel.");
+assert.equal(managerSearchView, managerCreated[0].view, "Search must target the currently active editor.");
+assert.ok(read("../src/header/index.html").includes('id="searchBtn"'), "The existing Search button must have a stable hook.");
+assert.ok(read("../src/scripts/actions/ui-actions.js").includes('getElementById("searchBtn")'), "The existing Search button must call the editor manager.");
 
 // Programmatic buffer replacements (Import, Clear, Reset and split Paste) must
 // become one isolated history event per changed document and refresh toolbar state.
@@ -422,6 +429,8 @@ assert.ok(editorMarkup.includes('href="#i-undo-2"') && editorMarkup.includes('hr
 assert.ok(!headerMarkup.includes('aria-label="Undo"') && !headerMarkup.includes('aria-label="Redo"'), "Undo and Redo controls belong only in the editor toolbar.");
 const codeMirrorSource = read("../src/editors/codemirror/index.js");
 assert.ok(codeMirrorSource.includes('from "@codemirror/commands"'));
+assert.ok(codeMirrorSource.includes('from "@codemirror/search"'));
+assert.ok(codeMirrorSource.includes("openSearchPanel"));
 assert.ok(codeMirrorSource.includes("export { undo, redo, undoDepth, redoDepth, isolateHistory };"));
 const editorManagerSource = read("../src/editors/editor-manager.js");
 assert.ok(editorManagerSource.includes('getElementById("editorUndoButton")'));
