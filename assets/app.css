@@ -975,6 +975,7 @@
     box-sizing: border-box;
   }
   .cm-editor .cm-panels.cm-panels-top .cm-search{
+    position: relative;
     width: 320px;
     min-width: 320px;
     max-width: none;
