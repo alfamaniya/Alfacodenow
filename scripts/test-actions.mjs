@@ -133,9 +133,10 @@ assert.ok(
 
 const snippetView = {
   state: jsSnippetCompletion.state,
-  dispatch(transaction) {
-    this.state = transaction.state;
-  }
+  dispatch: null
+};
+snippetView.dispatch = (transaction) => {
+  snippetView.state = transaction.state;
 };
 const eventSnippet = jsSnippetResult.options.find(option => option.label === "event-listener");
 eventSnippet.apply(snippetView, eventSnippet, 0, "event-listener".length);
