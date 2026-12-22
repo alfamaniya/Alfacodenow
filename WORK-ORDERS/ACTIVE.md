@@ -5,4 +5,4 @@
 | WO-004 | Global Undo for multi-tab Reset | Verification | [2026/12/WO-004.md](2026/12/WO-004.md) |
 | WO-005 | Document active CodeMirror keyboard shortcuts | Verification | [2026/12/WO-005.md](2026/12/WO-005.md) |
 | WO-006 | Add offline syntax Diagnostics for HTML/CSS/JS | Verification | [2026/12/WO-006.md](2026/12/WO-006.md) |
-| WO-007 | Add offline style and quality lint warnings for HTML/CSS/JS | Pending | [2026/12/WO-007.md](2026/12/WO-007.md) |
+| WO-007 | Add offline style and quality lint warnings for HTML/CSS/JS | In Progress | [2026/12/WO-007.md](2026/12/WO-007.md) |
