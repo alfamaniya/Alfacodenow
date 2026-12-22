@@ -4,6 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
+import { htmlLanguage } from "@codemirror/lang-html";
+import { cssLanguage } from "@codemirror/lang-css";
+import { javascriptLanguage } from "@codemirror/lang-javascript";
+import { collectParserDiagnostics } from "../src/editors/codemirror/diagnostics.js";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const sandbox = { window: {}, console };
@@ -583,5 +587,65 @@ multiTabScenarioTextareas.html.value = "new edit after reset";
 manager.syncFromBuffers();
 assert.equal(manager.undo(), false, "A later edit must prevent the older coordinated reset from skipping ahead of normal editor history.");
 assert.equal(multiTabScenarioUndoCalls, 1, "Normal CodeMirror Undo should remain available after a subsequent edit.");
+
+
+const diagnosticsSource = read("../src/editors/codemirror/diagnostics.js");
+const codeMirrorEditorSource = read("../src/editors/codemirror/index.js");
+assert.ok(diagnosticsSource.includes("linter(") && diagnosticsSource.includes("node.type.isError"), "Diagnostics must convert actual parser Error Nodes through CodeMirror's lint extension.");
+assert.ok(!diagnosticsSource.includes("lintGutter"), "Diagnostics must not add a new gutter lane or alter editor layout.");
+assert.ok(codeMirrorEditorSource.includes("createSyntaxDiagnostics(language)"), "Syntax diagnostics must be installed in every language editor.");
+
+const parserDiagnosticCases = [
+  {
+    name: "html",
+    parser: htmlLanguage.parser,
+    valid: "<main><p>valid</p></main>",
+    invalid: "<div><span></div>"
+  },
+  {
+    name: "css",
+    parser: cssLanguage.parser,
+    valid: "a { color: red; }",
+    invalid: "a { color red; }"
+  },
+  {
+    name: "js",
+    parser: javascriptLanguage.parser,
+    valid: "const value = 1;",
+    invalid: "const value = ;"
+  }
+];
+
+for (const testCase of parserDiagnosticCases) {
+  const validDiagnostics = collectParserDiagnostics(
+    testCase.parser.parse(testCase.valid),
+    testCase.valid.length,
+    testCase.name
+  );
+  assert.deepEqual(validDiagnostics, [], testCase.name + " valid syntax must not produce parser diagnostics.");
+
+  const invalidDiagnostics = collectParserDiagnostics(
+    testCase.parser.parse(testCase.invalid),
+    testCase.invalid.length,
+    testCase.name
+  );
+  assert.ok(invalidDiagnostics.length > 0, testCase.name + " invalid syntax sample must produce at least one parser diagnostic.");
+  for (const diagnostic of invalidDiagnostics) {
+    assert.equal(diagnostic.severity, "error");
+    assert.ok(diagnostic.from >= 0 && diagnostic.to <= testCase.invalid.length && diagnostic.from < diagnostic.to,
+      testCase.name + " diagnostic ranges must be non-empty and within the document.");
+    assert.ok(diagnostic.message.includes("syntax error"));
+    assert.equal(diagnostic.source, "AlfaCode syntax parser");
+  }
+
+  const correctedDiagnostics = collectParserDiagnostics(
+    testCase.parser.parse(testCase.valid),
+    testCase.valid.length,
+    testCase.name
+  );
+  assert.deepEqual(correctedDiagnostics, [], testCase.name + " diagnostics must clear when corrected syntax is parsed.");
+  assert.deepEqual(collectParserDiagnostics(testCase.parser.parse(""), 0, testCase.name), [],
+    testCase.name + " empty documents must not produce diagnostics.");
+}
 
 process.stdout.write("Action registry, CodeMirror editor, and email delivery tests passed.\n");
