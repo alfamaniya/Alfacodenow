@@ -1,4 +1,5 @@
 import { EditorView, basicSetup } from "codemirror";
+import { EditorState } from "@codemirror/state";
 import { undo, redo, undoDepth, redoDepth, isolateHistory } from "@codemirror/commands";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
@@ -11,6 +12,12 @@ import { formatDocument as formatDocumentOperation } from "./formatter.mjs";
 import { htmlCompletionExtension } from "./completions/html.mjs";
 import { cssCompletionExtension } from "./completions/css.mjs";
 import { javascriptCompletionExtension } from "./completions/javascript.mjs";
+import {
+  DEFAULT_EDITOR_SETTINGS,
+  normalizeEditorSettings,
+  createEditorSettingsCompartments,
+  editorSettingsEffects
+} from "./editor-settings.mjs";
 
 const languages = {
   html: [html(), htmlCompletionExtension],
@@ -18,11 +25,37 @@ const languages = {
   js: [javascript(), javascriptCompletionExtension]
 };
 
-export { undo, redo, undoDepth, redoDepth, isolateHistory, openSearchPanel, closeSearchPanel, searchPanelOpen };
+const lightTheme = EditorView.theme({
+  "&": { backgroundColor: "var(--c-editor-light-bg)", color: "var(--c-editor-light-text)" },
+  ".cm-content": { caretColor: "var(--c-editor-light-text)" },
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--c-editor-light-text)" },
+  ".cm-gutters": {
+    backgroundColor: "var(--c-editor-light-gutter)",
+    color: "var(--c-editor-light-muted)",
+    borderRight: "1px solid var(--c-editor-light-border)"
+  },
+  ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--c-editor-light-active)" },
+  ".cm-selectionBackground, ::selection": { backgroundColor: "var(--c-editor-light-selection)" },
+  "&.cm-focused .cm-selectionBackground": { backgroundColor: "var(--c-editor-light-selection)" }
+}, { dark: false });
+
+const viewSettings = new WeakMap();
+
+export {
+  undo, redo, undoDepth, redoDepth, isolateHistory,
+  openSearchPanel, closeSearchPanel, searchPanelOpen,
+  DEFAULT_EDITOR_SETTINGS, normalizeEditorSettings
+};
 
 export { formatDocumentOperation as formatDocument };
-export function create(parent, language, value, onChange) {
-  return new EditorView({
+
+export function create(parent, language, value, onChange, settings) {
+  const configured = createEditorSettingsCompartments(
+    settings || DEFAULT_EDITOR_SETTINGS,
+    lightTheme,
+    oneDark
+  );
+  const view = new EditorView({
     parent,
     doc: value || "",
     extensions: [
@@ -31,10 +64,21 @@ export function create(parent, language, value, onChange) {
       languages[language],
       createSyntaxDiagnostics(language),
       createStyleDiagnostics(language),
-      oneDark,
+      configured.extensions,
       EditorView.updateListener.of(function (update) {
         if (update.docChanged) onChange(update.state.doc.toString());
       })
     ]
   });
+  viewSettings.set(view, configured.compartments);
+  return view;
+}
+
+export function applySettings(view, settings) {
+  const compartments = viewSettings.get(view);
+  if (!compartments || !view || view.destroyed) return false;
+  view.dispatch({
+    effects: editorSettingsEffects(compartments, settings, lightTheme, oneDark)
+  });
+  return true;
 }
