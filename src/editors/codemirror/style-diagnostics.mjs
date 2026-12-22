@@ -119,7 +119,7 @@ function collectJavaScriptWarnings(tree, document, result) {
 function skipCSSWhitespaceAndComments(document, position) {
   let index = position;
   while (index < document.length) {
-    if (/\\s/.test(document[index])) {
+    if (/\s/.test(document[index])) {
       index++;
     } else if (document.startsWith("/*", index)) {
       const end = document.indexOf("*/", index + 2);
