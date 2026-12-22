@@ -50,6 +50,18 @@ The editor's Undo/Redo history is per document. AlfaCode additionally coordinate
 
 Search operates on the active editor document. Cross-tab search is not implemented by this keymap.
 
+## Completion and snippets
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl+Space` (macOS: `Alt+`` or `Alt+I`) | Open completion suggestions |
+| `↑` / `↓` | Move through completion suggestions |
+| `Enter` | Accept the selected completion |
+| `Escape` | Close the completion popup |
+| `Tab` / `Shift+Tab` (while a snippet is active) | Move to the next / previous snippet placeholder |
+
+Snippet placeholders are activated only after a snippet completion is accepted. Tab navigation is temporary and does not replace ordinary indentation behavior when no snippet is active.
+
 ## Code folding
 
 | Shortcut | Action |
@@ -63,7 +75,9 @@ Search operates on the active editor document. Cross-tab search is not implement
 
 - The keymap is assembled by CodeMirror `basicSetup`: default editing, history, search, folding, completion, and close-brackets keymaps.
 - Comment shortcuts are provided by the active default keymap; whether a comment command is meaningful depends on the language's configured comment syntax.
-- Autocomplete is enabled, but this reference intentionally omits a manual completion trigger because no such explicit trigger was verified in the project's active keymap.
+- `Ctrl+Space` starts completion on Windows/Linux. On macOS, CodeMirror also defines `Alt+`` and `Alt+I` alternatives.
+- `Enter` accepts the selected completion; arrow keys move through suggestions and `Escape` closes the completion popup.
+- After accepting an AlfaCode snippet, `Tab` advances through its placeholders, `Shift+Tab` moves to the previous placeholder, and `Escape` exits snippet mode. These snippet bindings are installed only while a snippet with tab stops is active; ordinary Tab behavior outside a snippet is unchanged.
 - These are source-confirmed defaults, not a claim that every shortcut has been manually tested on Windows, macOS, Linux, mobile keyboards, or every browser.
 - The visible Undo/Redo and Search toolbar controls remain available; shortcuts are additional access paths.
 
