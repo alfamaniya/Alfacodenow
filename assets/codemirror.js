@@ -20,11 +20,13 @@ var AlfaCodeCodeMirror = (() => {
   // src/editors/codemirror/index.js
   var index_exports = {};
   __export(index_exports, {
+    closeSearchPanel: () => closeSearchPanel,
     create: () => create,
     isolateHistory: () => isolateHistory,
     openSearchPanel: () => openSearchPanel,
     redo: () => redo,
     redoDepth: () => redoDepth,
+    searchPanelOpen: () => searchPanelOpen,
     undo: () => undo,
     undoDepth: () => undoDepth
   });
@@ -20886,6 +20888,10 @@ var AlfaCodeCodeMirror = (() => {
     },
     provide: (f) => showPanel.from(f, (val) => val.panel)
   });
+  function searchPanelOpen(state) {
+    var _a2;
+    return ((_a2 = state.field(searchState, false)) === null || _a2 === void 0 ? void 0 : _a2.panel) != null;
+  }
   var SearchState = class {
     constructor(query, panel) {
       this.query = query;

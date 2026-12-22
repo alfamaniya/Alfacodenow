@@ -7,9 +7,9 @@
 
 
 
-<meta name="application-version" content="1.0.0+154" />
-<meta name="application-build" content="154" />
-<meta name="application-updated-at" content="2026-12-22T08:19:37.658Z" />
+<meta name="application-version" content="1.0.0+160" />
+<meta name="application-build" content="160" />
+<meta name="application-updated-at" content="2026-12-22T08:29:29.612Z" />
 <style>
 /* Centralized project color and color-derived shadow tokens. */
 :root {
@@ -1245,7 +1245,7 @@
   <!-- ==================== 6. FOOTER: START ==================== -->
 <footer class="footer">
     <span class="footer-brand">Alfa-Code</span>
-    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 154 · 2026-12-22 08:19 UTC</span>
+    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 160 · 2026-12-22 08:29 UTC</span>
     <nav class="footer-links" aria-label="Footer links">
       <a href="#">Privacy</a>
       <a href="#">Terms</a>
@@ -1280,11 +1280,13 @@ var AlfaCodeCodeMirror = (() => {
   // src/editors/codemirror/index.js
   var index_exports = {};
   __export(index_exports, {
+    closeSearchPanel: () => closeSearchPanel,
     create: () => create,
     isolateHistory: () => isolateHistory,
     openSearchPanel: () => openSearchPanel,
     redo: () => redo,
     redoDepth: () => redoDepth,
+    searchPanelOpen: () => searchPanelOpen,
     undo: () => undo,
     undoDepth: () => undoDepth
   });
@@ -22146,6 +22148,10 @@ var AlfaCodeCodeMirror = (() => {
     },
     provide: (f) => showPanel.from(f, (val) => val.panel)
   });
+  function searchPanelOpen(state) {
+    var _a2;
+    return ((_a2 = state.field(searchState, false)) === null || _a2 === void 0 ? void 0 : _a2.panel) != null;
+  }
   var SearchState = class {
     constructor(query, panel) {
       this.query = query;
@@ -30288,7 +30294,7 @@ var AlfaCodeCodeMirror = (() => {
   var searchButton = document.getElementById("editorSearchButton");
   if (searchButton) {
     searchButton.addEventListener("click", function () {
-      if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.openSearchPanel();
+      if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.toggleSearchPanel();
     });
   }
 
@@ -31241,10 +31247,16 @@ var AlfaCodeCodeMirror = (() => {
     if (!editor || !editor.view || !codeMirror || typeof codeMirror[command] !== "function") return false;
     return codeMirror[command](editor.view);
   }
-  function openSearchPanel() {
+  function toggleSearchPanel() {
     var editor = activeEditor();
     var codeMirror = global.AlfaCodeCodeMirror;
-    if (!editor || !editor.view || !codeMirror || typeof codeMirror.openSearchPanel !== "function") return false;
+    if (!editor || !editor.view || !codeMirror) return false;
+    if (typeof codeMirror.searchPanelOpen === "function" &&
+        codeMirror.searchPanelOpen(editor.view.state)) {
+      if (typeof codeMirror.closeSearchPanel !== "function") return false;
+      return codeMirror.closeSearchPanel(editor.view);
+    }
+    if (typeof codeMirror.openSearchPanel !== "function") return false;
     return codeMirror.openSearchPanel(editor.view);
   }
   function updateHistoryButtons() {
@@ -31303,7 +31315,7 @@ var AlfaCodeCodeMirror = (() => {
     refresh:refresh,
     undo:function() { return runHistoryCommand("undo"); },
     redo:function() { return runHistoryCommand("redo"); },
-    openSearchPanel:openSearchPanel
+    toggleSearchPanel:toggleSearchPanel
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
   else init();

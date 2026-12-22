@@ -675,7 +675,7 @@
   var searchButton = document.getElementById("editorSearchButton");
   if (searchButton) {
     searchButton.addEventListener("click", function () {
-      if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.openSearchPanel();
+      if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.toggleSearchPanel();
     });
   }
 
@@ -1628,10 +1628,16 @@
     if (!editor || !editor.view || !codeMirror || typeof codeMirror[command] !== "function") return false;
     return codeMirror[command](editor.view);
   }
-  function openSearchPanel() {
+  function toggleSearchPanel() {
     var editor = activeEditor();
     var codeMirror = global.AlfaCodeCodeMirror;
-    if (!editor || !editor.view || !codeMirror || typeof codeMirror.openSearchPanel !== "function") return false;
+    if (!editor || !editor.view || !codeMirror) return false;
+    if (typeof codeMirror.searchPanelOpen === "function" &&
+        codeMirror.searchPanelOpen(editor.view.state)) {
+      if (typeof codeMirror.closeSearchPanel !== "function") return false;
+      return codeMirror.closeSearchPanel(editor.view);
+    }
+    if (typeof codeMirror.openSearchPanel !== "function") return false;
     return codeMirror.openSearchPanel(editor.view);
   }
   function updateHistoryButtons() {
@@ -1690,7 +1696,7 @@
     refresh:refresh,
     undo:function() { return runHistoryCommand("undo"); },
     redo:function() { return runHistoryCommand("redo"); },
-    openSearchPanel:openSearchPanel
+    toggleSearchPanel:toggleSearchPanel
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
   else init();
