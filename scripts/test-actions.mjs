@@ -972,4 +972,66 @@ assert.ok(mixedSyntax.length > 0, "Syntax errors must remain available when styl
 assert.ok(mixedStyle.some(item => item.message.includes("Unused variable")),
   "Style warnings must coexist with parser syntax diagnostics.");
 
-process.stdout.write("Action registry, CodeMirror editor, and email delivery tests passed.\n");
+const settingsActionsSource = read("../src/scripts/actions/settings-actions.js");
+const settingsControls = {};
+["editorSettingLineWrapping", "editorSettingTabSize", "editorSettingIndentUnit", "editorSettingTheme", "settingsButton"].forEach(id => {
+  settingsControls[id] = {
+    checked: false,
+    value: "",
+    listeners: {},
+    addEventListener(name, handler) { this.listeners[name] = handler; }
+  };
+});
+const storedEditorSettings = new Map();
+const settingsApplyCalls = [];
+let registeredSettingsHandlers = null;
+const settingsWindow = {
+  localStorage: {
+    getItem(key) { return storedEditorSettings.has(key) ? storedEditorSettings.get(key) : null; },
+    setItem(key, value) { storedEditorSettings.set(key, value); }
+  },
+  AlfaCodeCodeMirror: { DEFAULT_EDITOR_SETTINGS, normalizeEditorSettings },
+  AlfaCodeActions: {
+    registerGroup(name, handlers) {
+      assert.equal(name, "settings");
+      registeredSettingsHandlers = handlers;
+    }
+  },
+  AlfaCodeEditorManager: {
+    applySettings(value) { settingsApplyCalls.push(value); }
+  }
+};
+runInNewContext(settingsActionsSource, {
+  window: settingsWindow,
+  document: { getElementById(id) { return settingsControls[id] || null; } },
+  console
+});
+assert.equal(JSON.stringify(registeredSettingsHandlers.get()), JSON.stringify(DEFAULT_EDITOR_SETTINGS));
+assert.equal(settingsControls.editorSettingLineWrapping.checked, false);
+assert.equal(settingsControls.editorSettingTabSize.value, "4");
+assert.equal(settingsControls.editorSettingIndentUnit.value, "2");
+assert.equal(settingsControls.editorSettingTheme.value, "dark");
+const persistedSettings = registeredSettingsHandlers.update({
+  values: { lineWrapping: true, tabSize: 8, indentUnit: "\t", theme: "light" }
+});
+assert.equal(JSON.stringify(persistedSettings), JSON.stringify({
+  lineWrapping: true,
+  tabSize: 8,
+  indentUnit: "\t",
+  theme: "light"
+}));
+assert.equal(storedEditorSettings.get("alfa-code:editor-settings"), JSON.stringify(persistedSettings));
+assert.equal(settingsApplyCalls.length, 1, "Changing a preference must immediately apply it to the editor manager.");
+assert.equal(JSON.stringify(registeredSettingsHandlers.update({ values: { tabSize: 99 } })), JSON.stringify({
+  lineWrapping: true,
+  tabSize: 4,
+  indentUnit: "\t",
+  theme: "light"
+}), "Invalid setting values must be normalized to safe defaults.");
+assert.ok(read("../src/settings/index.html").includes('id="editorSettingLineWrapping"'));
+assert.ok(read("../src/settings/index.html").includes('id="editorSettingTabSize"'));
+assert.ok(read("../src/settings/index.html").includes('id="editorSettingIndentUnit"'));
+assert.ok(read("../src/settings/index.html").includes('id="editorSettingTheme"'));
+assert.ok(read("../src/header/index.html").includes('id="settingsButton"'));
+
+process.stdout.write("Action registry, CodeMirror editor, global settings, and email delivery tests passed.\\n");
