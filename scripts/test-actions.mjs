@@ -7,7 +7,7 @@ import { runInNewContext } from "node:vm";
 import { htmlLanguage } from "@codemirror/lang-html";
 import { cssLanguage } from "@codemirror/lang-css";
 import { javascriptLanguage } from "@codemirror/lang-javascript";
-import { collectParserDiagnostics } from "../src/editors/codemirror/diagnostics.js";
+import { collectParserDiagnostics } from "../src/editors/codemirror/diagnostics.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const sandbox = { window: {}, console };
@@ -589,7 +589,7 @@ assert.equal(manager.undo(), false, "A later edit must prevent the older coordin
 assert.equal(multiTabScenarioUndoCalls, 1, "Normal CodeMirror Undo should remain available after a subsequent edit.");
 
 
-const diagnosticsSource = read("../src/editors/codemirror/diagnostics.js");
+const diagnosticsSource = read("../src/editors/codemirror/diagnostics.mjs");
 const codeMirrorEditorSource = read("../src/editors/codemirror/index.js");
 assert.ok(diagnosticsSource.includes("linter(") && diagnosticsSource.includes("node.type.isError"), "Diagnostics must convert actual parser Error Nodes through CodeMirror's lint extension.");
 assert.ok(!diagnosticsSource.includes("lintGutter"), "Diagnostics must not add a new gutter lane or alter editor layout.");
