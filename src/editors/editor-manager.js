@@ -69,12 +69,14 @@
         buffersMatch(coordinatedReset.after)) {
       applyBuffers(coordinatedReset.before);
       coordinatedReset.phase = "undone";
+      updateHistoryButtons();
       return true;
     }
     if (command === "redo" && coordinatedReset.phase === "undone" &&
         buffersMatch(coordinatedReset.before)) {
       applyBuffers(coordinatedReset.after);
       coordinatedReset.phase = "applied";
+      updateHistoryButtons();
       return true;
     }
     return false;
