@@ -480,6 +480,7 @@ assert.ok(emailWorkflow.includes('from: "AlfaCode <alfamaniya93@gmail.com>"'), "
 assert.ok(emailWorkflow.includes("\${{ secrets.SMTP_PASSWORD }}") && emailWorkflow.includes("\${{ secrets.SMTP_USERNAME }}"), "SMTP credentials must be provided only through GitHub secrets.");
 assert.ok(emailWorkflow.includes("dist/Alfa-Code-standalone.html"), "The workflow must send the generated standalone output.");
 assert.ok(emailWorkflow.includes("attachments: \${{ steps.parts.outputs.attachments }}"), "All generated BIN parts must be attached to the email.");
+assert.ok(!/continue-on-error:\s*true/.test(emailWorkflow), "SMTP send failures must fail the workflow instead of being silently ignored.");
 assert.ok(emailPartsScript.includes("1024 * 1024"), "The splitter must enforce a one-MiB attachment ceiling.");
 assert.ok(emailPartsScript.includes(".bin"), "Generated attachment files must use the BIN extension.");
 assert.ok(emailPartsScript.includes("Buffer.concat") && emailPartsScript.includes("reconstructed.equals(source)"), "The splitter must verify byte-for-byte reconstruction.");
