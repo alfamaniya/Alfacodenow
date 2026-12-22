@@ -147,6 +147,13 @@
 
   registry.registerGroup("ui", {
     "activate-tab": activateTab,
+    "format-document": function () {
+      var manager = global.AlfaCodeEditorManager;
+      if (!manager || typeof manager.formatActiveDocument !== "function") {
+        throw new Error("The active editor is not ready to be formatted.");
+      }
+      return manager.formatActiveDocument();
+    },
     "request-clear": requestClear,
     "request-clear-active": requestClearActive,
     "show-settings": function () { return showMainView("settings"); },
@@ -530,6 +537,13 @@
   if (clearButton) {
     clearButton.addEventListener("click", function () {
       runUIAction("request-clear");
+    });
+  }
+
+  var formatButton = document.getElementById("editorFormatButton");
+  if (formatButton) {
+    formatButton.addEventListener("click", function () {
+      runUIAction("format-document");
     });
   }
 
