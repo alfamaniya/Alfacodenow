@@ -417,12 +417,12 @@ assert.ok(editorMarkup.includes('id="projectResetButton"') && editorMarkup.inclu
 assert.ok(editorMarkup.includes('href="#i-trash-2"'));
 assert.ok(projectUi.includes('"request-clear-active": requestClearActive'));
 assert.ok(projectUi.includes("Clear all content in the active "));
-assert.ok(projectUi.includes("This cannot be undone."));
+assert.ok(projectUi.includes("Use Undo to restore the previous content."));
 assert.ok(editorMarkup.includes('href="#i-undo-2"') && editorMarkup.includes('href="#i-redo-2"'));
 assert.ok(!headerMarkup.includes('aria-label="Undo"') && !headerMarkup.includes('aria-label="Redo"'), "Undo and Redo controls belong only in the editor toolbar.");
 const codeMirrorSource = read("../src/editors/codemirror/index.js");
 assert.ok(codeMirrorSource.includes('from "@codemirror/commands"'));
-assert.ok(codeMirrorSource.includes("export { undo, redo, undoDepth, redoDepth };"));
+assert.ok(codeMirrorSource.includes("export { undo, redo, undoDepth, redoDepth, isolateHistory };"));
 const editorManagerSource = read("../src/editors/editor-manager.js");
 assert.ok(editorManagerSource.includes('getElementById("editorUndoButton")'));
 assert.ok(editorManagerSource.includes('getElementById("editorRedoButton")'));
