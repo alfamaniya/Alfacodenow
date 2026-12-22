@@ -4,7 +4,7 @@ import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { javascript } from "@codemirror/lang-javascript";
 import { oneDark } from "@codemirror/theme-one-dark";
-import { openSearchPanel } from "@codemirror/search";
+import { openSearchPanel, search } from "@codemirror/search";
 
 const languages = {
   html: html(),
@@ -20,6 +20,7 @@ export function create(parent, language, value, onChange) {
     doc: value || "",
     extensions: [
       basicSetup,
+      search({ top: true }),
       languages[language],
       oneDark,
       EditorView.updateListener.of(function (update) {
