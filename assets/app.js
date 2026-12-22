@@ -232,7 +232,7 @@
     if (typeof global.confirm !== "function") {
       throw new Error("Clear confirmation is not available in this browser.");
     }
-    if (!global.confirm("Clear all content in the active " + tabName.toUpperCase() + " tab? This cannot be undone.")) {
+    if (!global.confirm("Clear all content in the active " + tabName.toUpperCase() + " tab? Use Undo to restore the previous content.")) {
       return { cleared: false, cancelled: true };
     }
     return registry.run("editor", "clear", {
@@ -265,7 +265,7 @@
     var scope = "active";
     if (!clearActive) {
       var clearAll = global.confirm(
-        "Clear all HTML, CSS, and JavaScript tabs? This cannot be undone."
+        "Clear all HTML, CSS, and JavaScript tabs? Use Undo to restore the previous content."
       );
       if (!clearAll) return { cleared: false, cancelled: true };
       scope = "all";
@@ -772,7 +772,7 @@
     return { downloaded: true, fileName: "alfa-code-export.html" };
   }
   function reset() {
-    if (!global.confirm("Clear all HTML, CSS, and JavaScript editor content? This cannot be undone.")) return { reset: false, cancelled: true };
+    if (!global.confirm("Clear all HTML, CSS, and JavaScript editor content? Use Undo to restore the previous content.")) return { reset: false, cancelled: true };
     return registry.run("editor", "clear", { scope: "all" }).then(function (result) {
       if (!result.ok) throw result.error;
       return { reset: true };
@@ -1582,13 +1582,27 @@
   "use strict";
   var editors = {};
   var ready = false;
+  function dispatchBufferSync(editor) {
+    if (!editor.view || editor.view.state.doc.toString() === editor.ta.value) return false;
+    var transaction = {
+      changes: {
+        from: 0,
+        to: editor.view.state.doc.length,
+        insert: editor.ta.value
+      }
+    };
+    var codeMirror = global.AlfaCodeCodeMirror;
+    if (codeMirror && codeMirror.isolateHistory) {
+      transaction.annotations = codeMirror.isolateHistory.of("full");
+    }
+    editor.view.dispatch(transaction);
+    return true;
+  }
   function sync() {
     Object.keys(editors).forEach(function(key) {
-      var editor = editors[key];
-      if (editor.view && editor.view.state.doc.toString() !== editor.ta.value) {
-        editor.view.dispatch({changes:{from:0,to:editor.view.state.doc.length,insert:editor.ta.value}});
-      }
+      dispatchBufferSync(editors[key]);
     });
+    updateHistoryButtons();
   }
   function refresh() {
     Object.keys(editors).forEach(function(key) {
@@ -1632,10 +1646,7 @@
       textarea.hidden = true;
       editors[key] = {ta:textarea,host:host,view:null};
       textarea.addEventListener("input", function() {
-        var view = editors[key].view;
-        if (view && view.state.doc.toString() !== textarea.value) {
-          view.dispatch({changes:{from:0,to:view.state.doc.length,insert:textarea.value}});
-        }
+        dispatchBufferSync(editors[key]);
         updateHistoryButtons();
       });
     });
