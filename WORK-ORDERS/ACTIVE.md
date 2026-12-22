@@ -8,3 +8,4 @@
 | WO-007 | Add offline style and quality lint warnings for HTML/CSS/JS | Verification | [2026/12/WO-007.md](2026/12/WO-007.md) |
 | WO-008 | Add explicit offline Format Document for HTML/CSS/JS | Verification | [2026/12/WO-008.md](2026/12/WO-008.md) |
 | WO-009 | Add offline language-specific Completion Sources and Snippets | Verification | [2026/12/WO-009.md](2026/12/WO-009.md) |
+| WO-010 | Add global editor settings | Pending | [2026/12/WO-010.md](2026/12/WO-010.md) |
