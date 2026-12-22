@@ -1,0 +1,95 @@
+name: Email AlfaCode Standalone
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_send:
+        description: "I confirm sending the latest standalone AlfaCode code to a.mamghanian@isaco.ir."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    name: Build and email standalone code
+    if: inputs.confirm_send == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out latest main source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Build standalone AlfaCode
+        run: node scripts/build.mjs --once
+
+      - name: Split standalone code into clean BIN attachments
+        id: parts
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/prepare-email-parts.mjs dist/Alfa-Code-standalone.html dist/email-parts >> "$GITHUB_OUTPUT"
+          echo "Prepared attachment parts:"
+          ls -lh dist/email-parts/
+
+      - name: Validate Gmail SMTP configuration
+        env:
+          SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in SMTP_SERVER SMTP_PORT SMTP_USERNAME SMTP_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Required repository secret ${name} is not configured."
+              exit 1
+            fi
+          done
+          if [[ "$SMTP_USERNAME" != "alfamaniya93@gmail.com" ]]; then
+            echo "::error::SMTP_USERNAME must be alfamaniya93@gmail.com."
+            exit 1
+          fi
+          if [[ "$SMTP_SERVER" != "smtp.gmail.com" ]]; then
+            echo "::error::SMTP_SERVER must be smtp.gmail.com."
+            exit 1
+          fi
+          if [[ "$SMTP_PORT" != "465" && "$SMTP_PORT" != "587" ]]; then
+            echo "::error::SMTP_PORT must be 465 or 587 for Gmail SMTP."
+            exit 1
+          fi
+
+      - name: Send code-only BIN attachments
+        uses: dawidd6/action-send-mail@47af4a10b540781705f283a2cf1a9650713ac795 # v23
+        with:
+          server_address: ${{ secrets.SMTP_SERVER }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          secure: ${{ secrets.SMTP_PORT == '465' }}
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "AlfaCode standalone source — ${{ steps.parts.outputs.total_parts }} BIN part(s)"
+          to: "a.mamghanian@isaco.ir"
+          from: "AlfaCode <alfamaniya93@gmail.com>"
+          body: |
+            Attached are the raw code-only parts of the latest AlfaCode standalone HTML file.
+            Each attachment contains only a contiguous segment of the original code. No transfer metadata or explanatory text is embedded in the files.
+            Reassemble the original file by concatenating the attachments in ascending part-number order (001, 002, ...).
+            Number of parts: ${{ steps.parts.outputs.total_parts }}
+            Original file size: ${{ steps.parts.outputs.source_bytes }} bytes
+            SHA-256 of the reconstructed original file: ${{ steps.parts.outputs.sha256 }}
+            Source commit: ${{ github.sha }}
+          attachments: ${{ steps.parts.outputs.attachments }}
