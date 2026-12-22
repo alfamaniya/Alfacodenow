@@ -12,6 +12,13 @@ import { collectStyleDiagnostics } from "../src/editors/codemirror/style-diagnos
 import { EditorState, EditorSelection } from "@codemirror/state";
 import { history, undo, undoDepth } from "@codemirror/commands";
 import { formatDocument, formatDocumentText } from "../src/editors/codemirror/formatter.mjs";
+import { CompletionContext, hasNextSnippetField, hasPrevSnippetField, nextSnippetField, prevSnippetField } from "@codemirror/autocomplete";
+import { html, htmlLanguage } from "@codemirror/lang-html";
+import { css, cssLanguage } from "@codemirror/lang-css";
+import { javascript, javascriptLanguage } from "@codemirror/lang-javascript";
+import { htmlCompletionExtension, htmlSnippetSource, htmlSnippets } from "../src/editors/codemirror/completions/html.mjs";
+import { cssCompletionExtension, cssSnippetSource, cssSnippets } from "../src/editors/codemirror/completions/css.mjs";
+import { browserApi, browserApiCompletionSource, javascriptCompletionExtension, javascriptCompletionSource, javascriptSnippets } from "../src/editors/codemirror/completions/javascript.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -63,6 +70,88 @@ const unchangedView = makeFormattingView("const value = 1;\n", 0);
 assert.equal(await formatDocument(unchangedView, "js"), false);
 assert.equal(undoDepth(unchangedView.state), 0);
 
+
+
+function makeCompletionContext(source, text, languageSupport, explicit = false) {
+  const state = EditorState.create({ doc: text, extensions: [languageSupport] });
+  return { state, context: new CompletionContext(state, text.length, explicit) };
+}
+
+const htmlCompletion = makeCompletionContext("html", "html5", html());
+const htmlResult = htmlSnippetSource(htmlCompletion.context);
+assert.ok(htmlResult, "HTML snippets are offered for a matching trigger.");
+assert.ok(htmlResult.options.some(option => option.label === "html5"));
+assert.ok(htmlSnippets.every(item => item.detail && item.template.includes("\n")));
+assert.ok(htmlCompletion.state.languageDataAt("autocomplete", 2).length > 0);
+const htmlIntegrated = EditorState.create({
+  doc: "<di",
+  extensions: [html(), htmlCompletionExtension]
+});
+assert.ok(
+  htmlIntegrated.languageDataAt("autocomplete", htmlIntegrated.doc.length).includes(htmlSnippetSource),
+  "Custom HTML snippets compose with the built-in HTML completion data."
+);
+
+const cssCompletion = makeCompletionContext("css", "flex-center", css());
+const cssResult = cssSnippetSource(cssCompletion.context);
+assert.ok(cssResult, "CSS snippets are offered for a matching trigger.");
+assert.ok(cssResult.options.some(option => option.label === "flex-center"));
+assert.ok(cssSnippets.every(item => item.detail && item.template.includes("\n")));
+const cssIntegrated = EditorState.create({
+  doc: ".card { color: red; }",
+  extensions: [css(), cssCompletionExtension]
+});
+assert.ok(
+  cssIntegrated.languageDataAt("autocomplete", cssIntegrated.doc.length).includes(cssSnippetSource),
+  "Custom CSS snippets compose with the language completion data."
+);
+
+const jsSnippetCompletion = makeCompletionContext("js", "event-listener", javascript());
+const jsSnippetResult = javascriptCompletionSource(jsSnippetCompletion.context);
+assert.ok(jsSnippetResult.options.some(option => option.label === "event-listener"));
+assert.ok(javascriptSnippets.every(item => item.detail && item.template.includes("\n")));
+
+const browserCompletion = makeCompletionContext("js", "document.que", javascript());
+const browserResult = browserApiCompletionSource(browserCompletion.context);
+assert.equal(browserResult.from, "document.".length);
+assert.ok(browserResult.options.some(option => option.label === "querySelector"));
+assert.ok(browserResult.options.every(option => option.detail));
+const windowCompletion = makeCompletionContext("js", "window.fe", javascript());
+assert.ok(browserApiCompletionSource(windowCompletion.context).options.some(option => option.label === "fetch"));
+const consoleCompletion = makeCompletionContext("js", "console.er", javascript());
+assert.ok(browserApiCompletionSource(consoleCompletion.context).options.some(option => option.label === "error"));
+assert.equal(browserApiCompletionSource(makeCompletionContext("js", "plainWord", javascript()).context), null);
+assert.equal(browserApiCompletionSource(makeCompletionContext("js", "other.document.qu", javascript()).context), null);
+assert.equal(browserApiCompletionSource(makeCompletionContext("js", "// document.qu", javascript()).context), null);
+assert.equal(browserApiCompletionSource(makeCompletionContext("js", '"document.qu"', javascript()).context), null);
+assert.ok(browserApi.window.some(option => option.label === "document"));
+const jsIntegrated = EditorState.create({
+  doc: "document.",
+  extensions: [javascript(), javascriptCompletionExtension]
+});
+assert.ok(
+  jsIntegrated.languageDataAt("autocomplete", jsIntegrated.doc.length).includes(javascriptCompletionSource),
+  "Custom JavaScript completions compose with built-in JavaScript language data."
+);
+
+const snippetView = {
+  state: jsSnippetCompletion.state,
+  dispatch(transaction) {
+    this.state = transaction.state;
+  }
+};
+const eventSnippet = jsSnippetResult.options.find(option => option.label === "event-listener");
+eventSnippet.apply(snippetView, eventSnippet, 0, "event-listener".length);
+assert.match(snippetView.state.doc.toString(), /element\.addEventListener\("click"/);
+assert.equal(hasNextSnippetField(snippetView.state), true, "Snippet starts at its first tab stop.");
+assert.equal(hasPrevSnippetField(snippetView.state), false);
+assert.equal(nextSnippetField(snippetView), true, "Tab advances to the next snippet field.");
+assert.equal(hasPrevSnippetField(snippetView.state), true);
+assert.equal(prevSnippetField(snippetView), true, "Shift-Tab returns to the previous snippet field.");
+assert.equal(hasPrevSnippetField(snippetView.state), false);
+assert.equal(nextSnippetField(snippetView), true);
+assert.equal(nextSnippetField(snippetView), true);
+assert.equal(hasNextSnippetField(snippetView.state), false, "The final tab stop exits snippet mode.");
 
 const sandbox = { window: {}, console };
 runInNewContext(read("../src/scripts/actions/index.js"), sandbox);
@@ -519,6 +608,10 @@ assert.ok(!headerMarkup.includes('aria-label="Undo"') && !headerMarkup.includes(
 assert.ok(!headerMarkup.includes('id="searchBtn"'), "Search must no longer be in the header.");
 assert.ok(editorMarkup.includes('id="editorSearchButton"') && editorMarkup.includes('aria-label="Search"') && !editorMarkup.includes(">Search<"), "The editor toolbar Search control must be icon-only.");
 const codeMirrorSource = read("../src/editors/codemirror/index.js");
+assert.ok(codeMirrorSource.includes("./completions/html.mjs"));
+assert.ok(codeMirrorSource.includes("./completions/css.mjs"));
+assert.ok(codeMirrorSource.includes("./completions/javascript.mjs"));
+assert.ok(codeMirrorSource.includes("languages[language]"));
 assert.ok(codeMirrorSource.includes('from "@codemirror/commands"'));
 assert.ok(codeMirrorSource.includes('from "@codemirror/search"'));
 assert.ok(codeMirrorSource.includes("openSearchPanel"));
