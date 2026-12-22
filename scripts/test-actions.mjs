@@ -16,11 +16,11 @@ import { formatDocument, formatDocumentText } from "../src/editors/codemirror/fo
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
 const formattedHtml = await formatDocumentText("<main><h1>Hello</h1><p>World</p></main>", "html");
-assert.match(formattedHtml, /<main>\\n  <h1>Hello<\\/h1>\\n  <p>World<\\/p>\\n<\\/main>/);
+assert.match(formattedHtml, /<main>\n  <h1>Hello<\/h1>\n  <p>World<\/p>\n<\/main>/);
 const formattedCss = await formatDocumentText(".card{color:red;background:#fff}", "css");
-assert.match(formattedCss, /\\.card \\{\\n  color: red;\\n  background: #fff;\\n\\}/);
+assert.match(formattedCss, /\.card \{\n  color: red;\n  background: #fff;\n\}/);
 const formattedJs = await formatDocumentText("const answer=42;console.log(answer)", "js");
-assert.match(formattedJs, /const answer = 42;\\nconsole\\.log\\(answer\\);/);
+assert.match(formattedJs, /const answer = 42;\nconsole\.log\(answer\);/);
 assert.equal(await formatDocumentText("", "html"), "");
 await assert.rejects(() => formatDocumentText("const = ;", "js"));
 await assert.rejects(() => formatDocumentText("source", "unknown"));
@@ -57,7 +57,7 @@ await assert.rejects(() => formatDocument(invalidView, "js"));
 assert.equal(invalidView.state.doc.toString(), "function {", "A failed format must not alter the source.");
 assert.equal(undoDepth(invalidView.state), 0, "A failed format must not create history.");
 
-const unchangedView = makeFormattingView("const value = 1;\\n", 0);
+const unchangedView = makeFormattingView("const value = 1;\n", 0);
 assert.equal(await formatDocument(unchangedView, "js"), false);
 assert.equal(undoDepth(unchangedView.state), 0);
 
