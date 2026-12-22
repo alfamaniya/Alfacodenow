@@ -67,11 +67,12 @@ const updatedEditorSettings = {
   indentUnit: "\t",
   theme: "light"
 };
+const testLightTheme = EditorView.theme({ "&": { color: "var(--c-editor-light-text)" } });
 settingsState = settingsState.update({
   effects: editorSettingsEffects(
     settingsCompartments.compartments,
     updatedEditorSettings,
-    [EditorView.theme({ "&": { color: "var(--c-editor-light-text)" } })],
+    testLightTheme,
     []
   )
 }).state;
@@ -79,6 +80,8 @@ assert.equal(settingsState.facet(EditorState.tabSize), 2,
   "Tab Size must update the visual tab-stop facet.");
 assert.equal(settingsState.facet(indentUnit), "\t",
   "Indent Unit must update inserted indentation independently from Tab Size.");
+assert.equal(settingsCompartments.compartments.theme.get(settingsState), testLightTheme,
+  "Theme changes must reconfigure the shared editor theme compartment.");
 assert.equal(settingsState.doc.toString(), "const value = 1;\n",
   "Changing editor preferences must never rewrite source content.");
 assert.equal(
