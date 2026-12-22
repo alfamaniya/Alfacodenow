@@ -448,6 +448,7 @@ const searchPanelStyles = read("../src/editor/index.html");
 assert.ok(searchPanelStyles.includes("min-width: 320px;"), "The Search panel must never shrink below its fixed width.");
 assert.ok(searchPanelStyles.includes("max-width: none;"), "The Search panel must not be capped by the editor width.");
 assert.ok(searchPanelStyles.includes("flex: 0 0 auto;") && searchPanelStyles.includes("height: auto;"), "The Search panel height must follow its content instead of using the fixed width as its height.");
+assert.ok(searchPanelStyles.includes('.cm-search [name="close"]{') && searchPanelStyles.includes("z-index: 1;"), "The native Search panel close button must be visibly styled and layered above panel content.");
 assert.ok(searchPanelStyles.includes(".cm-editor{\n    min-width: 320px;"), "The editor must not shrink below the Search panel width.");
 assert.ok(searchPanelStyles.includes(".pane.left:has(.cm-search){\n    min-width: 320px;"), "The editor pane itself must stay at least as wide as the Search panel while Search is open.");
 assert.ok(searchPanelStyles.includes(".cm-editor-host{\n    width: 100%;\n    min-width: 0;\n    overflow-x: auto;"), "Narrow editor hosts must scroll instead of allowing Search and editor content to overlap.");
