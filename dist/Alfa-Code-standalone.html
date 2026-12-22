@@ -7,9 +7,9 @@
 
 
 
-<meta name="application-version" content="1.0.0+245" />
-<meta name="application-build" content="245" />
-<meta name="application-updated-at" content="2026-12-22T14:13:20.971Z" />
+<meta name="application-version" content="1.0.0+256" />
+<meta name="application-build" content="256" />
+<meta name="application-updated-at" content="2026-12-22T14:16:39.402Z" />
 <style>
 /* Centralized project color and color-derived shadow tokens. */
 :root {
@@ -1277,7 +1277,7 @@
   <!-- ==================== 6. FOOTER: START ==================== -->
 <footer class="footer">
     <span class="footer-brand">Alfa-Code</span>
-    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 245 · 2026-12-22 14:13 UTC</span>
+    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 256 · 2026-12-22 14:16 UTC</span>
     <nav class="footer-links" aria-label="Footer links">
       <a href="#">Privacy</a>
       <a href="#">Terms</a>
@@ -29751,6 +29751,225 @@ var AlfaCodeCodeMirror = (() => {
     });
   }
 
+  // src/editors/codemirror/style-diagnostics.mjs
+  function visit(node, ancestors, callback) {
+    if (!node) return;
+    callback(node, ancestors);
+    const nextAncestors = ancestors.concat(node);
+    for (let child = node.firstChild; child; child = child.nextSibling) {
+      visit(child, nextAncestors, callback);
+    }
+  }
+  function addWarning(result, source, from, to, message, documentLength) {
+    let start = Math.max(0, Math.min(documentLength, from));
+    let end = Math.max(start, Math.min(documentLength, to));
+    if (start === end) {
+      if (end < documentLength) end++;
+      else start = Math.max(0, start - 1);
+    }
+    if (start === end) return;
+    result.push({
+      from: start,
+      to: end,
+      severity: "warning",
+      source,
+      message
+    });
+  }
+  function hasUnescapedQuote(value, quote) {
+    let escaped = false;
+    for (const character of value) {
+      if (escaped) {
+        escaped = false;
+      } else if (character === "\\") {
+        escaped = true;
+      } else if (character === quote) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function quoteWarning(node, source, document2, label) {
+    const raw = document2.slice(node.from, node.to);
+    if (!raw.startsWith("'") || !raw.endsWith("'")) return null;
+    const content2 = raw.slice(1, -1);
+    if (hasUnescapedQuote(content2, '"')) return null;
+    return {
+      from: node.from,
+      to: Math.min(node.to, node.from + 1),
+      source,
+      message: label + " uses single quotes; use double quotes for consistency."
+    };
+  }
+  function collectJavaScriptWarnings(tree, document2, result) {
+    const source = "AlfaCode JavaScript style";
+    const definitions = [];
+    const references = [];
+    visit(tree.topNode, [], (node, ancestors) => {
+      if (node.name === "VariableDefinition" && ancestors.some((parent) => parent.name === "VariableDeclaration")) {
+        const declaration = [...ancestors].reverse().find((parent) => parent.name === "VariableDeclaration");
+        const exported = ancestors.some((parent) => parent.name === "ExportDeclaration");
+        if (!exported) definitions.push({ node, declaration, name: document2.slice(node.from, node.to) });
+      }
+      if (node.name === "VariableName") {
+        references.push({ from: node.from, to: node.to, name: document2.slice(node.from, node.to) });
+      }
+    });
+    for (const definition of definitions) {
+      if (!definition.name || definition.name.startsWith("_")) continue;
+      const used = references.some(
+        (reference) => reference.name === definition.name && !(reference.from >= definition.node.from && reference.to <= definition.node.to)
+      );
+      if (!used) {
+        addWarning(
+          result,
+          source,
+          definition.node.from,
+          definition.node.to,
+          "Unused variable '" + definition.name + "'. Prefix the name with '_' to mark it as intentionally unused.",
+          document2.length
+        );
+      }
+    }
+    visit(tree.topNode, [], (node, ancestors) => {
+      if (node.name === "String") {
+        const warning = quoteWarning(node, source, document2, "JavaScript string");
+        if (warning) addWarning(result, source, warning.from, warning.to, warning.message, document2.length);
+      }
+      if (node.name === "VariableDeclaration" || node.name === "ExpressionStatement") {
+        const inForHeader = node.name === "VariableDeclaration" && ancestors.some((parent) => parent.name === "ForSpec");
+        if (inForHeader) return;
+        const raw = document2.slice(node.from, node.to).trimEnd();
+        if (raw && !raw.endsWith(";")) {
+          addWarning(
+            result,
+            source,
+            Math.max(node.from, node.to - 1),
+            node.to,
+            "Missing semicolon at the end of this JavaScript statement.",
+            document2.length
+          );
+        }
+      }
+    });
+  }
+  function skipCSSWhitespaceAndComments(document2, position) {
+    let index = position;
+    while (index < document2.length) {
+      if (/\s/.test(document2[index])) {
+        index++;
+      } else if (document2.startsWith("/*", index)) {
+        const end = document2.indexOf("*/", index + 2);
+        index = end < 0 ? document2.length : end + 2;
+      } else {
+        break;
+      }
+    }
+    return index;
+  }
+  function collectCSSWarnings(tree, document2, result) {
+    const source = "AlfaCode CSS style";
+    const declarationsByRule = /* @__PURE__ */ new Map();
+    visit(tree.topNode, [], (node, ancestors) => {
+      if (node.name === "StringLiteral") {
+        const warning = quoteWarning(node, source, document2, "CSS string");
+        if (warning) addWarning(result, source, warning.from, warning.to, warning.message, document2.length);
+      }
+      if (node.name !== "Declaration") return;
+      const rule = [...ancestors].reverse().find((parent) => parent.name === "RuleSet");
+      if (!rule) return;
+      const property = node.firstChild;
+      if (!property || property.name !== "PropertyName" && property.name !== "VariableName") return;
+      const name2 = document2.slice(property.from, property.to).toLowerCase();
+      if (!declarationsByRule.has(rule)) declarationsByRule.set(rule, /* @__PURE__ */ new Map());
+      const properties2 = declarationsByRule.get(rule);
+      if (properties2.has(name2)) {
+        addWarning(
+          result,
+          source,
+          property.from,
+          property.to,
+          "Duplicate CSS property '" + name2 + "' in this rule.",
+          document2.length
+        );
+      } else {
+        properties2.set(name2, property);
+      }
+      const next = skipCSSWhitespaceAndComments(document2, node.to);
+      const rawDeclaration = document2.slice(node.from, node.to).trimEnd();
+      const terminated = rawDeclaration.endsWith(";") || rawDeclaration.endsWith("}") && rawDeclaration.slice(0, -1).trimEnd().endsWith(";");
+      if (!terminated && (next < document2.length && document2[next] === "}" || rawDeclaration.endsWith("}"))) {
+        addWarning(
+          result,
+          source,
+          Math.max(node.from, node.to - 1),
+          node.to,
+          "Add a trailing semicolon after the final CSS declaration.",
+          document2.length
+        );
+      }
+    });
+  }
+  function collectHTMLWarnings(tree, document2, result) {
+    const source = "AlfaCode HTML style";
+    const attributesByTag = /* @__PURE__ */ new Map();
+    visit(tree.topNode, [], (node, ancestors) => {
+      if (node.name === "UnquotedAttributeValue") {
+        addWarning(
+          result,
+          source,
+          node.from,
+          node.to,
+          "Quote this HTML attribute value with double quotes.",
+          document2.length
+        );
+      }
+      if (node.name === "AttributeValue") {
+        const warning = quoteWarning(node, source, document2, "HTML attribute value");
+        if (warning) addWarning(result, source, warning.from, warning.to, warning.message, document2.length);
+      }
+      if (node.name !== "AttributeName") return;
+      const tag = [...ancestors].reverse().find((parent) => parent.name === "OpenTag");
+      if (!tag) return;
+      const name2 = document2.slice(node.from, node.to).toLowerCase();
+      if (!attributesByTag.has(tag)) attributesByTag.set(tag, /* @__PURE__ */ new Map());
+      const attributes = attributesByTag.get(tag);
+      if (attributes.has(name2)) {
+        addWarning(
+          result,
+          source,
+          node.from,
+          node.to,
+          "Duplicate HTML attribute '" + name2 + "' on the same element.",
+          document2.length
+        );
+      } else {
+        attributes.set(name2, node);
+      }
+    });
+  }
+  function collectStyleDiagnostics(tree, document2, language2) {
+    if (!tree || typeof document2 !== "string" || !document2.length) return [];
+    const result = [];
+    if (language2 === "js") collectJavaScriptWarnings(tree, document2, result);
+    else if (language2 === "css") collectCSSWarnings(tree, document2, result);
+    else if (language2 === "html") collectHTMLWarnings(tree, document2, result);
+    return result.map((item) => ({
+      from: item.from,
+      to: item.to,
+      severity: "warning",
+      source: item.source,
+      message: item.message
+    })).sort((a, b) => a.from - b.from || a.to - b.to);
+  }
+  function createStyleDiagnostics(language2) {
+    return linter((view) => {
+      const state = view.state;
+      const tree = ensureSyntaxTree(state, state.doc.length, 50) || syntaxTree(state);
+      return collectStyleDiagnostics(tree, state.doc.toString(), language2);
+    }, { delay: 750 });
+  }
+
   // src/editors/codemirror/index.js
   var languages = {
     html: html(),
@@ -29766,6 +29985,7 @@ var AlfaCodeCodeMirror = (() => {
         search({ top: true }),
         languages[language2],
         createSyntaxDiagnostics(language2),
+        createStyleDiagnostics(language2),
         oneDark,
         EditorView.updateListener.of(function(update) {
           if (update.docChanged) onChange(update.state.doc.toString());
