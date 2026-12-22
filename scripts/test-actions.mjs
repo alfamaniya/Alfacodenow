@@ -319,7 +319,7 @@ const managerCreated = [];
 let managerSearchView = null;
 let managerSearchOpen = false;
 let managerSearchCloseCalls = 0;
-const managerDocument = {
+const resetManagerDocument = {
   readyState:"complete",
   getElementById(id) { return managerElements[id] || null; },
   querySelector() { return { dataset: { tab: "html" } }; },
@@ -359,7 +359,7 @@ const managerWindow = {
     }
   }
 };
-runInNewContext(managerSource,{window:managerWindow,document:managerDocument,Event:class{},CustomEvent:class{},console});
+runInNewContext(managerSource,{window:managerWindow,document:resetManagerDocument,Event:class{},CustomEvent:class{},console});
 assert.equal(managerWindow.AlfaCodeEditorManager.getMode(),"codemirror");
 assert.equal(managerCreated.length,3);
 assert.deepEqual(managerCreated.map(item=>item.language).sort(),["css","html","js"]);
@@ -507,32 +507,32 @@ try {
 }
 
 
-const managerTextareas = {
+const resetManagerTextareas = {
   html: makeElement(),
   css: makeElement(),
   js: makeElement()
 };
-managerTextareas.html.value = "<h1>Before reset</h1>";
-managerTextareas.css.value = "body { color: red; }";
-managerTextareas.js.value = "console.log('before');";
-const managerButtons = { editorUndoButton: makeElement(), editorRedoButton: makeElement() };
-const managerPanels = {
-  "panel-html": { appendChild() {} , querySelector() { return managerTextareas.html; } },
-  "panel-css": { appendChild() {} , querySelector() { return managerTextareas.css; } },
-  "panel-js": { appendChild() {} , querySelector() { return managerTextareas.js; } }
+resetManagerTextareas.html.value = "<h1>Before reset</h1>";
+resetManagerTextareas.css.value = "body { color: red; }";
+resetManagerTextareas.js.value = "console.log('before');";
+const resetManagerButtons = { editorUndoButton: makeElement(), editorRedoButton: makeElement() };
+const resetManagerPanels = {
+  "panel-html": { appendChild() {} , querySelector() { return resetManagerTextareas.html; } },
+  "panel-css": { appendChild() {} , querySelector() { return resetManagerTextareas.css; } },
+  "panel-js": { appendChild() {} , querySelector() { return resetManagerTextareas.js; } }
 };
-let managerActiveTab = { dataset: { tab: "html" } };
-const managerDocument = {
+let resetManagerActiveTab = { dataset: { tab: "html" } };
+const resetManagerDocument = {
   readyState: "complete",
-  getElementById(id) { return managerButtons[id] || managerPanels[id] || null; },
-  querySelector(selector) { return selector === ".tab.active" ? managerActiveTab : null; },
+  getElementById(id) { return resetManagerButtons[id] || resetManagerPanels[id] || null; },
+  querySelector(selector) { return selector === ".tab.active" ? resetManagerActiveTab : null; },
   createElement() { return { className: "", appendChild() {} }; },
   addEventListener() {},
   dispatchEvent() {}
 };
-const managerViews = {};
-let nativeUndoCalls = 0;
-let nativeRedoCalls = 0;
+const resetManagerViews = {};
+let resetNativeUndoCalls = 0;
+let resetNativeRedoCalls = 0;
 fakeWindow.AlfaCodeCodeMirror = {
   create(host, key, value) {
     const view = {
@@ -543,17 +543,17 @@ fakeWindow.AlfaCodeCodeMirror = {
         view.state.doc = { toString: () => next, get length() { return next.length; } };
       }
     };
-    managerViews[key] = view;
+    resetManagerViews[key] = view;
     return view;
   },
-  undo() { nativeUndoCalls++; return false; },
-  redo() { nativeRedoCalls++; return false; },
+  undo() { resetNativeUndoCalls++; return false; },
+  redo() { resetNativeRedoCalls++; return false; },
   undoDepth() { return 0; },
   redoDepth() { return 0; }
 };
 runInNewContext(read("../src/editors/editor-manager.js"), {
   window: fakeWindow,
-  document: managerDocument,
+  document: resetManagerDocument,
   Event,
   CustomEvent: class CustomEvent { constructor(type, init) { this.type = type; this.detail = init && init.detail; } },
   console
@@ -562,25 +562,25 @@ const manager = fakeWindow.AlfaCodeEditorManager;
 assert.ok(manager, "The editor manager should initialize.");
 assert.equal(manager.resetAll(), true, "Project reset should be registered as a coordinated operation.");
 assert.deepEqual(
-  [managerTextareas.html.value, managerTextareas.css.value, managerTextareas.js.value],
+  [resetManagerTextareas.html.value, resetManagerTextareas.css.value, resetManagerTextareas.js.value],
   ["", "", ""],
   "Reset should clear all three tab buffers."
 );
 assert.equal(manager.undo(), true, "One Undo should restore the coordinated reset.");
 assert.deepEqual(
-  [managerTextareas.html.value, managerTextareas.css.value, managerTextareas.js.value],
+  [resetManagerTextareas.html.value, resetManagerTextareas.css.value, resetManagerTextareas.js.value],
   ["<h1>Before reset</h1>", "body { color: red; }", "console.log('before');"],
   "One Undo must restore inactive and active tabs together."
 );
 assert.equal(manager.redo(), true, "One Redo should reapply the coordinated reset.");
 assert.deepEqual(
-  [managerTextareas.html.value, managerTextareas.css.value, managerTextareas.js.value],
+  [resetManagerTextareas.html.value, resetManagerTextareas.css.value, resetManagerTextareas.js.value],
   ["", "", ""],
   "One Redo must clear all three tabs together."
 );
-managerTextareas.html.value = "new edit after reset";
+resetManagerTextareas.html.value = "new edit after reset";
 manager.syncFromBuffers();
 assert.equal(manager.undo(), false, "A later edit must prevent the older coordinated reset from skipping ahead of normal editor history.");
-assert.equal(nativeUndoCalls, 1, "Normal CodeMirror Undo should remain available after a subsequent edit.");
+assert.equal(resetNativeUndoCalls, 1, "Normal CodeMirror Undo should remain available after a subsequent edit.");
 
 process.stdout.write("Action registry, CodeMirror editor, and email delivery tests passed.\n");
