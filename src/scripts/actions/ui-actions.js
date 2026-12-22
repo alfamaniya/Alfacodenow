@@ -533,6 +533,13 @@
     });
   }
 
+  var searchButton = document.getElementById("searchBtn");
+  if (searchButton) {
+    searchButton.addEventListener("click", function () {
+      if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.openSearchPanel();
+    });
+  }
+
   var tabs   = Array.prototype.slice.call(document.querySelectorAll(".tab"));
   var panels = document.querySelectorAll(".tab-panel");
   tabs.forEach(function (tab, index) {
