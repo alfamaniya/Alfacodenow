@@ -286,6 +286,13 @@
 
   registry.registerGroup("ui", {
     "activate-tab": activateTab,
+    "format-document": function () {
+      var manager = global.AlfaCodeEditorManager;
+      if (!manager || typeof manager.formatActiveDocument !== "function") {
+        throw new Error("The active editor is not ready to be formatted.");
+      }
+      return manager.formatActiveDocument();
+    },
     "request-clear": requestClear,
     "request-clear-active": requestClearActive,
     "show-settings": function () { return showMainView("settings"); },
@@ -669,6 +676,13 @@
   if (clearButton) {
     clearButton.addEventListener("click", function () {
       runUIAction("request-clear");
+    });
+  }
+
+  var formatButton = document.getElementById("editorFormatButton");
+  if (formatButton) {
+    formatButton.addEventListener("click", function () {
+      runUIAction("format-document");
     });
   }
 
@@ -1698,6 +1712,35 @@
     if (typeof codeMirror.openSearchPanel !== "function") return false;
     return codeMirror.openSearchPanel(editor.view);
   }
+  function formatActiveDocument() {
+    var editor = activeEditor();
+    var language = tabKeys.filter(function (key) {
+      return editors[key] === editor;
+    })[0];
+    var codeMirror = global.AlfaCodeCodeMirror;
+    var bridge = global.AlfaCodeEditorDOM;
+
+    function notify(message, isError) {
+      if (bridge && typeof bridge.showToast === "function") bridge.showToast(message, !!isError);
+    }
+
+    if (!editor || !editor.view || !language || !codeMirror ||
+        typeof codeMirror.formatDocument !== "function") {
+      notify("The active document is not ready to be formatted.", true);
+      return Promise.resolve({ formatted: false });
+    }
+
+    return codeMirror.formatDocument(editor.view, language).then(function (changed) {
+      updateHistoryButtons();
+      notify(changed ? "Active document formatted." : "Document is already formatted.");
+      return { formatted: !!changed, language: language };
+    }).catch(function (error) {
+      console.error("[Alfa-Code] Format Document failed:", error);
+      notify("Could not format the active document. Check its syntax and try again.", true);
+      return { formatted: false, error: true, language: language };
+    });
+  }
+
   function updateHistoryButtons() {
     var undoButton = document.getElementById("editorUndoButton");
     var redoButton = document.getElementById("editorRedoButton");
@@ -1755,7 +1798,8 @@
     refresh:refresh,
     undo:function() { return runHistoryCommand("undo"); },
     redo:function() { return runHistoryCommand("redo"); },
-    toggleSearchPanel:toggleSearchPanel
+    toggleSearchPanel:toggleSearchPanel,
+    formatActiveDocument:formatActiveDocument
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init);
   else init();
