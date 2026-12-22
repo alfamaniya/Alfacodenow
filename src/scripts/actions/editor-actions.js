@@ -480,10 +480,15 @@
         throw new TypeError("Clear scope must be 'active' or 'all'.");
       }
 
-      targets.forEach(function (target) {
-        target.value = "";
-      });
-      if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.syncFromBuffers();
+      if (scope === "all" && global.AlfaCodeEditorManager &&
+          typeof global.AlfaCodeEditorManager.resetAll === "function") {
+        global.AlfaCodeEditorManager.resetAll();
+      } else {
+        targets.forEach(function (target) {
+          target.value = "";
+        });
+        if (global.AlfaCodeEditorManager) global.AlfaCodeEditorManager.syncFromBuffers();
+      }
 
       if (timer) {
         clearTimeout(timer);
