@@ -7,6 +7,9 @@ import { runInNewContext } from "node:vm";
 import { collectParserDiagnostics } from "../src/editors/codemirror/diagnostics.mjs";
 import { collectStyleDiagnostics } from "../src/editors/codemirror/style-diagnostics.mjs";
 import { EditorState, EditorSelection } from "@codemirror/state";
+import { EditorView } from "codemirror";
+import { indentUnit } from "@codemirror/language";
+import { DEFAULT_EDITOR_SETTINGS, normalizeEditorSettings, createEditorSettingsCompartments, editorSettingsEffects } from "../src/editors/codemirror/editor-settings.mjs";
 import { history, undo, undoDepth } from "@codemirror/commands";
 import { formatDocument, formatDocumentText } from "../src/editors/codemirror/formatter.mjs";
 import { CompletionContext, hasNextSnippetField, hasPrevSnippetField, nextSnippetField, prevSnippetField } from "@codemirror/autocomplete";
@@ -19,7 +22,71 @@ import { browserApi, browserApiCompletionSource, javascriptCompletionExtension, 
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-const formattedHtml = await formatDocumentText("<main><h1>Hello</h1><p>World</p></main>", "html");
+
+const defaultEditorSettings = normalizeEditorSettings({});
+assert.deepEqual(defaultEditorSettings, {
+  lineWrapping: false,
+  tabSize: 4,
+  indentUnit: "  ",
+  theme: "dark"
+}, "Editor settings must have stable defaults.");
+assert.deepEqual(normalizeEditorSettings({
+  lineWrapping: "yes",
+  tabSize: 99,
+  indentUnit: "invalid",
+  theme: "system"
+}), DEFAULT_EDITOR_SETTINGS, "Invalid stored editor preferences must safely fall back to defaults.");
+assert.deepEqual(normalizeEditorSettings({
+  lineWrapping: true,
+  tabSize: 2,
+  indentUnit: "\\t",
+  theme: "light"
+}), {
+  lineWrapping: true,
+  tabSize: 2,
+  indentUnit: "\\t",
+  theme: "light"
+}, "Valid global settings must be retained.");
+
+const settingsCompartments = createEditorSettingsCompartments(
+  DEFAULT_EDITOR_SETTINGS,
+  [],
+  []
+);
+let settingsState = EditorState.create({
+  doc: "const value = 1;\\n",
+  extensions: settingsCompartments.extensions
+});
+assert.equal(settingsState.facet(EditorState.tabSize), 4);
+assert.equal(settingsState.facet(indentUnit), "  ");
+assert.deepEqual(settingsCompartments.compartments.lineWrapping.get(settingsState), [],
+  "Line wrapping is disabled by default.");
+const updatedEditorSettings = {
+  lineWrapping: true,
+  tabSize: 2,
+  indentUnit: "\\t",
+  theme: "light"
+};
+settingsState = settingsState.update({
+  effects: editorSettingsEffects(
+    settingsCompartments.compartments,
+    updatedEditorSettings,
+    [EditorView.theme({ "&": { color: "var(--c-editor-light-text)" } })],
+    []
+  )
+}).state;
+assert.equal(settingsState.facet(EditorState.tabSize), 2,
+  "Tab Size must update the visual tab-stop facet.");
+assert.equal(settingsState.facet(indentUnit), "\\t",
+  "Indent Unit must update inserted indentation independently from Tab Size.");
+assert.equal(settingsState.doc.toString(), "const value = 1;\\n",
+  "Changing editor preferences must never rewrite source content.");
+assert.equal(
+  settingsCompartments.compartments.lineWrapping.get(settingsState),
+  EditorView.lineWrapping,
+  "Line Wrapping must reconfigure the visual editor extension."
+);
+\nconst formattedHtml = await formatDocumentText("<main><h1>Hello</h1><p>World</p></main>", "html");
 assert.match(formattedHtml, /<main>\n  <h1>Hello<\/h1>\n  <p>World<\/p>\n<\/main>/);
 const formattedCss = await formatDocumentText(".card{color:red;background:#fff}", "css");
 assert.match(formattedCss, /\.card \{\n  color: red;\n  background: #fff;\n\}/);
@@ -698,11 +765,11 @@ const multiTabScenarioDocument = {
   addEventListener() {},
   dispatchEvent() {}
 };
-const multiTabScenarioViews = {};
+const multiTabScenarioViews = {};\nconst multiTabScenarioAppliedSettings = [];
 let multiTabScenarioUndoCalls = 0;
 let multiTabScenarioRedoCalls = 0;
 fakeWindow.AlfaCodeCodeMirror = {
-  create(host, key, value) {
+  create(host, key, value, onChange, settings) {
     const view = {
       state: { doc: { toString: () => value, get length() { return view.state.doc.toString().length; } } },
       requestMeasure() {},
@@ -714,7 +781,7 @@ fakeWindow.AlfaCodeCodeMirror = {
     multiTabScenarioViews[key] = view;
     return view;
   },
-  undo() { multiTabScenarioUndoCalls++; return false; },
+  applySettings(view, settings) { multiTabScenarioAppliedSettings.push({ view, settings }); return true; },\n  undo() { multiTabScenarioUndoCalls++; return false; },
   redo() { multiTabScenarioRedoCalls++; return false; },
   undoDepth() { return 0; },
   redoDepth() { return 0; }
@@ -727,7 +794,7 @@ runInNewContext(read("../src/editors/editor-manager.js"), {
   console
 });
 const manager = fakeWindow.AlfaCodeEditorManager;
-assert.ok(manager, "The editor manager should initialize.");
+assert.ok(manager, "The editor manager should initialize.");\nassert.equal(typeof manager.applySettings, "function", "The editor manager must expose global settings propagation.");\nconst globalEditorSettings = { lineWrapping: true, tabSize: 2, indentUnit: "\\t", theme: "light" };\nassert.equal(manager.applySettings(globalEditorSettings), true);\nassert.equal(multiTabScenarioAppliedSettings.length, 3, "Global settings must be applied to all three editor views, not only the active tab.");\nassert.ok(multiTabScenarioAppliedSettings.every(item => item.settings === globalEditorSettings));
 assert.equal(manager.resetAll(), true, "Project reset should be registered as a coordinated operation.");
 assert.deepEqual(
   [multiTabScenarioTextareas.html.value, multiTabScenarioTextareas.css.value, multiTabScenarioTextareas.js.value],
