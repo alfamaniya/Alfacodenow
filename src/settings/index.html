@@ -18,8 +18,15 @@
 .settings-panel[hidden]{display:none!important;}
 .settings-panel h2{margin:0 0 8px;color:var(--c-turquoise);font-size:19px;letter-spacing:.04em;}
 .settings-description{margin:0 0 22px;color:var(--c-muted);font-size:13px;}
-.settings-placeholder{padding:20px;border-radius:var(--r-md);background:var(--c-panel);color:var(--c-muted);box-shadow:var(--sh-b);font-size:13px;}
-@media(max-width:640px){.settings-view{grid-template-columns:126px minmax(0,1fr);}.settings-menu{padding:14px 7px;gap:5px;}.settings-title{margin:0 5px 10px;font-size:14px;}.settings-nav-item{gap:7px;padding:9px 7px;font-size:11px;}.settings-nav-item .icon{width:16px;height:16px;flex-basis:16px;}.settings-content{padding:18px 14px;}}
+.editor-settings-list{display:grid;gap:12px;}
+.editor-setting{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px;padding:14px 16px;border-radius:var(--r-md);background:var(--c-panel);box-shadow:var(--sh-b);}
+.editor-setting-copy{min-width:0;display:grid;gap:4px;}
+.editor-setting-label{color:var(--c-text);font-size:13px;font-weight:650;}
+.editor-setting-help{color:var(--c-muted);font-size:12px;line-height:1.45;}
+.editor-setting-control{flex:0 0 auto;min-width:112px;min-height:34px;padding:6px 10px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-panel-deep);color:var(--c-text);font:inherit;font-size:13px;}
+.editor-setting-control:focus-visible{outline:2px solid var(--c-turquoise);outline-offset:2px;}
+.editor-setting-control--toggle{width:20px;min-width:20px;height:20px;min-height:20px;accent-color:var(--c-turquoise);}
+@media(max-width:640px){.settings-view{grid-template-columns:126px minmax(0,1fr);}.settings-menu{padding:14px 7px;gap:5px;}.settings-title{margin:0 5px 10px;font-size:14px;}.settings-nav-item{gap:7px;padding:9px 7px;font-size:11px;}.settings-nav-item .icon{width:16px;height:16px;flex-basis:16px;}.settings-content{padding:18px 14px;}.editor-setting{align-items:flex-start;gap:10px;padding:12px;}.editor-setting-control{min-width:94px;}.editor-setting-help{max-width:220px;}}
 </style>
 <link rel="stylesheet" href="../styles/tokens/colors.css" />
 </head>
@@ -32,9 +39,49 @@
   </nav>
   <div class="settings-content">
     <section class="settings-panel" data-settings-panel="general">
-      <h2>General</h2>
-      <p class="settings-description">Manage your Alfa-Code workspace preferences.</p>
-      <div class="settings-placeholder">Settings options will be added here.</div>
+      <h2>Editor</h2>
+      <p class="settings-description">Configure shared editor preferences. Changes apply to all code tabs immediately.</p>
+      <div class="editor-settings-list">
+        <div class="editor-setting">
+          <div class="editor-setting-copy">
+            <label class="editor-setting-label" for="editorSettingLineWrapping">Line Wrapping</label>
+            <span class="editor-setting-help">Wrap long lines inside the editor without changing your source code.</span>
+          </div>
+          <input class="editor-setting-control editor-setting-control--toggle" id="editorSettingLineWrapping" type="checkbox" />
+        </div>
+        <div class="editor-setting">
+          <div class="editor-setting-copy">
+            <label class="editor-setting-label" for="editorSettingTabSize">Tab Size</label>
+            <span class="editor-setting-help">Set the visual width of tab characters.</span>
+          </div>
+          <select class="editor-setting-control" id="editorSettingTabSize">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="8">8 spaces</option>
+          </select>
+        </div>
+        <div class="editor-setting">
+          <div class="editor-setting-copy">
+            <label class="editor-setting-label" for="editorSettingIndentUnit">Indent Unit</label>
+            <span class="editor-setting-help">Choose what editor indentation commands insert.</span>
+          </div>
+          <select class="editor-setting-control" id="editorSettingIndentUnit">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tab character</option>
+          </select>
+        </div>
+        <div class="editor-setting">
+          <div class="editor-setting-copy">
+            <label class="editor-setting-label" for="editorSettingTheme">Editor Theme</label>
+            <span class="editor-setting-help">Change the editor colors without changing the rest of the application.</span>
+          </div>
+          <select class="editor-setting-control" id="editorSettingTheme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+      </div>
     </section>
   </div>
 </section>
