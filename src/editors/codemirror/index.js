@@ -4,6 +4,7 @@ import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { javascript } from "@codemirror/lang-javascript";
 import { oneDark } from "@codemirror/theme-one-dark";
+import { openSearchPanel } from "@codemirror/search";
 
 const languages = {
   html: html(),
@@ -11,7 +12,7 @@ const languages = {
   js: javascript()
 };
 
-export { undo, redo, undoDepth, redoDepth, isolateHistory };
+export { undo, redo, undoDepth, redoDepth, isolateHistory, openSearchPanel };
 
 export function create(parent, language, value, onChange) {
   return new EditorView({
