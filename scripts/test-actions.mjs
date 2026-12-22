@@ -765,7 +765,8 @@ const multiTabScenarioDocument = {
   addEventListener() {},
   dispatchEvent() {}
 };
-const multiTabScenarioViews = {};\nconst multiTabScenarioAppliedSettings = [];
+const multiTabScenarioViews = {};
+const multiTabScenarioAppliedSettings = [];
 let multiTabScenarioUndoCalls = 0;
 let multiTabScenarioRedoCalls = 0;
 fakeWindow.AlfaCodeCodeMirror = {
@@ -781,7 +782,8 @@ fakeWindow.AlfaCodeCodeMirror = {
     multiTabScenarioViews[key] = view;
     return view;
   },
-  applySettings(view, settings) { multiTabScenarioAppliedSettings.push({ view, settings }); return true; },\n  undo() { multiTabScenarioUndoCalls++; return false; },
+  applySettings(view, settings) { multiTabScenarioAppliedSettings.push({ view, settings }); return true; },
+  undo() { multiTabScenarioUndoCalls++; return false; },
   redo() { multiTabScenarioRedoCalls++; return false; },
   undoDepth() { return 0; },
   redoDepth() { return 0; }
@@ -794,7 +796,12 @@ runInNewContext(read("../src/editors/editor-manager.js"), {
   console
 });
 const manager = fakeWindow.AlfaCodeEditorManager;
-assert.ok(manager, "The editor manager should initialize.");\nassert.equal(typeof manager.applySettings, "function", "The editor manager must expose global settings propagation.");\nconst globalEditorSettings = { lineWrapping: true, tabSize: 2, indentUnit: "\t", theme: "light" };\nassert.equal(manager.applySettings(globalEditorSettings), true);\nassert.equal(multiTabScenarioAppliedSettings.length, 3, "Global settings must be applied to all three editor views, not only the active tab.");\nassert.ok(multiTabScenarioAppliedSettings.every(item => item.settings === globalEditorSettings));
+assert.ok(manager, "The editor manager should initialize.");
+assert.equal(typeof manager.applySettings, "function", "The editor manager must expose global settings propagation.");
+const globalEditorSettings = { lineWrapping: true, tabSize: 2, indentUnit: "\t", theme: "light" };
+assert.equal(manager.applySettings(globalEditorSettings), true);
+assert.equal(multiTabScenarioAppliedSettings.length, 3, "Global settings must be applied to all three editor views, not only the active tab.");
+assert.ok(multiTabScenarioAppliedSettings.every(item => item.settings === globalEditorSettings));
 assert.equal(manager.resetAll(), true, "Project reset should be registered as a coordinated operation.");
 assert.deepEqual(
   [multiTabScenarioTextareas.html.value, multiTabScenarioTextareas.css.value, multiTabScenarioTextareas.js.value],
