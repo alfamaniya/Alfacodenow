@@ -661,7 +661,7 @@ const styleCases = [
     name: "js",
     parser: javascriptLanguage.parser,
     valid: 'const used = "world"; console.log(used);',
-    styled: "const unused = 'hello'\\nconst used = \"world\";\\nconsole.log(used)",
+    styled: "const unused = 'hello'\nconst used = \"world\";\nconsole.log(used)",
     rules: ["Unused variable", "single quotes", "Missing semicolon"]
   },
   {
@@ -715,7 +715,7 @@ const jsFalsePositiveSample = [
   "const text = `a 'single' and \"double\" quote`;",
   'const quoted = \'say "hello"\';',
   "console.log(text, quoted);"
-].join("\\n");
+].join("\n");
 const jsFalsePositiveWarnings = collectStyleDiagnostics(
   javascriptLanguage.parser.parse(jsFalsePositiveSample),
   jsFalsePositiveSample,
