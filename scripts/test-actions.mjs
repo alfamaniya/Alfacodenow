@@ -454,6 +454,7 @@ assert.ok(searchPackageSource.includes('onclick: () => closeSearchPanel(view)'),
 assert.ok(searchPackageSource.includes('"aria-label": phrase(view, "close")'), "The native close button must expose an accessible close label.");
 assert.ok(searchPanelStyles.includes('.cm-search button[name="close"]{') && searchPanelStyles.includes("position: absolute;") && searchPanelStyles.includes("z-index: 2;"), "The exact native Search close button must be visibly positioned above the panel.");
 assert.ok(searchPanelStyles.includes('.cm-search button[name="close"]:focus-visible{') && searchPanelStyles.includes("outline: 2px solid var(--c-turquoise);"), "The Search close button must have a visible keyboard focus state.");
+assert.ok(searchPanelStyles.includes("width: 26px;") && searchPanelStyles.includes("height: 26px;") && searchPanelStyles.includes("background: var(--c-tint-09);"), "The Search close button must have a distinct, consistently sized visual surface.");
 assert.ok(searchPanelStyles.includes(".cm-editor{\n    min-width: 320px;"), "The editor must not shrink below the Search panel width.");
 assert.ok(searchPanelStyles.includes(".pane.left:has(.cm-search){\n    min-width: 320px;"), "The editor pane itself must stay at least as wide as the Search panel while Search is open.");
 assert.ok(searchPanelStyles.includes(".cm-editor-host{\n    width: 100%;\n    min-width: 0;\n    overflow-x: auto;"), "Narrow editor hosts must scroll instead of allowing Search and editor content to overlap.");
