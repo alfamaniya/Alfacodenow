@@ -372,7 +372,7 @@ assert.equal(managerSearchCloseCalls, 1);
 assert.ok(read("../src/editor/index.html").includes('id="editorSearchButton"'), "The Search button must be in the editor toolbar.");
 assert.ok(read("../src/scripts/actions/ui-actions.js").includes('getElementById("editorSearchButton")'), "The existing Search button must call the editor manager.");
 assert.ok(read("../src/scripts/actions/ui-actions.js").includes("toggleSearchPanel()"), "The Search toolbar button must toggle the panel open and closed.");
-assert.ok(codeMirrorSource.includes("closeSearchPanel") && codeMirrorSource.includes("searchPanelOpen"), "CodeMirror native panel close and visibility APIs must be exposed.");
+assert.ok(read("../src/editors/codemirror/index.js").includes("closeSearchPanel") && read("../src/editors/codemirror/index.js").includes("searchPanelOpen"), "CodeMirror native panel close and visibility APIs must be exposed.");
 
 // Programmatic buffer replacements (Import, Clear, Reset and split Paste) must
 // become one isolated history event per changed document and refresh toolbar state.
