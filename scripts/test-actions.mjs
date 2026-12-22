@@ -146,10 +146,10 @@ assert.equal(formatActionResult.ok, true);
 assert.equal(formatInvocations, 1, "The toolbar action delegates to the active editor manager.");
 delete sandbox.window.AlfaCodeEditorManager;
 assert.ok(read("../src/editor/index.html").includes("id=\"editorFormatButton\""), "The toolbar exposes Format Document.");
-const managerSource = read("../src/editors/editor-manager.js");
-assert.ok(managerSource.includes("codeMirror.formatDocument(editor.view, language)"));
-assert.ok(managerSource.includes('editor.ta.value = value;'));
-assert.ok(managerSource.includes('editor.ta.dispatchEvent(new Event("input",{bubbles:true}));'));
+const formatManagerSource = read("../src/editors/editor-manager.js");
+assert.ok(formatManagerSource.includes("codeMirror.formatDocument(editor.view, language)"));
+assert.ok(formatManagerSource.includes('editor.ta.value = value;'));
+assert.ok(formatManagerSource.includes('editor.ta.dispatchEvent(new Event("input",{bubbles:true}));'));
 
 
 
