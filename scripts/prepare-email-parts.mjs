@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 "use strict";
 
-const fs = require("node:fs");
-const path = require("node:path");
-const crypto = require("node:crypto");
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
 
 const [sourcePath, outputDirectory, maxBytesArg] = process.argv.slice(2);
 if (!sourcePath || !outputDirectory) {
