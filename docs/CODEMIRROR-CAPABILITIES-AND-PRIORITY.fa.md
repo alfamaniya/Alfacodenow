@@ -3,7 +3,7 @@
 **مخزن:** `alfamaniya/Alfacodenow`  
 **شاخه:** `main`  
 **تاریخ بازبینی:** 2026-12-22  
-**Commit مبنای بازبینی:** `1d1ada98ce69bad1277472976e93aef3e9da6155`
+**Commit مبنای بازبینی:** `b109dd6429a03fe60073c2ed75885cde5e97846e`
 
 **فایل‌های بررسی‌شده:**
 - `src/editors/codemirror/index.js`
@@ -60,10 +60,11 @@
 | `@codemirror/autocomplete` | 6.20.4 | تکمیل خودکار؛ وابستگی غیرمستقیم |
 | `@codemirror/commands` | 6.11.2 | دستورات و تاریخچه؛ وابستگی غیرمستقیم |
 | `@codemirror/search` | 6.7.3 | جست‌وجو؛ وابستگی غیرمستقیم |
-| `@codemirror/lint` | 6.9.8 | زیرساخت تشخیص خطا؛ وابستگی غیرمستقیم |
+| `@codemirror/language` | 6.13.1 | دسترسی به Syntax Tree؛ وابستگی مستقیم |
+| `@codemirror/lint` | 6.9.8 | تولید و نمایش Diagnostic؛ وابستگی مستقیم |
 | `esbuild` | 0.28.2 | Bundle کردن نسخه وب و Standalone |
 
-وجود یک بسته در Lockfile الزاماً به معنی فعال بودن تمام قابلیت‌های آن نیست. برای نمونه، بسته lint در درخت وابستگی‌ها وجود دارد و کلیدهای میان‌بر آن نیز در Basic Setup آمده‌اند، اما این موضوع به معنی تعریف Linter یا تولید Diagnostic در Alfa-Code نیست.
+وجود یک بسته در Lockfile الزاماً به معنی فعال بودن تمام قابلیت‌های آن نیست. در Alfa-Code اکنون یک Linter محلی برای تبدیل Error Nodeهای Parser به Syntax Diagnostic فعال است؛ این موضوع هنوز به معنی فعال بودن قواعد Style Lint، اعتبارسنجی دسترس‌پذیری یا Type Checking نیست.
 
 ### 2.2 پیکربندی واقعی Editor
 
@@ -121,7 +122,8 @@
 | Multiple Cursors | فعال | چند انتخاب و انتخاب رخداد بعدی فعال‌اند. |
 | Code Folding پایه | فعال | Fold Gutter و Fold Keymap فعال‌اند. |
 | Autocomplete پایه | فعال | Autocomplete و اطلاعات زبان‌ها فعال‌اند. |
-| Lint و Diagnostics | غیرفعال | کلید lint وجود دارد، اما Linter و Diagnostic Source تعریف نشده‌اند. |
+| Parser-based Syntax Diagnostics | فعال، نسخه پایه | Error Nodeهای Parserهای HTML/CSS/JavaScript به Diagnostic محلی تبدیل می‌شوند؛ قواعد Style Lint هنوز فعال نیستند. |
+| HTML/CSS/JS Style Linting | غیرفعال | قواعد کیفیت کد و اعتبارسنجی فراتر از خطاهای Parser هنوز اضافه نشده‌اند. |
 | Formatting | غیرفعال | Formatter یا فرمان Format متصل نیست. |
 | Line Wrapping | غیرفعال | Extension مربوط به Wrap فعال نشده است. |
 | تنظیمات قابل‌تغییر Editor | غیرفعال | تنظیمات کاربری برای Tab Size، Indent و Theme وجود ندارد. |
@@ -297,18 +299,18 @@ CodeMirror 6 به‌عنوان یک پلتفرم قابلیت‌های دیگر�
 
 | قابلیت | وضعیت | کار لازم |
 |---|---|---|
-| Diagnostic Infrastructure | غیرفعال | اضافه‌کردن `linter()` و مدیریت Diagnosticها |
-| Error / Warning Markers | غیرفعال | تولید و نمایش Diagnostic برای هر زبان |
-| Lint Gutter | غیرفعال | اضافه‌کردن `lintGutter()` |
-| Diagnostic Tooltip | غیرفعال | اتصال پیام خطا به Tooltip |
-| Diagnostic Panel | غیرفعال در عمل | کلید lint وجود دارد، ولی منبع Diagnostic تعریف نشده است. |
-| JavaScript Linting | غیرفعال | انتخاب Linter سازگار با مرورگر و اجرای محلی |
-| CSS Linting | غیرفعال | انتخاب قواعد و Linter محلی CSS |
-| HTML Validation | غیرفعال | اعتبارسنجی ساختار HTML؛ Parser به‌تنهایی جای Validator را نمی‌گیرد. |
+| Diagnostic Infrastructure | فعال، نسخه پایه | `linter()` به Parser Error Nodeهای هر زبان متصل شده است. |
+| Error / Warning Markers | فعال برای Syntax Error | خطاهای Parser با Severity برابر `error` و محدوده متن مشخص نمایش داده می‌شوند؛ Warningهای Style هنوز وجود ندارند. |
+| Lint Gutter | غیرفعال | عمداً اضافه نشده تا عرض Gutter و چیدمان Editor تغییر نکند. |
+| Diagnostic Tooltip | فعال | پیام Syntax Diagnostic از Tooltip داخلی CodeMirror قابل مشاهده است. |
+| Diagnostic Panel | غیرفعال | پنل جدید یا Auto Panel فعال نشده؛ نمایش خطا به نشانگر متن و Tooltip محدود است. |
+| JavaScript Style Linting | غیرفعال | Parser Syntax Errorها را گزارش می‌کند؛ قواعد Style و Best Practice هنوز اضافه نشده‌اند. |
+| CSS Style Linting | غیرفعال | Parser Syntax Errorها را گزارش می‌کند؛ قواعد Style هنوز اضافه نشده‌اند. |
+| HTML Validation | غیرفعال، فراتر از Parser | Parser Syntax Errorها را گزارش می‌کند؛ اعتبارسنجی معنایی/استاندارد کامل HTML انجام نمی‌شود. |
 | Accessibility Audit | غیرفعال | بررسی مستقل HTML/DOM و قواعد دسترس‌پذیری |
 | Type Checking | غیرفعال | افزودن ابزار تحلیل نوع یا Language Server |
 
-**نکته دقیق درباره Basic Setup:** کلیدهای میان‌بر lint در Basic Setup قرار دارند، اما `linter()`، منبع تولید خطا و `lintGutter()` در پیکربندی Alfa-Code اضافه نشده‌اند. بنابراین موتور تشخیص خطا فعال محسوب نمی‌شود.
+**نکته دقیق درباره Basic Setup و Diagnostics:** کلیدهای میان‌بر lint در Basic Setup از قبل وجود دارند. Alfa-Code اکنون `linter()` را با منبع محلی Error Nodeهای Parser فعال کرده است؛ اما `lintGutter()`، پنل خودکار و قواعد Style Lint اضافه نشده‌اند. بنابراین فقط Syntax Diagnostics پایه فعال است، نه مجموعه کامل Linting.
 
 ### 5.2 Formatting و تغییر ساختار کد
 
@@ -441,8 +443,8 @@ CodeMirror 6 به‌عنوان یک پلتفرم قابلیت‌های دیگر�
 
 | ترتیب | قابلیت | دلیل | راهکار پیشنهادی |
 |---:|---|---|---|
-| 5 | Diagnostics پایه | تشخیص خطای نحوی و نمایش محل ایراد، ارزش مستقیم برای ویرایشگر دارد. | ابتدا Error Nodeهای Parserهای موجود را به Diagnostic تبدیل کن؛ سپس Linterهای محلی برای هر زبان اضافه کن. |
-| 6 | HTML/CSS/JS Linting | تکمیل تشخیص خطا فراتر از Parser | انتخاب قواعد روشن، قابل تنظیم و قابل اجرا به‌صورت آفلاین؛ اضافه‌کردن `linter()` و در صورت نیاز `lintGutter()`. |
+| 5 | Diagnostics پایه | پیاده‌سازی اولیه انجام شده | Error Nodeهای Parser موجود برای هر سه زبان به Diagnostic محلی تبدیل می‌شوند؛ تأیید دستی UI همچنان باقی است. |
+| 6 | HTML/CSS/JS Linting | باقی‌مانده و اولویت بعدی | قواعد Style/Best Practice محلی و آفلاین تعریف شوند؛ از ایجاد Gutter یا پنل جدید بدون تأیید UI خودداری شود. |
 | 7 | Format Document | کد خواناتر و یکدست‌تر می‌شود. | Formatter محلی مانند Prettier، با فرمان صریح و مستقل برای هر زبان. |
 | 8 | Custom Snippets و Completion Sources | Autocomplete پایه موجود است؛ پیشنهادهای اختصاصی می‌توانند بهره‌وری را بیشتر کنند. | Snippetهای متداول و منابع تکمیل Browser API و پروژه را جداگانه اضافه کن. |
 | — | Comment / Uncomment | از قبل در `defaultKeymap` موجود در `basicSetup` فعال است؛ قابلیت جدیدی برای آن لازم نیست. بررسی دستی رفتار آن برای هر زبان همچنان مفید است. |
@@ -517,12 +519,11 @@ AI Assistant، اجرای Remote، همگام‌سازی ابری و سرویس�
 
 ### مرحله سه — Diagnostics و Lint
 
-- ابتدا خطاهای قابل‌تشخیص در Syntax Tree بررسی شوند.
-- سپس برای هر زبان Linter محلی انتخاب شود.
-- Diagnosticها باید `from`، `to`، `severity` و `message` معتبر داشته باشند.
-- `linter()` و در صورت نیاز `lintGutter()` اضافه شوند.
-- خطاهای Syntax، Lint و Runtime Preview از هم تفکیک شوند.
-- تست سند خالی، کد ناقص، فایل بزرگ، خطای Parser و اصلاح خطا نوشته شود.
+- **انجام‌شده:** Error Nodeهای Syntax Tree در HTML، CSS و JavaScript به Diagnosticهای محلی با `from`، `to`، `severity` و `message` معتبر تبدیل شده‌اند.
+- **انجام‌شده:** `linter()` بدون Gutter جدید یا پنل خودکار به هر سه Editor متصل شده است.
+- **باقی‌مانده:** قواعد Style/Best Practice برای هر زبان جداگانه انتخاب و به‌صورت آفلاین اجرا شوند.
+- خطاهای Syntax، هشدارهای Lint و Runtime Preview باید از هم تفکیک بمانند.
+- تست Parser برای نمونه‌های معتبر/نامعتبر هر سه زبان، محدوده Diagnostic، سند خالی و پاک‌شدن Diagnostic پس از اصلاح اضافه شده است؛ تست دستی نمایش Tooltip در مرورگر هنوز جداگانه لازم است.
 
 ### مرحله چهار — Formatting
 
@@ -636,12 +637,12 @@ CodeMirror 6 در Alfa-Code صرفاً یک Textarea پیشرفته نیست؛ �
 
 1. اتصال دکمه‌های Undo/Redo، هماهنگی Reset سه‌تب و اتصال Search انجام شده‌اند؛ تأیید دستی نهایی Undo/Redo در WO-004 باقی است.
 2. مرجع میان‌برهای فعال به‌صورت منبع‌محور در `CODEMIRROR-KEYBOARD-SHORTCUTS.md` ثبت شده است؛ بررسی دستی روی سیستم‌عامل‌ها جدا از تأیید سورس است.
-3. شکاف اصلی P1 اکنون Diagnostics واقعی و سپس Lint آفلاین HTML/CSS/JavaScript است.
+3. Syntax Diagnostics پایه برای هر سه زبان پیاده‌سازی شده است؛ شکاف بعدی، قواعد Style/Best Practice در Lint آفلاین HTML/CSS/JavaScript است.
 4. پس از تثبیت Diagnostics/Lint، Format Document به‌صورت صریح و آفلاین اجرا شود.
 5. سپس Completion و Snippetهای اختصاصی پروژه ارزیابی شوند.
 6. تنظیمات Editor و قابلیت‌های پیشرفته در مراحل بعدی قرار دارند.
 
-**پیشنهاد نهایی:** P0 از نظر پیاده‌سازی عمدتاً انجام شده و مرجع میان‌برها ثبت شده است؛ پس از تأیید دستی WO-004، کار بعدی باید Diagnostics پایه (P1) باشد و سپس Lint و Formatting دنبال شوند. در تمام مراحل، ظاهر و چیدمان فعلی Alfa-Code و سازگاری آفلاین نسخه Standalone باید حفظ شوند.
+**پیشنهاد نهایی:** P0 از نظر پیاده‌سازی عمدتاً انجام شده و مرجع میان‌برها ثبت شده است؛ Syntax Diagnostics پایه نیز پیاده‌سازی شده و پس از تأیید دستی WO-004 و بررسی دستی میان‌برها، کار بعدی Lint آفلاین است؛ سپس Formatting و Completion/Snippets دنبال می‌شوند. در تمام مراحل، ظاهر و چیدمان فعلی Alfa-Code و سازگاری آفلاین نسخه Standalone باید حفظ شوند.
 
 
 ## 13. مرجع میان‌برهای صفحه‌کلید
