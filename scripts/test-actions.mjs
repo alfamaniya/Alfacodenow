@@ -50,6 +50,29 @@ assert.equal(undo(htmlEmmetView), true);
 assert.equal(htmlEmmetView.state.doc.toString(), htmlAbbreviation,
   "One Undo must restore the exact HTML abbreviation.");
 
+const htmlStructureAbbreviation = "main#app.container>h1.title+p.note";
+const htmlStructureView = makeEmmetView("html", htmlStructureAbbreviation);
+assert.equal(createEmmetExpansionCommand("html")({
+  state: htmlStructureView.state,
+  dispatch: transaction => htmlStructureView.dispatch(transaction)
+}), true);
+assert.match(htmlStructureView.state.doc.toString(), /id="app"/);
+assert.match(htmlStructureView.state.doc.toString(), /class="container"/);
+assert.match(htmlStructureView.state.doc.toString(), /<h1 class="title"><\\/h1>/);
+assert.match(htmlStructureView.state.doc.toString(), /<p class="note"><\\/p>/);
+
+const emmetSnippetView = makeEmmetView("html", "a");
+assert.equal(createEmmetExpansionCommand("html")({
+  state: emmetSnippetView.state,
+  dispatch: transaction => emmetSnippetView.dispatch(transaction)
+}), true);
+assert.ok(hasNextSnippetField(emmetSnippetView.state),
+  "Emmet-generated fields must use CodeMirror snippet navigation when the expansion includes placeholders.");
+const emmetFirstField = emmetSnippetView.state.selection.main.head;
+assert.equal(nextSnippetField(emmetSnippetView), true);
+assert.notEqual(emmetSnippetView.state.selection.main.head, emmetFirstField,
+  "Tab placeholder navigation must remain available after Emmet expansion.");
+
 const cssAbbreviation = ".card {\n  m10\n}";
 const cssEmmetView = makeEmmetView("css", cssAbbreviation, cssAbbreviation.indexOf("m10") + 3);
 assert.equal(createEmmetExpansionCommand("css")({
