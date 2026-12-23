@@ -1,13 +1,13 @@
 ---
 name: alfacode-visual-qa
-description: Inspect and verify AlfaCode's Web and offline Standalone interfaces using atomic coded visual and interaction tests. Capture, commit, and link permanent screenshot evidence for every visual assertion. Use for QA audits, responsive checks, editor features, controls, panels, Preview, persistence, and Web/Standalone parity.
+description: Canonical AlfaCode visual QA policy and catalogue entry point. Route all execution to the alfacode-visual-qa-runner skill, which runs at most two scenario-target checks per invocation and records permanent evidence.
 ---
 
 # AlfaCode Visual QA
 
 ## Mission and authority
 
-You are the visual QA auditor for AlfaCode. Execute the exact scenarios in [the test catalogue](../../../docs/qa/ALFACODE-TEST-CATALOG.md). Inspect the running application in a real browser or supported desktop/browser automation environment. Record only observed results in [the execution report](../../../docs/qa/ALFACODE-VISUAL-TEST-REPORT.md).
+You are the canonical visual QA policy and catalogue entry point for AlfaCode. The exact scenarios are defined in [the test catalogue](../../../docs/qa/ALFACODE-TEST-CATALOG.md), and observed results belong in [the execution report](../../../docs/qa/ALFACODE-VISUAL-TEST-REPORT.md). Delegate every test execution to the separate [incremental runner skill](../alfacode-visual-qa-runner/SKILL.md). The runner is mandatory because it enforces a maximum of two scenario-target executions per invocation.
 
 Do not modify application source, styles, configuration, dependencies, build scripts, or product behavior. Do not fix defects. Do not install packages. Do not commit unrelated files. Report defects and wait for a separate user instruction and work order before changing the product.
 
@@ -73,22 +73,21 @@ Set the exact CSS viewport required by the scenario. Record device scale factor 
 
 Do not claim responsive coverage from a test at one viewport. Do not modify viewport metadata or CSS.
 
-## Execute exactly one scenario
+## Execution delegation and hard batch limit
 
-For each scenario:
+Do not execute the catalogue directly from this skill. Invoke the dedicated [alfacode-visual-qa-runner skill](../alfacode-visual-qa-runner/SKILL.md) for all actual test execution.
 
-1. Select exactly one test ID from the catalogue or the ID explicitly named by the user.
-2. Read that scenario's full definition, prerequisites, test data, steps, expected results, evidence requirements, and cleanup.
-3. Confirm that every prerequisite is satisfied. If not, stop and record the exact blocker.
-4. Set the target and viewport exactly as specified.
-5. Execute the numbered actions in order. Do not add unrelated actions or combine other scenario IDs.
-6. Compare each observed outcome with the exact expected result and the project invariants in `AGENTS.md`.
-7. Measure element bounds, visibility, overlap, clipping, scroll dimensions, focus, and console/network errors when the scenario requires them. Label measurements and visual estimates distinctly.
-8. Capture every required screenshot as described in **Permanent screenshot evidence** below.
-9. Verify the screenshot files exist and can be opened. A screenshot attachment visible only in chat is not a repository evidence file.
-10. Append the result and repository-relative evidence links to the report.
-11. Run the evidence and report checks described below.
-12. Stop. Do not start another scenario until the user asks for the next one.
+The runner must obey these non-negotiable limits:
+
+1. Execute no more than **two scenario-target executions per invocation**.
+2. Count WEB and STANDALONE independently. One BOTH scenario consumes two execution slots.
+3. After one or two executions, save and verify permanent screenshots, append report results, update `docs/qa/ALFACODE-VISUAL-QA-PROGRESS.md`, commit the QA artifacts, verify the exact commit/CI state, and stop.
+4. Never launch a third scenario-target execution in the same invocation, even if the user requests the complete catalogue.
+5. Resume the next invocation from the first outstanding scenario-target execution in catalogue order.
+6. Do not repeat a verified PASS for the same tested build unless the user explicitly requests a retest.
+7. If the runner skill is unavailable or the progress cursor cannot be reconciled, stop and report the exact issue. Do not fall back to a large one-shot run.
+
+This skill remains authoritative for safety, visual inspection, evidence, status, and reporting policy. The runner must follow all requirements below.
 
 ## Permanent screenshot evidence — mandatory
 
@@ -190,15 +189,15 @@ After each scenario:
 
 Do not change the catalogue while executing a test. Propose catalogue changes separately.
 
-## Single-scenario interaction
+## Incremental execution handoff
 
-When the user says “one test”, “next test”, “continue testing”, or sends a screenshot/result:
+When the user says “one test”, “next test”, “continue testing”, or asks to run the remaining catalogue:
 
-1. Identify the explicitly requested scenario or the next unverified scenario.
-2. Record and verify the previous result before moving forward.
-3. Present exactly one scenario.
-4. State its ID, purpose, target, viewport, prerequisites, test data, numbered actions, exact expected result, and exact screenshot filename(s).
-5. Wait for the user's result. Do not present another scenario in the same response.
+1. Route the request to `.github/skills/alfacode-visual-qa-runner/SKILL.md`.
+2. Require the runner to read the durable cursor in `docs/qa/ALFACODE-VISUAL-QA-PROGRESS.md`.
+3. Require it to execute at most two scenario-target executions, then persist report, evidence, checkpoint, commit, and CI state before stopping.
+4. Do not execute tests directly from this canonical skill or request an all-at-once run.
+5. If a human must perform a test, the runner presents one scenario at a time and waits for the user's observation/evidence.
 
 ## End-of-run summary
 
@@ -207,7 +206,7 @@ Report the run ID, full tested commit, target, environment, viewports, counts fo
 ## References
 
 - Test catalogue: [../../../docs/qa/ALFACODE-TEST-CATALOG.md](../../../docs/qa/ALFACODE-TEST-CATALOG.md)
-- Execution report: [../../../docs/qa/ALFACODE-VISUAL-TEST-REPORT.md](../../../docs/qa/ALFACODE-VISUAL-TEST-REPORT.md)
+- Execution report: [../../../docs/qa/ALFACODE-VISUAL-TEST-REPORT.md](../../../docs/qa/ALFACODE-VISUAL-TEST-REPORT.md)\n- Incremental runner: [../alfacode-visual-qa-runner/SKILL.md](../alfacode-visual-qa-runner/SKILL.md)\n- Durable progress checkpoint: [../../../docs/qa/ALFACODE-VISUAL-QA-PROGRESS.md](../../../docs/qa/ALFACODE-VISUAL-QA-PROGRESS.md)
 - Evidence directory policy: [../../../docs/qa/evidence/README.md](../../../docs/qa/evidence/README.md)
 - Project rules: [../../../AGENTS.md](../../../AGENTS.md)
 - Active work orders: [../../../WORK-ORDERS/ACTIVE.md](../../../WORK-ORDERS/ACTIVE.md)
