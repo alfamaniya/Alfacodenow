@@ -210,3 +210,82 @@ _No execution runs preceded the run recorded below. The initial skill/catalogue 
 ## Evidence policy activation note — 2026-12-23
 
 The permanent screenshot evidence requirement became mandatory after the historical run below was recorded. Its screenshot reference is a temporary VS Code session attachment URI, not a file committed in this repository. Preserve that historical record as written, but do not treat that URI as permanent repository evidence or use it to satisfy the new evidence requirement. Any retest must create a new run ID, save PNG files under `docs/qa/evidence/<RUN-ID>/<TARGET>/`, verify the files, and link them in that new run. Do not retroactively change the historical run's status or evidence.
+
+---
+
+# Run: 20261223-1619-BOTH-7ed3cc4
+
+## 1. Run metadata
+
+| Field | Value |
+|---|---|
+| Run ID | 20261223-1619-BOTH-7ed3cc4 |
+| Start date/time and timezone | 2026-12-23 16:19:32 +03:30 |
+| Operator | Copilot agent |
+| Repository | alfamaniya/Alfacodenow |
+| Branch | `main` |
+| Exact commit SHA | `7ed3cc4cbb27c191fb930747a026051915a31dac` |
+| Working tree | Clean before this run; only this run's evidence directory is currently untracked |
+| Catalogue version | 1.0 |
+| Target | BOTH, run independently per target |
+| Build identity/version | WEB and STANDALONE both display `v1.0.0 · build 402 · 2026-12-23 12:42 UTC`. WEB `index.html` SHA-256 `7ABE86A6B11CB658D95703AC6F2E4327EA67FCE7C662ACDD2592B188A59F6B3C`; `assets/app.js` `5186A6A2A6ED3463BC148962244FC21B1B2E1AD90780E32FC4F083C5AFFFBE31`; `assets/app.css` `844B0EEE8AEF712600872D05AB4F14EBF56820F9C298FF78F35E17CFE7F61C7A`; `dist/Alfa-Code-standalone.html` `526034C943A9F3CC3C7C69D1545C3BF8777A4FE2A04CDAD0ABC9694277807123` |
+| Operating system/version | Microsoft Windows 11 Home 10.0.26300, 64-bit |
+| Browser/version | Chrome 150.0.7871.250 (Electron 43.7.7); VS Code 1.142.0; Playwright 1.142.0 |
+| Viewport CSS pixels | 1440 × 900 for both SHELL-001 executions |
+| Device scale factor | 1.0 (`window.devicePixelRatio` 1.0000000149) |
+| Browser zoom | 100% (`visualViewport.scale` 1) |
+| Network state | WEB: local `file://`; external requests not monitored. STANDALONE: Playwright BrowserContext `offline=true`; no external requests observed |
+| Automation capability | Integrated browser with isolated Playwright BrowserContext, role-based UI checks, console/page-error/request listeners, and direct PNG file saving |
+| Evidence directory | `docs/qa/evidence/20261223-1619-BOTH-7ed3cc4/{WEB,STANDALONE}/` |
+| Applicable work orders | WO-004, WO-005, WO-008, WO-009, WO-010, WO-011, WO-012 (all reviewed; existing statuses preserved) |
+| Applicable scenario count | Current catalogue contains 195 IDs: 184 BOTH, 1 WEB-only, 10 STANDALONE-only; 379 independent target executions |
+| CI for tested commit | Pages build and deployment run [51334909462](https://github.com/alfamaniya/Alfacodenow/actions/runs/51334909462), completed `success` for this exact SHA. No Build validation run was returned for this SHA |
+| Notes | All six screenshots are valid PNGs, 1800 × 1125 pixels as returned for a 1440 × 900 CSS viewport, and were reopened from disk. SHELL-001 used full-page captures; SHELL-002 and SHELL-003 used viewport captures. |
+
+## 2. Run summary — in progress
+
+| Status | Count |
+|---|---:|
+| PASS | 6 |
+| FAIL | 0 |
+| BLOCKED | 0 |
+| NOT RUN | 373 |
+| NEEDS HUMAN REVIEW | 0 |
+| **Total applicable target executions** | **379** |
+
+- **Scenario IDs attempted:** SHELL-001, SHELL-002, and SHELL-003 (each executed independently on WEB and STANDALONE)
+- **Scenario IDs not run:** 373 target executions remain in the 195-ID catalogue; queued for this run, not omitted from the run scope.
+- **Defects found:** none observed in SHELL-001 through SHELL-003.
+- **Blockers:** none identified so far.
+- **Human reviews required:** none identified so far.
+
+## 3. Scenario results
+
+| Test ID | Target | Viewport | Status | Expected result | Actual result | Evidence reference | Defect / follow-up |
+|---|---|---|---|---|---|---|---|
+| SHELL-001 | WEB | 1440 × 900 | PASS | App UI appears; no blank document or fatal startup overlay. | Opened the checkout's `index.html` in a fresh Playwright context. Title `Alfa-Code Layout`, main region, HTML tab/editor, and rendered Preview heading `Hello, Alfa-Code!` were visible. No fatal startup overlay, console errors, or uncaught page errors. | [SHELL-001 WEB final](evidence/20261223-1619-BOTH-7ed3cc4/WEB/SHELL-001-1440x900-final.png) | None observed. |
+| SHELL-001 | STANDALONE | 1440 × 900 | PASS | App UI appears; no blank document or fatal startup overlay. | Opened this checkout's `dist/Alfa-Code-standalone.html` in a fresh offline Playwright context. Title `Alfa-Code Layout`, main region, and HTML tab were visible. No fatal startup overlay, external requests, console errors, or uncaught page errors. | [SHELL-001 STANDALONE final](evidence/20261223-1619-BOTH-7ed3cc4/STANDALONE/SHELL-001-1440x900-final.png) | None observed. |
+| SHELL-002 | WEB | 1440 × 900 | PASS | Header remains visible at the top of the editor view at scroll origin. | In a fresh Playwright context, scrolled to `scrollY=0`. Header was visible with measured bounds `{x: 0, y: 0, width: 1440, height: 60}`. | [SHELL-002 WEB top](evidence/20261223-1619-BOTH-7ed3cc4/WEB/SHELL-002-1440x900-top.png) | None observed. |
+| SHELL-002 | STANDALONE | 1440 × 900 | PASS | Header remains visible at the top of the editor view at scroll origin. | In a fresh Playwright context, scrolled to `scrollY=0`. Header was visible with measured bounds `{x: 0, y: 0, width: 1440, height: 60}`. | [SHELL-002 STANDALONE top](evidence/20261223-1619-BOTH-7ed3cc4/STANDALONE/SHELL-002-1440x900-top.png) | None observed. |
+| SHELL-003 | WEB | 1440 × 900 | PASS | Footer remains visible at the bottom of the editor view. | In a fresh Playwright context at the default scroll origin, footer was visible with bounds `{x: 0, y: 844, width: 1440, height: 56}`; its bottom edge was within the 900 px viewport. | [SHELL-003 WEB bottom](evidence/20261223-1619-BOTH-7ed3cc4/WEB/SHELL-003-1440x900-bottom.png) | None observed. |
+| SHELL-003 | STANDALONE | 1440 × 900 | PASS | Footer remains visible at the bottom of the editor view. | In a fresh Playwright context at the default scroll origin, footer was visible with bounds `{x: 0, y: 844, width: 1440, height: 56}`; its bottom edge was within the 900 px viewport. | [SHELL-003 STANDALONE bottom](evidence/20261223-1619-BOTH-7ed3cc4/STANDALONE/SHELL-003-1440x900-bottom.png) | None observed. |
+
+## 4. Defect register
+
+| Defect ID | Test ID | Severity | Target | Short description | Evidence | Reproducible | Follow-up status |
+|---|---|---|---|---|---|---|---|
+| None | SHELL-001, SHELL-002, SHELL-003 | N/A | BOTH | No defect observed in completed scenarios on either target. | Six permanent PNG links in the scenario rows | N/A | None |
+
+## 5. Blockers and limitations
+
+| Test ID / domain | Status | Exact reason | What is required to continue |
+|---|---|---|---|
+| Remaining target executions | NOT RUN | Execution is in progress; 373 of 379 target executions have not yet been attempted. | Continue in catalogue order, with independent WEB/STANDALONE runs where applicable. |
+| WEB network monitoring | NOT RUN | External requests were not separately monitored for this WEB-only startup scenario. | Capture request events for scenarios that require network assertions. |
+
+## 6. Run conclusion — in progress
+
+- **Verified conclusions:** SHELL-001, SHELL-002, and SHELL-003 passed independently on WEB and STANDALONE at commit `7ed3cc4cbb27c191fb930747a026051915a31dac`. Standalone SHELL-001 was opened with external network disabled.
+- **Unverified areas:** 373 target executions remain; no cross-target conclusion is inferred from one target's result.
+- **Does this run prove complete application coverage?** No. Six of 379 target executions have been completed.
+- **Next single scenario:** SHELL-004 — WEB.
