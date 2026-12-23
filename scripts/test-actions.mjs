@@ -8,7 +8,7 @@ import { collectParserDiagnostics } from "../src/editors/codemirror/diagnostics.
 import { collectStyleDiagnostics } from "../src/editors/codemirror/style-diagnostics.mjs";
 import { EditorState, EditorSelection } from "@codemirror/state";
 import { EditorView } from "codemirror";
-import { indentUnit } from "@codemirror/language";
+import { indentUnit, syntaxTree } from "@codemirror/language";
 import { DEFAULT_EDITOR_SETTINGS, normalizeEditorSettings, createEditorSettingsCompartments, editorSettingsEffects } from "../src/editors/codemirror/editor-settings.mjs";
 import { history, undo, undoDepth } from "@codemirror/commands";
 import { formatDocument, formatDocumentText } from "../src/editors/codemirror/formatter.mjs";
@@ -71,7 +71,10 @@ for (const [language, source, cursor] of [
     state: view.state,
     dispatch: transaction => view.dispatch(transaction)
   });
-  assert.equal(changed, false, "Emmet must not expand inside comments, strings, HTML attributes, or embedded JavaScript.");
+  const names = [];
+  let node = syntaxTree(view.state).resolveInner(cursor, -1);
+  while (node) { names.push(node.name); node = node.parent; }
+  assert.equal(changed, false, "Emmet must not expand in restricted context: " + JSON.stringify({ language, source, names }));
   assert.equal(view.state.doc.toString(), source);
 }
 
