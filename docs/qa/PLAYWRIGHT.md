@@ -140,3 +140,12 @@ A failing Playwright test fails the workflow. Documentation-only changes do not 
 - **Standalone reports external requests:** inspect the recorded request URLs; do not whitelist an external runtime dependency without checking the offline requirement.
 - **Responsive test fails:** inspect its viewport screenshot and measured document width. Do not change application layout merely to silence a test without a separately authorized product change.
 - **Visual difference:** inspect the screenshot, trace, and current build first. Do not update a baseline simply to silence a failure.
+
+
+## Latest verified execution
+
+- Playwright E2E run [#9](https://github.com/alfamaniya/Alfacodenow/actions/runs/51415089429), source commit [252feb313f7efc87981d8190742f630860be1800](https://github.com/alfamaniya/Alfacodenow/commit/252feb313f7efc87981d8190742f630860be1800): **32 passed, 0 failed** — 16 shared scenarios on Web Chromium and 16 on Standalone Chromium.
+- Build validation [#495](https://github.com/alfamaniya/Alfacodenow/actions/runs/51415089518) on the same source commit: npm ci, modular/Standalone build, and scripts/test-actions.mjs all succeeded.
+- Artifact [playwright-e2e-9](https://github.com/alfamaniya/Alfacodenow/actions/runs/51415089429/artifacts/17696323487), ID `17696323487`: HTML report, responsive screenshots, and Playwright traces; 14-day retention.
+- The browser suite covers tabs, buffer synchronization, Undo/Redo including coordinated Reset, Search, HTML/CSS/JS formatting, Preview, theme persistence, reload persistence, and the four documented viewport sizes on both targets.
+- These results verify the automated functional suite. They do **not** approve screenshot baselines or mark permanent Visual QA catalogue scenarios PASS; human review and permanent evidence registration remain pending.
