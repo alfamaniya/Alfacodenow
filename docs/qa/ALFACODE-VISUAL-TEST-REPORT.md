@@ -3,7 +3,7 @@
 **Historical origin:** WO-012/WO-013; the two Copilot Visual QA skills and their incremental runner were retired at the user's direction. Historical run entries remain intact.  
 **Current QA guide:** [Testing & QA](../sections/09-TESTING-AND-QA.fa.md)  
 **Catalogue:** [ALFACODE-TEST-CATALOG.md](./ALFACODE-TEST-CATALOG.md)  
-**Report policy:** Append-only. Never delete or overwrite a previous run. Every visual PASS requires permanent PNG evidence committed under `docs/qa/evidence/<RUN-ID>/<TARGET>/` and linked below.
+**Report policy:** Append-only. Never delete or overwrite a previous run. Every visual PASS requires permanent PNG evidence committed under `docs/qa/evidence/<RUN-ID>/<TARGET>/` and linked below. **WO-021 link audit:** seven legacy PNG destinations from run 20261223-1730-BOTH-3de8e4d are absent from the current Git tree; historical rows are intentionally unchanged and must not be treated as verified evidence until original files are recovered or scenarios are rerun.
 
 ## How to use this report
 
