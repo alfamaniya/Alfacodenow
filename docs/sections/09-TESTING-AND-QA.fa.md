@@ -64,7 +64,7 @@ Pixel comparison به‌تنهایی Usability، Accessibility یا رفتار �
 
 فایل docs/qa/ALFACODE-TEST-CATALOG.md کاتالوگ تفصیلی سناریوها و شناسه‌های پایدار است؛ 195 تعریف سناریو و 379 اجرای هدف مستقل در آخرین Snapshot گزارش‌شده دارد. آخرین Checkpoint تاریخی Runner بازنشسته 50 PASS و 329 NOT RUN ثبت کرده بود؛ این اعداد فقط وضعیت تاریخی همان Build هستند و Cursor آن اکنون مرجع اجرای جاری نیست. این فایل به‌عنوان داده مرجع Scenario ID نگهداری می‌شود، نه راهنمای اصلی روش تست.
 
-گزارش docs/qa/ALFACODE-VISUAL-TEST-REPORT.md Append-only است و تاریخچه Runها و شواهد را حفظ می‌کند. آن را بازنویسی یا حذف نکن. Progress checkpoint قدیمی در docs/qa/ALFACODE-VISUAL-QA-PROGRESS.md مربوط به فرایند Copilot Visual QA بازنشسته‌شده است؛ شمارنده و Cursor آن نباید به‌عنوان وضعیت جاری تلقی شود.
+گزارش docs/qa/ALFACODE-VISUAL-TEST-REPORT.md Append-only است و تاریخچه Runها و شواهد را حفظ می‌کند. آن را بازنویسی یا حذف نکن. ممیزی لینک‌ها در WO-021 هفت ارجاع PNG قدیمی را یافت که فایل مقصدشان در Git tree فعلی وجود ندارد: Standalone/TAB-001، WEB/TAB-003، Standalone/TAB-003، WEB و Standalone برای TAB-004 و WEB و Standalone برای TAB-005 از Run قدیمی 20261223-1730-BOTH-3de8e4d. سطرهای تاریخی گزارش دست‌کاری نمی‌شوند و این تصاویر نباید از نو ساخته یا PASS فرض شوند؛ بازسازی آن‌ها فقط با شواهد اصلی یا اجرای مجدد مجاز است. Progress checkpoint قدیمی در docs/qa/ALFACODE-VISUAL-QA-PROGRESS.md مربوط به فرایند Copilot Visual QA بازنشسته‌شده است؛ شمارنده و Cursor آن نباید به‌عنوان وضعیت جاری تلقی شود.
 
 دو Skill قدیمی Copilot Visual QA طبق درخواست کاربر و WO-012/WO-013 لغو و حذف شده‌اند. آن‌ها دوباره ساخته نشوند. Playwright مستقل است و به Skillهای Copilot وابستگی ندارد.
 
