@@ -12,6 +12,7 @@ import { formatDocument as formatDocumentOperation } from "./formatter.mjs";
 import { htmlCompletionExtension } from "./completions/html.mjs";
 import { cssCompletionExtension } from "./completions/css.mjs";
 import { javascriptCompletionExtension } from "./completions/javascript.mjs";
+import { createEmmetExtensions } from "./emmet.mjs";
 import {
   DEFAULT_EDITOR_SETTINGS,
   normalizeEditorSettings,
@@ -20,8 +21,8 @@ import {
 } from "./editor-settings.mjs";
 
 const languages = {
-  html: [html(), htmlCompletionExtension],
-  css: [css(), cssCompletionExtension],
+  html: [html(), htmlCompletionExtension, ...createEmmetExtensions("html")],
+  css: [css(), cssCompletionExtension, ...createEmmetExtensions("css")],
   js: [javascript(), javascriptCompletionExtension]
 };
 
