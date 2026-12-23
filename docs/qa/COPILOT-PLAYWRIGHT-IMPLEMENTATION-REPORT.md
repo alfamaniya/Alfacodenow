@@ -47,3 +47,13 @@ Reviewed screenshot baselines and their controlled update process are not yet co
 Playwright is a new test platform and is intentionally retained for continued development. Its package dependency, lockfile, configuration, server, tests, workflow, regression checks, documentation, and Visual QA integration must not be removed as VS Code cleanup.
 
 The repository inspection for WO-016 found no dedicated `.vscode/` directory or paths named for VS Code. Existing Visual QA skills, catalogue, report, and evidence are project QA assets and are preserved. This report is the single consolidated Copilot implementation report; `docs/qa/PLAYWRIGHT.md` remains the operational setup guide, not a second implementation report.
+
+
+## Copilot skill retirement
+
+On 2026-12-23, at the user's direction, the two Copilot skills that had been used to drive the Visual QA catalogue were removed from `.github/skills/`:
+
+- `.github/skills/alfacode-visual-qa/SKILL.md`
+- `.github/skills/alfacode-visual-qa-runner/SKILL.md`
+
+Their historical work-order records remain in `WORK-ORDERS/`. The Visual QA catalogue, append-only test report, progress checkpoint, evidence, and all Playwright implementation files remain in the repository. The Playwright infrastructure is retained for continued development.
