@@ -49,6 +49,17 @@
   --c-editor-light-border: #d1d5db;
   --c-editor-light-active: #f3f4f6;
   --c-editor-light-selection: #bfdbfe;
+  --c-editor-light-syntax-text: #1f2937;
+  --c-editor-light-syntax-tag: #166534;
+  --c-editor-light-syntax-delimiter: #374151;
+  --c-editor-light-syntax-attribute: #6b21a8;
+  --c-editor-light-syntax-string: #9f1239;
+  --c-editor-light-syntax-comment: #475569;
+  --c-editor-light-syntax-property: #1d4ed8;
+  --c-editor-light-syntax-selector: #0f766e;
+  --c-editor-light-syntax-keyword: #7e22ce;
+  --c-editor-light-syntax-number: #92400e;
+  --c-editor-light-syntax-type: #115e59;
 }
 
 html[data-theme="dark"] {
