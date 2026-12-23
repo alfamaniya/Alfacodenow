@@ -46,3 +46,33 @@ All project UI colors and color-derived shadows are defined in `src/styles/token
 The application release version is maintained in `package.json`. GitHub Actions adds its automatically increasing workflow run number and the UTC build timestamp to the header and document metadata.
 
 Each generated CSS and JavaScript asset receives its own short SHA-256 content hash in the URL (for example, `assets/app.js?v=<content-hash>`). A URL changes only when that asset's contents change, so unchanged assets remain browser-cacheable. The standalone HTML build embeds all CSS and JavaScript and remains fully usable offline without versioned external asset requests.
+
+
+## Playwright end-to-end tests
+
+Playwright runs isolated Chromium browser tests against both the modular Web build and the generated offline Standalone HTML. It is a development-only dependency and is not included in either application bundle.
+
+Install project dependencies and the Chromium browser once:
+
+```bash
+npm ci
+npx playwright install chromium
+```
+
+Build both application targets before running browser tests:
+
+```bash
+node scripts/build.mjs --once
+```
+
+Run both targets, or select one:
+
+```bash
+npm run test:e2e
+npm run test:e2e:web
+npm run test:e2e:standalone
+```
+
+The Web target is served locally at `http://127.0.0.1:4173/`; the Standalone target is served from the generated `dist/Alfa-Code-standalone.html` at `/standalone.html`. The test server binds only to localhost and serves only the app entry, generated assets, and Standalone artifact.
+
+Playwright reports are written to `playwright-report/`; screenshots and traces are written to `test-results/playwright/`. CI uploads these outputs as a workflow artifact. Initial smoke tests are infrastructure checks and do not automatically mark Visual QA catalogue scenarios as PASS or replace the permanent evidence rules in WO-012/WO-013. Screenshot baselines must be reviewed before being added or updated.
