@@ -43,18 +43,18 @@ var AlfaCodeCodeMirror = (() => {
     for (let i2 = 0, n = 0; i2 < numbers.length; i2++)
       (i2 % 2 ? rangeTo : rangeFrom).push(n = n + numbers[i2]);
   })();
-  function isExtendingChar(code2) {
-    if (code2 < 768) return false;
+  function isExtendingChar(code3) {
+    if (code3 < 768) return false;
     for (let from = 0, to5 = rangeFrom.length; ; ) {
       let mid = from + to5 >> 1;
-      if (code2 < rangeFrom[mid]) to5 = mid;
-      else if (code2 >= rangeTo[mid]) from = mid + 1;
+      if (code3 < rangeFrom[mid]) to5 = mid;
+      else if (code3 >= rangeTo[mid]) from = mid + 1;
       else return true;
       if (from == to5) return false;
     }
   }
-  function isRegionalIndicator(code2) {
-    return code2 >= 127462 && code2 <= 127487;
+  function isRegionalIndicator(code3) {
+    return code3 >= 127462 && code3 <= 127487;
   }
   var ZWJ = 8205;
   function findClusterBreak(str, pos, forward = true, includeExtending = true) {
@@ -66,11 +66,11 @@ var AlfaCodeCodeMirror = (() => {
     let prev = codePointAt(str, pos);
     pos += codePointSize(prev);
     while (pos < str.length) {
-      let next = codePointAt(str, pos);
-      if (prev == ZWJ || next == ZWJ || includeExtending && isExtendingChar(next)) {
-        pos += codePointSize(next);
-        prev = next;
-      } else if (isRegionalIndicator(next)) {
+      let next2 = codePointAt(str, pos);
+      if (prev == ZWJ || next2 == ZWJ || includeExtending && isExtendingChar(next2)) {
+        pos += codePointSize(next2);
+        prev = next2;
+      } else if (isRegionalIndicator(next2)) {
         let countBefore = 0, i2 = pos - 2;
         while (i2 >= 0 && isRegionalIndicator(codePointAt(str, i2))) {
           countBefore++;
@@ -105,8 +105,8 @@ var AlfaCodeCodeMirror = (() => {
   function surrogateHigh(ch) {
     return ch >= 55296 && ch < 56320;
   }
-  function codePointSize(code2) {
-    return code2 < 65536 ? 1 : 2;
+  function codePointSize(code3) {
+    return code3 < 65536 ? 1 : 2;
   }
 
   // node_modules/@codemirror/state/dist/index.js
@@ -130,7 +130,7 @@ var AlfaCodeCodeMirror = (() => {
     /**
     Replace a range of the text with the given content.
     */
-    replace(from, to5, text) {
+    replace(from, to5, text2) {
       [from, to5] = clip(this, from, to5);
       let parts = [];
       this.decompose(
@@ -140,10 +140,10 @@ var AlfaCodeCodeMirror = (() => {
         2
         /* Open.To */
       );
-      if (text.length)
-        text.decompose(
+      if (text2.length)
+        text2.decompose(
           0,
-          text.length,
+          text2.length,
           parts,
           1 | 2
           /* Open.To */
@@ -155,7 +155,7 @@ var AlfaCodeCodeMirror = (() => {
         1
         /* Open.From */
       );
-      return TextNode.from(parts, this.length - (to5 - from) + text.length);
+      return TextNode.from(parts, this.length - (to5 - from) + text2.length);
     }
     /**
     Append another document to this one.
@@ -251,18 +251,18 @@ var AlfaCodeCodeMirror = (() => {
     /**
     Create a `Text` instance for the given array of lines.
     */
-    static of(text) {
-      if (text.length == 0)
+    static of(text2) {
+      if (text2.length == 0)
         throw new RangeError("A document must have at least one line");
-      if (text.length == 1 && !text[0])
+      if (text2.length == 1 && !text2[0])
         return _Text.empty;
-      return text.length <= 32 ? new TextLeaf(text) : TextNode.from(TextLeaf.split(text, []));
+      return text2.length <= 32 ? new TextLeaf(text2) : TextNode.from(TextLeaf.split(text2, []));
     }
   };
   var TextLeaf = class _TextLeaf extends Text {
-    constructor(text, length = textLength(text)) {
+    constructor(text2, length = textLength(text2)) {
       super();
-      this.text = text;
+      this.text = text2;
       this.length = length;
     }
     get lines() {
@@ -281,26 +281,26 @@ var AlfaCodeCodeMirror = (() => {
       }
     }
     decompose(from, to5, target, open) {
-      let text = from <= 0 && to5 >= this.length ? this : new _TextLeaf(sliceText(this.text, from, to5), Math.min(to5, this.length) - Math.max(0, from));
+      let text2 = from <= 0 && to5 >= this.length ? this : new _TextLeaf(sliceText(this.text, from, to5), Math.min(to5, this.length) - Math.max(0, from));
       if (open & 1) {
         let prev = target.pop();
-        let joined = appendText(text.text, prev.text.slice(), 0, text.length);
+        let joined = appendText(text2.text, prev.text.slice(), 0, text2.length);
         if (joined.length <= 32) {
-          target.push(new _TextLeaf(joined, prev.length + text.length));
+          target.push(new _TextLeaf(joined, prev.length + text2.length));
         } else {
           let mid = joined.length >> 1;
           target.push(new _TextLeaf(joined.slice(0, mid)), new _TextLeaf(joined.slice(mid)));
         }
       } else {
-        target.push(text);
+        target.push(text2);
       }
     }
-    replace(from, to5, text) {
-      if (!(text instanceof _TextLeaf))
-        return super.replace(from, to5, text);
+    replace(from, to5, text2) {
+      if (!(text2 instanceof _TextLeaf))
+        return super.replace(from, to5, text2);
       [from, to5] = clip(this, from, to5);
-      let lines = appendText(this.text, appendText(text.text, sliceText(this.text, 0, from)), to5);
-      let newLen = this.length + text.length - (to5 - from);
+      let lines = appendText(this.text, appendText(text2.text, sliceText(this.text, 0, from)), to5);
+      let newLen = this.length + text2.length - (to5 - from);
       if (lines.length <= 32)
         return new _TextLeaf(lines, newLen);
       return TextNode.from(_TextLeaf.split(lines, []), newLen);
@@ -325,9 +325,9 @@ var AlfaCodeCodeMirror = (() => {
     scanIdentical() {
       return 0;
     }
-    static split(text, target) {
+    static split(text2, target) {
       let part = [], len = -1;
-      for (let line of text) {
+      for (let line of text2) {
         part.push(line);
         len += line.length + 1;
         if (part.length == 32) {
@@ -372,24 +372,24 @@ var AlfaCodeCodeMirror = (() => {
         pos = end + 1;
       }
     }
-    replace(from, to5, text) {
+    replace(from, to5, text2) {
       [from, to5] = clip(this, from, to5);
-      if (text.lines < this.lines)
+      if (text2.lines < this.lines)
         for (let i2 = 0, pos = 0; i2 < this.children.length; i2++) {
           let child = this.children[i2], end = pos + child.length;
           if (from >= pos && to5 <= end) {
-            let updated = child.replace(from - pos, to5 - pos, text);
+            let updated = child.replace(from - pos, to5 - pos, text2);
             let totalLines = this.lines - child.lines + updated.lines;
             if (updated.lines < totalLines >> 5 - 1 && updated.lines > totalLines >> 5 + 1) {
               let copy = this.children.slice();
               copy[i2] = updated;
-              return new _TextNode(copy, this.length - (to5 - from) + text.length);
+              return new _TextNode(copy, this.length - (to5 - from) + text2.length);
             }
             return super.replace(pos, end, updated);
           }
           pos = end + 1;
         }
-      return super.replace(from, to5, text);
+      return super.replace(from, to5, text2);
     }
     sliceString(from, to5 = this.length, lineSep = "\n") {
       [from, to5] = clip(this, from, to5);
@@ -439,17 +439,17 @@ var AlfaCodeCodeMirror = (() => {
       ), maxChunk = chunk << 1, minChunk = chunk >> 1;
       let chunked = [], currentLines = 0, currentLen = -1, currentChunk = [];
       function add2(child) {
-        let last2;
+        let last3;
         if (child.lines > maxChunk && child instanceof _TextNode) {
           for (let node of child.children)
             add2(node);
         } else if (child.lines > minChunk && (currentLines > minChunk || !currentLines)) {
           flush();
           chunked.push(child);
-        } else if (child instanceof TextLeaf && currentLines && (last2 = currentChunk[currentChunk.length - 1]) instanceof TextLeaf && child.lines + last2.lines <= 32) {
+        } else if (child instanceof TextLeaf && currentLines && (last3 = currentChunk[currentChunk.length - 1]) instanceof TextLeaf && child.lines + last3.lines <= 32) {
           currentLines += child.lines;
           currentLen += child.length + 1;
-          currentChunk[currentChunk.length - 1] = new TextLeaf(last2.text.concat(child.text), last2.length + 1 + child.length);
+          currentChunk[currentChunk.length - 1] = new TextLeaf(last3.text.concat(child.text), last3.length + 1 + child.length);
         } else {
           if (currentLines + child.lines > chunk)
             flush();
@@ -472,15 +472,15 @@ var AlfaCodeCodeMirror = (() => {
     }
   };
   Text.empty = /* @__PURE__ */ new TextLeaf([""], 0);
-  function textLength(text) {
+  function textLength(text2) {
     let length = -1;
-    for (let line of text)
+    for (let line of text2)
       length += line.length + 1;
     return length;
   }
-  function appendText(text, target, from = 0, to5 = 1e9) {
-    for (let pos = 0, i2 = 0, first = true; i2 < text.length && pos <= to5; i2++) {
-      let line = text[i2], end = pos + line.length;
+  function appendText(text2, target, from = 0, to5 = 1e9) {
+    for (let pos = 0, i2 = 0, first = true; i2 < text2.length && pos <= to5; i2++) {
+      let line = text2[i2], end = pos + line.length;
       if (end >= from) {
         if (end > to5)
           line = line.slice(0, to5 - pos);
@@ -496,36 +496,36 @@ var AlfaCodeCodeMirror = (() => {
     }
     return target;
   }
-  function sliceText(text, from, to5) {
-    return appendText(text, [""], from, to5);
+  function sliceText(text2, from, to5) {
+    return appendText(text2, [""], from, to5);
   }
   var RawTextCursor = class {
-    constructor(text, dir = 1) {
+    constructor(text2, dir = 1) {
       this.dir = dir;
       this.done = false;
       this.lineBreak = false;
       this.value = "";
-      this.nodes = [text];
-      this.offsets = [dir > 0 ? 1 : (text instanceof TextLeaf ? text.text.length : text.children.length) << 1];
+      this.nodes = [text2];
+      this.offsets = [dir > 0 ? 1 : (text2 instanceof TextLeaf ? text2.text.length : text2.children.length) << 1];
     }
     nextInner(skip, dir) {
       this.done = this.lineBreak = false;
       for (; ; ) {
-        let last2 = this.nodes.length - 1;
-        let top2 = this.nodes[last2], offsetValue = this.offsets[last2], offset = offsetValue >> 1;
+        let last3 = this.nodes.length - 1;
+        let top2 = this.nodes[last3], offsetValue = this.offsets[last3], offset = offsetValue >> 1;
         let size = top2 instanceof TextLeaf ? top2.text.length : top2.children.length;
         if (offset == (dir > 0 ? size : 0)) {
-          if (last2 == 0) {
+          if (last3 == 0) {
             this.done = true;
             this.value = "";
             return this;
           }
           if (dir > 0)
-            this.offsets[last2 - 1]++;
+            this.offsets[last3 - 1]++;
           this.nodes.pop();
           this.offsets.pop();
         } else if ((offsetValue & 1) == (dir > 0 ? 0 : 1)) {
-          this.offsets[last2] += dir;
+          this.offsets[last3] += dir;
           if (skip == 0) {
             this.lineBreak = true;
             this.value = "\n";
@@ -533,23 +533,23 @@ var AlfaCodeCodeMirror = (() => {
           }
           skip--;
         } else if (top2 instanceof TextLeaf) {
-          let next = top2.text[offset + (dir < 0 ? -1 : 0)];
-          this.offsets[last2] += dir;
-          if (next.length > Math.max(0, skip)) {
-            this.value = skip == 0 ? next : dir > 0 ? next.slice(skip) : next.slice(0, next.length - skip);
+          let next2 = top2.text[offset + (dir < 0 ? -1 : 0)];
+          this.offsets[last3] += dir;
+          if (next2.length > Math.max(0, skip)) {
+            this.value = skip == 0 ? next2 : dir > 0 ? next2.slice(skip) : next2.slice(0, next2.length - skip);
             return this;
           }
-          skip -= next.length;
+          skip -= next2.length;
         } else {
-          let next = top2.children[offset + (dir < 0 ? -1 : 0)];
-          if (skip > next.length) {
-            skip -= next.length;
-            this.offsets[last2] += dir;
+          let next2 = top2.children[offset + (dir < 0 ? -1 : 0)];
+          if (skip > next2.length) {
+            skip -= next2.length;
+            this.offsets[last3] += dir;
           } else {
             if (dir < 0)
-              this.offsets[last2]--;
-            this.nodes.push(next);
-            this.offsets.push(dir > 0 ? 1 : (next instanceof TextLeaf ? next.text.length : next.children.length) << 1);
+              this.offsets[last3]--;
+            this.nodes.push(next2);
+            this.offsets.push(dir > 0 ? 1 : (next2 instanceof TextLeaf ? next2.text.length : next2.children.length) << 1);
           }
         }
       }
@@ -563,11 +563,11 @@ var AlfaCodeCodeMirror = (() => {
     }
   };
   var PartialTextCursor = class {
-    constructor(text, start, end) {
+    constructor(text2, start, end) {
       this.value = "";
       this.done = false;
-      this.cursor = new RawTextCursor(text, start > end ? -1 : 1);
-      this.pos = start > end ? text.length : 0;
+      this.cursor = new RawTextCursor(text2, start > end ? -1 : 1);
+      this.pos = start > end ? text2.length : 0;
       this.from = Math.min(start, end);
       this.to = Math.max(start, end);
     }
@@ -643,11 +643,11 @@ var AlfaCodeCodeMirror = (() => {
     /**
     @internal
     */
-    constructor(from, to5, number2, text) {
+    constructor(from, to5, number2, text2) {
       this.from = from;
       this.to = to5;
       this.number = number2;
-      this.text = text;
+      this.text = text2;
     }
     /**
     The length of the line (not including any line break after it).
@@ -656,9 +656,9 @@ var AlfaCodeCodeMirror = (() => {
       return this.to - this.from;
     }
   };
-  function clip(text, from, to5) {
-    from = Math.max(0, Math.min(text.length, from));
-    return [from, Math.max(from, Math.min(text.length, to5))];
+  function clip(text2, from, to5) {
+    from = Math.max(0, Math.min(text2.length, from));
+    return [from, Math.max(from, Math.min(text2.length, to5))];
   }
   function findClusterBreak2(str, pos, forward = true, includeExtending = true) {
     return findClusterBreak(str, pos, forward, includeExtending);
@@ -678,14 +678,14 @@ var AlfaCodeCodeMirror = (() => {
       return code0;
     return (code0 - 55296 << 10) + (code1 - 56320) + 65536;
   }
-  function fromCodePoint(code2) {
-    if (code2 <= 65535)
-      return String.fromCharCode(code2);
-    code2 -= 65536;
-    return String.fromCharCode((code2 >> 10) + 55296, (code2 & 1023) + 56320);
+  function fromCodePoint(code3) {
+    if (code3 <= 65535)
+      return String.fromCharCode(code3);
+    code3 -= 65536;
+    return String.fromCharCode((code3 >> 10) + 55296, (code3 & 1023) + 56320);
   }
-  function codePointSize2(code2) {
-    return code2 < 65536 ? 1 : 2;
+  function codePointSize2(code3) {
+    return code3 < 65536 ? 1 : 2;
   }
   var DefaultSplit = /\r\n?|\n/;
   var MapMode = /* @__PURE__ */ (function(MapMode2) {
@@ -876,7 +876,7 @@ var AlfaCodeCodeMirror = (() => {
     apply(doc2) {
       if (this.length != doc2.length)
         throw new RangeError("Applying change set to a document with the wrong length");
-      iterChanges(this, (fromA, toA, fromB, _toB, text) => doc2 = doc2.replace(fromB, fromB + (toA - fromA), text), false);
+      iterChanges(this, (fromA, toA, fromB, _toB, text2) => doc2 = doc2.replace(fromB, fromB + (toA - fromA), text2), false);
       return doc2;
     }
     mapDesc(other, before = false) {
@@ -955,11 +955,11 @@ var AlfaCodeCodeMirror = (() => {
       let resultSections = [], resultInserted = [], filteredSections = [];
       let iter = new SectionIter(this);
       done: for (let i2 = 0, pos = 0; ; ) {
-        let next = i2 == ranges.length ? 1e9 : ranges[i2++];
-        while (pos < next || pos == next && iter.len == 0) {
+        let next2 = i2 == ranges.length ? 1e9 : ranges[i2++];
+        while (pos < next2 || pos == next2 && iter.len == 0) {
           if (iter.done)
             break done;
-          let len = Math.min(iter.len, next - pos);
+          let len = Math.min(iter.len, next2 - pos);
           addSection(filteredSections, len, -1);
           let ins = iter.ins == -1 ? -1 : iter.off == 0 ? iter.ins : 0;
           addSection(resultSections, len, ins);
@@ -1089,14 +1089,14 @@ var AlfaCodeCodeMirror = (() => {
   function addSection(sections, len, ins, forceJoin = false) {
     if (len == 0 && ins <= 0)
       return;
-    let last2 = sections.length - 2;
-    if (last2 >= 0 && ins <= 0 && ins == sections[last2 + 1])
-      sections[last2] += len;
-    else if (last2 >= 0 && len == 0 && sections[last2] == 0)
-      sections[last2 + 1] += ins;
+    let last3 = sections.length - 2;
+    if (last3 >= 0 && ins <= 0 && ins == sections[last3 + 1])
+      sections[last3] += len;
+    else if (last3 >= 0 && len == 0 && sections[last3] == 0)
+      sections[last3 + 1] += ins;
     else if (forceJoin) {
-      sections[last2] += len;
-      sections[last2 + 1] += ins;
+      sections[last3] += len;
+      sections[last3 + 1] += ins;
     } else
       sections.push(len, ins);
   }
@@ -1120,18 +1120,18 @@ var AlfaCodeCodeMirror = (() => {
         posA += len;
         posB += len;
       } else {
-        let endA = posA, endB = posB, text = Text.empty;
+        let endA = posA, endB = posB, text2 = Text.empty;
         for (; ; ) {
           endA += len;
           endB += ins;
           if (ins && inserted)
-            text = text.append(inserted[i2 - 2 >> 1]);
+            text2 = text2.append(inserted[i2 - 2 >> 1]);
           if (individual || i2 == desc.sections.length || desc.sections[i2 + 1] < 0)
             break;
           len = desc.sections[i2++];
           ins = desc.sections[i2++];
         }
-        f(posA, endA, posB, endB, text);
+        f(posA, endA, posB, endB, text2);
         posA = endA;
         posB = endB;
       }
@@ -1548,8 +1548,8 @@ var AlfaCodeCodeMirror = (() => {
     /**
     Define a new facet.
     */
-    static define(config2 = {}) {
-      return new _Facet(config2.combine || ((a2) => a2), config2.compareInput || ((a2, b5) => a2 === b5), config2.compare || (!config2.combine ? sameArray : (a2, b5) => a2 === b5), !!config2.static, config2.enables);
+    static define(config3 = {}) {
+      return new _Facet(config3.combine || ((a2) => a2), config3.compareInput || ((a2, b5) => a2 === b5), config3.compare || (!config3.combine ? sameArray : (a2, b5) => a2 === b5), !!config3.static, config3.enables);
     }
     /**
     Returns an extension that adds the given value to this facet.
@@ -1580,10 +1580,10 @@ var AlfaCodeCodeMirror = (() => {
         throw new Error("Can't compute a static facet");
       return new FacetProvider(deps, this, 2, get);
     }
-    from(field, get) {
+    from(field2, get) {
       if (!get)
         get = (x4) => x4;
-      return this.compute([field], (state) => get(state.field(field)));
+      return this.compute([field2], (state) => get(state.field(field2)));
     }
   };
   function sameArray(a2, b5) {
@@ -1726,11 +1726,11 @@ var AlfaCodeCodeMirror = (() => {
     /**
     Define a state field.
     */
-    static define(config2) {
-      let field = new _StateField(nextID++, config2.create, config2.update, config2.compare || ((a2, b5) => a2 === b5), config2);
-      if (config2.provide)
-        field.provides = config2.provide(field);
-      return field;
+    static define(config3) {
+      let field2 = new _StateField(nextID++, config3.create, config3.update, config3.compare || ((a2, b5) => a2 === b5), config3);
+      if (config3.provide)
+        field2.provides = config3.provide(field2);
+      return field2;
     }
     create(state) {
       let init = state.facet(initField).find((i2) => i2.field == this);
@@ -1889,9 +1889,9 @@ var AlfaCodeCodeMirror = (() => {
       let address = /* @__PURE__ */ Object.create(null);
       let staticValues = [];
       let dynamicSlots = [];
-      for (let field of fields) {
-        address[field.id] = dynamicSlots.length << 1;
-        dynamicSlots.push((a2) => field.slot(a2));
+      for (let field2 of fields) {
+        address[field2.id] = dynamicSlots.length << 1;
+        dynamicSlots.push((a2) => field2.slot(a2));
       }
       let oldFacets = oldState === null || oldState === void 0 ? void 0 : oldState.config.facets;
       for (let id2 in facets) {
@@ -2330,12 +2330,12 @@ var AlfaCodeCodeMirror = (() => {
     };
   }
   var EditorState = class _EditorState {
-    constructor(config2, doc2, selection2, values2, computeSlot, tr5) {
-      this.config = config2;
+    constructor(config3, doc2, selection2, values2, computeSlot, tr5) {
+      this.config = config3;
       this.doc = doc2;
       this.selection = selection2;
       this.values = values2;
-      this.status = config2.statusTemplate.slice();
+      this.status = config3.statusTemplate.slice();
       this.computeSlot = computeSlot;
       if (tr5)
         tr5._state = this;
@@ -2343,8 +2343,8 @@ var AlfaCodeCodeMirror = (() => {
         ensureAddr(this, i2 << 1);
       this.computeSlot = null;
     }
-    field(field, require2 = true) {
-      let addr = this.config.address[field.id];
+    field(field2, require2 = true) {
+      let addr = this.config.address[field2.id];
       if (addr == null) {
         if (require2)
           throw new RangeError("Field is not present in this state");
@@ -2407,12 +2407,12 @@ var AlfaCodeCodeMirror = (() => {
     Create a [transaction spec](https://codemirror.net/6/docs/ref/#state.TransactionSpec) that
     replaces every selection range with the given content.
     */
-    replaceSelection(text) {
-      if (typeof text == "string")
-        text = this.toText(text);
+    replaceSelection(text2) {
+      if (typeof text2 == "string")
+        text2 = this.toText(text2);
       return this.changeByRange((range) => ({
-        changes: { from: range.from, to: range.to, insert: text },
-        range: EditorSelection.cursor(range.from + text.length, -1)
+        changes: { from: range.from, to: range.to, insert: text2 },
+        range: EditorSelection.cursor(range.from + text2.length, -1)
       }));
     }
     /**
@@ -2506,21 +2506,21 @@ var AlfaCodeCodeMirror = (() => {
     to [`toJSON`](https://codemirror.net/6/docs/ref/#state.EditorState.toJSON) when serializing as
     third argument.
     */
-    static fromJSON(json, config2 = {}, fields) {
+    static fromJSON(json, config3 = {}, fields) {
       if (!json || typeof json.doc != "string")
         throw new RangeError("Invalid JSON representation for EditorState");
       let fieldInit = [];
       if (fields)
         for (let prop in fields) {
           if (Object.prototype.hasOwnProperty.call(json, prop)) {
-            let field = fields[prop], value = json[prop];
-            fieldInit.push(field.init((state) => field.spec.fromJSON(value, state)));
+            let field2 = fields[prop], value = json[prop];
+            fieldInit.push(field2.init((state) => field2.spec.fromJSON(value, state)));
           }
         }
       return _EditorState.create({
         doc: json.doc,
         selection: EditorSelection.fromJSON(json.selection),
-        extensions: config2.extensions ? fieldInit.concat([config2.extensions]) : fieldInit
+        extensions: config3.extensions ? fieldInit.concat([config3.extensions]) : fieldInit
       });
     }
     /**
@@ -2528,10 +2528,10 @@ var AlfaCodeCodeMirror = (() => {
     initializing an editor—updated states are created by applying
     transactions.
     */
-    static create(config2 = {}) {
-      let configuration = Configuration.resolve(config2.extensions || [], /* @__PURE__ */ new Map());
-      let doc2 = config2.doc instanceof Text ? config2.doc : Text.of((config2.doc || "").split(configuration.staticFacet(_EditorState.lineSeparator) || DefaultSplit));
-      let selection2 = !config2.selection ? EditorSelection.single(0) : config2.selection instanceof EditorSelection ? config2.selection : EditorSelection.single(config2.selection.anchor, config2.selection.head);
+    static create(config3 = {}) {
+      let configuration = Configuration.resolve(config3.extensions || [], /* @__PURE__ */ new Map());
+      let doc2 = config3.doc instanceof Text ? config3.doc : Text.of((config3.doc || "").split(configuration.staticFacet(_EditorState.lineSeparator) || DefaultSplit));
+      let selection2 = !config3.selection ? EditorSelection.single(0) : config3.selection instanceof EditorSelection ? config3.selection : EditorSelection.single(config3.selection.anchor, config3.selection.head);
       checkSelection(selection2, doc2.length);
       if (!configuration.staticFacet(allowMultipleSelections))
         selection2 = selection2.asSingle();
@@ -2631,20 +2631,20 @@ var AlfaCodeCodeMirror = (() => {
     this returns null.
     */
     wordAt(pos) {
-      let { text, from, length } = this.doc.lineAt(pos);
+      let { text: text2, from, length } = this.doc.lineAt(pos);
       let cat = this.charCategorizer(pos);
       let start = pos - from, end = pos - from;
       while (start > 0) {
-        let prev = findClusterBreak2(text, start, false);
-        if (cat(text.slice(prev, start)) != CharCategory.Word)
+        let prev = findClusterBreak2(text2, start, false);
+        if (cat(text2.slice(prev, start)) != CharCategory.Word)
           break;
         start = prev;
       }
       while (end < length) {
-        let next = findClusterBreak2(text, end);
-        if (cat(text.slice(end, next)) != CharCategory.Word)
+        let next2 = findClusterBreak2(text2, end);
+        if (cat(text2.slice(end, next2)) != CharCategory.Word)
           break;
-        end = next;
+        end = next2;
       }
       return start == end ? null : EditorSelection.range(start + from, end + from);
     }
@@ -2668,9 +2668,9 @@ var AlfaCodeCodeMirror = (() => {
   Compartment.reconfigure = /* @__PURE__ */ StateEffect.define();
   function combineConfig(configs, defaults3, combine = {}) {
     let result = {};
-    for (let config2 of configs)
-      for (let key of Object.keys(config2)) {
-        let value = config2[key], current = result[key];
+    for (let config3 of configs)
+      for (let key of Object.keys(config3)) {
+        let value = config3[key], current = result[key];
         if (current === void 0)
           result[key] = value;
         else if (current === value || value === void 0) ;
@@ -2824,8 +2824,8 @@ var AlfaCodeCodeMirror = (() => {
     @internal
     */
     get length() {
-      let last2 = this.chunk.length - 1;
-      return last2 < 0 ? 0 : Math.max(this.chunkEnd(last2), this.nextLayer.length);
+      let last3 = this.chunk.length - 1;
+      return last3 < 0 ? 0 : Math.max(this.chunkEnd(last3), this.nextLayer.length);
     }
     /**
     The number of ranges in the set.
@@ -2911,10 +2911,10 @@ var AlfaCodeCodeMirror = (() => {
           }
         }
       }
-      let next = this.nextLayer.map(changes);
+      let next2 = this.nextLayer.map(changes);
       if (spilled)
-        next = spilled.finishInner(next);
-      return chunks.length == 0 ? next : new _RangeSet(chunkPos, chunks, next || _RangeSet.empty, maxPoint);
+        next2 = spilled.finishInner(next2);
+      return chunks.length == 0 ? next2 : new _RangeSet(chunkPos, chunks, next2 || _RangeSet.empty, maxPoint);
     }
     /**
     Iterate over the ranges that touch the region `from` to `to`,
@@ -3137,10 +3137,10 @@ var AlfaCodeCodeMirror = (() => {
       this.setMaxPoint = Math.max(this.setMaxPoint, chunk.maxPoint);
       this.chunks.push(chunk);
       this.chunkPos.push(from);
-      let last2 = chunk.value.length - 1;
-      this.last = chunk.value[last2];
-      this.lastFrom = chunk.from[last2] + from;
-      this.lastTo = chunk.to[last2] + from;
+      let last3 = chunk.value.length - 1;
+      this.last = chunk.value[last3];
+      this.lastFrom = chunk.from[last3] + from;
+      this.lastTo = chunk.to[last3] + from;
       return true;
     }
     /**
@@ -3153,12 +3153,12 @@ var AlfaCodeCodeMirror = (() => {
     /**
     @internal
     */
-    finishInner(next) {
+    finishInner(next2) {
       if (this.from.length)
         this.finishChunk(false);
       if (this.chunks.length == 0)
-        return next;
-      let result = RangeSet.create(this.chunkPos, this.chunks, this.nextLayer ? this.nextLayer.finishInner(next) : next, this.setMaxPoint);
+        return next2;
+      let result = RangeSet.create(this.chunkPos, this.chunks, this.nextLayer ? this.nextLayer.finishInner(next2) : next2, this.setMaxPoint);
       this.from = null;
       return result;
     }
@@ -3198,8 +3198,8 @@ var AlfaCodeCodeMirror = (() => {
     }
     gotoInner(pos, side, forward) {
       while (this.chunkIndex < this.layer.chunk.length) {
-        let next = this.layer.chunk[this.chunkIndex];
-        if (!(this.skip && this.skip.has(next) || this.layer.chunkEnd(this.chunkIndex) < pos || next.maxPoint < this.minPoint))
+        let next2 = this.layer.chunk[this.chunkIndex];
+        if (!(this.skip && this.skip.has(next2) || this.layer.chunkEnd(this.chunkIndex) < pos || next2.maxPoint < this.minPoint))
           break;
         this.chunkIndex++;
         forward = false;
@@ -3599,21 +3599,21 @@ var AlfaCodeCodeMirror = (() => {
     if (/^@/.test(selector)) return [selector];
     let result = [], depth2 = 0, inStr = null, lastNonSpace = 0, cut = 0;
     for (let i2 = 0; i2 < selector.length; i2++) {
-      let next = selector[i2];
-      if (next == "\\") {
+      let next2 = selector[i2];
+      if (next2 == "\\") {
         i2++;
-      } else if (next == '"' || next == "'") {
-        if (next == inStr) inStr = false;
-        else if (!inStr) inStr = next;
-      } else if ((next == "[" || next == "(") && !inStr) {
+      } else if (next2 == '"' || next2 == "'") {
+        if (next2 == inStr) inStr = false;
+        else if (!inStr) inStr = next2;
+      } else if ((next2 == "[" || next2 == "(") && !inStr) {
         depth2++;
-      } else if ((next == "]" || next == ")") && !inStr) {
+      } else if ((next2 == "]" || next2 == ")") && !inStr) {
         depth2--;
-      } else if (next == "," && !depth2 && !inStr) {
+      } else if (next2 == "," && !depth2 && !inStr) {
         result.push(selector.slice(cut, lastNonSpace));
         cut = i2 + 1;
       }
-      if (/\S/.test(next)) lastNonSpace = i2 + 1;
+      if (/\S/.test(next2)) lastNonSpace = i2 + 1;
       else if (i2 == cut) cut++;
     }
     result.push(selector.slice(cut, lastNonSpace));
@@ -3663,10 +3663,10 @@ var AlfaCodeCodeMirror = (() => {
           root.adoptedStyleSheets = [this.sheet, ...root.adoptedStyleSheets];
       } else {
         if (changed) {
-          let text = "";
+          let text2 = "";
           for (let i2 = 0; i2 < this.modules.length; i2++)
-            text += this.modules[i2].getRules() + "\n";
-          this.styleTag.textContent = text;
+            text2 += this.modules[i2].getRules() + "\n";
+          this.styleTag.textContent = text2;
         }
         let target = root.head || root;
         if (this.styleTag.parentNode != target)
@@ -3789,10 +3789,10 @@ var AlfaCodeCodeMirror = (() => {
   function crelt() {
     var elt = arguments[0];
     if (typeof elt == "string") elt = document.createElement(elt);
-    var i2 = 1, next = arguments[1];
-    if (next && typeof next == "object" && next.nodeType == null && !Array.isArray(next)) {
-      for (var name2 in next) if (Object.prototype.hasOwnProperty.call(next, name2)) {
-        var value = next[name2];
+    var i2 = 1, next2 = arguments[1];
+    if (next2 && typeof next2 == "object" && next2.nodeType == null && !Array.isArray(next2)) {
+      for (var name2 in next2) if (Object.prototype.hasOwnProperty.call(next2, name2)) {
+        var value = next2[name2];
         if (typeof value == "string") elt.setAttribute(name2, value);
         else if (value != null) elt[name2] = value;
       }
@@ -4153,16 +4153,16 @@ var AlfaCodeCodeMirror = (() => {
     return a2 == b5 || !!(a2 && b5 && a2.compare(b5));
   }
   function addRange(from, to5, ranges, margin = 0) {
-    let last2 = ranges.length - 1;
-    if (last2 >= 0 && ranges[last2] + margin >= from)
-      ranges[last2] = Math.max(ranges[last2], to5);
+    let last3 = ranges.length - 1;
+    if (last3 >= 0 && ranges[last3] + margin >= from)
+      ranges[last3] = Math.max(ranges[last3], to5);
     else
       ranges.push(from, to5);
   }
   var BlockWrapper = class _BlockWrapper extends RangeValue {
-    constructor(tagName, attributes, rank) {
+    constructor(tagName2, attributes, rank) {
       super();
-      this.tagName = tagName;
+      this.tagName = tagName2;
       this.attributes = attributes;
       this.rank = rank;
     }
@@ -4489,8 +4489,8 @@ var AlfaCodeCodeMirror = (() => {
     range.setStart(node, from);
     return range;
   }
-  function dispatchKey(elt, name2, code2, mods) {
-    let options = { key: name2, code: name2, keyCode: code2, which: code2, cancelable: true };
+  function dispatchKey(elt, name2, code3, mods) {
+    let options = { key: name2, code: name2, keyCode: code3, which: code3, cancelable: true };
     if (mods)
       ({ altKey: options.altKey, ctrlKey: options.ctrlKey, shiftKey: options.shiftKey, metaKey: options.metaKey } = mods);
     let down = new KeyboardEvent("keydown", options);
@@ -4793,10 +4793,10 @@ var AlfaCodeCodeMirror = (() => {
       for (let iCh = from, iI = 0; iCh < to5; ) {
         let sameDir = true, isNum = false;
         if (iI == isolates.length || iCh < isolates[iI].from) {
-          let next = types[iCh];
-          if (next != ourType) {
+          let next2 = types[iCh];
+          if (next2 != ourType) {
             sameDir = false;
-            isNum = next == 16;
+            isNum = next2 == 16;
           }
         }
         let recurse = !sameDir && ourType == 1 ? [] : null;
@@ -4845,10 +4845,10 @@ var AlfaCodeCodeMirror = (() => {
       for (let iCh = to5, iI = isolates.length; iCh > from; ) {
         let sameDir = true, isNum = false;
         if (!iI || iCh > isolates[iI - 1].to) {
-          let next = types[iCh - 1];
-          if (next != ourType) {
+          let next2 = types[iCh - 1];
+          if (next2 != ourType) {
             sameDir = false;
-            isNum = next == 16;
+            isNum = next2 == 16;
           }
         }
         let recurse = !sameDir && ourType == 1 ? [] : null;
@@ -4955,9 +4955,9 @@ var AlfaCodeCodeMirror = (() => {
     }
     return EditorSelection.cursor(nextIndex + line.from, span.forward(forward, dir) ? -1 : 1, span.level);
   }
-  function autoDirection(text, from, to5) {
+  function autoDirection(text2, from, to5) {
     for (let i2 = from; i2 < to5; i2++) {
-      let type = charType(text.charCodeAt(i2));
+      let type = charType(text2.charCodeAt(i2));
       if (type == 1)
         return LTR;
       if (type == 2 || type == 4)
@@ -5147,12 +5147,12 @@ var AlfaCodeCodeMirror = (() => {
     });
     return resolveIsolates(line.text, result);
   }
-  function resolveIsolates(text, isolates) {
+  function resolveIsolates(text2, isolates) {
     for (let i2 of isolates) {
       if (i2.direction == null) {
         for (let pos = i2.from, j6 = 0; pos < i2.to; j6++) {
           let nextInner = j6 < i2.inner.length ? i2.inner[j6] : null;
-          let dir = autoDirection(text, pos, nextInner ? nextInner.from : i2.to);
+          let dir = autoDirection(text2, pos, nextInner ? nextInner.from : i2.to);
           if (dir != null) {
             i2.direction = dir;
             break;
@@ -5164,7 +5164,7 @@ var AlfaCodeCodeMirror = (() => {
         if (i2.direction == null)
           i2.direction = Direction.LTR;
       }
-      resolveIsolates(text, i2.inner);
+      resolveIsolates(text2, i2.inner);
     }
     return isolates;
   }
@@ -5253,10 +5253,10 @@ var AlfaCodeCodeMirror = (() => {
               off = diff[i2].toA - diff[i2].toB;
             toA = Math.max(toA, end + off);
           } else if (dI < diff.length && diff[dI].fromB <= toB) {
-            let next = diff[dI++];
-            toB = Math.max(toB, next.toB);
-            toA = Math.max(toA, next.toA);
-            off = next.toA - next.toB;
+            let next2 = diff[dI++];
+            toB = Math.max(toB, next2.toB);
+            toA = Math.max(toA, next2.toA);
+            off = next2.toA - next2.toB;
           } else {
             break;
           }
@@ -5468,35 +5468,35 @@ var AlfaCodeCodeMirror = (() => {
       if (this.flags & 2)
         return;
       super.sync(track);
-      let parent = this.dom, prev = null, next;
+      let parent = this.dom, prev = null, next2;
       let tracking = (track === null || track === void 0 ? void 0 : track.node) == parent ? track : null;
       let length = 0;
       for (let child of this.children) {
         child.sync(track);
         length += child.length + child.breakAfter;
-        next = prev ? prev.nextSibling : parent.firstChild;
-        if (tracking && next != child.dom)
+        next2 = prev ? prev.nextSibling : parent.firstChild;
+        if (tracking && next2 != child.dom)
           tracking.written = true;
         if (child.dom.parentNode == parent) {
-          while (next && next != child.dom)
-            next = rm$1(next);
+          while (next2 && next2 != child.dom)
+            next2 = rm$1(next2);
         } else {
-          parent.insertBefore(child.dom, next);
+          parent.insertBefore(child.dom, next2);
         }
         prev = child.dom;
       }
-      next = prev ? prev.nextSibling : parent.firstChild;
-      if (tracking && next)
+      next2 = prev ? prev.nextSibling : parent.firstChild;
+      if (tracking && next2)
         tracking.written = true;
-      while (next)
-        next = rm$1(next);
+      while (next2)
+        next2 = rm$1(next2);
       this.length = length;
     }
   };
   function rm$1(dom) {
-    let next = dom.nextSibling;
+    let next2 = dom.nextSibling;
     dom.parentNode.removeChild(dom);
-    return next;
+    return next2;
   }
   var DocTile = class extends CompositeTile {
     constructor(view, dom) {
@@ -5532,17 +5532,17 @@ var AlfaCodeCodeMirror = (() => {
             pos++;
           i2 = stack.pop();
         } else {
-          let next = cur2.children[i2++];
-          if (next instanceof BlockWrapperTile) {
+          let next2 = cur2.children[i2++];
+          if (next2 instanceof BlockWrapperTile) {
             stack.push(i2);
-            cur2 = next;
+            cur2 = next2;
             i2 = 0;
           } else {
-            let end = pos + next.length;
-            let result = f(next, pos);
+            let end = pos + next2.length;
+            let result = f(next2, pos);
             if (result !== void 0)
               return result;
-            pos = end + next.breakAfter;
+            pos = end + next2.breakAfter;
           }
         }
       }
@@ -5673,10 +5673,10 @@ var AlfaCodeCodeMirror = (() => {
     }
   };
   function fallbackRect(tile) {
-    let last2 = tile.dom.lastChild;
-    if (!last2)
+    let last3 = tile.dom.lastChild;
+    if (!last3)
       return tile.dom.getBoundingClientRect();
-    let rects = clientRectsFor(last2);
+    let rects = clientRectsFor(last3);
     return rects[rects.length - 1] || null;
   }
   function onSameLine(a2, b5) {
@@ -5699,9 +5699,9 @@ var AlfaCodeCodeMirror = (() => {
     }
   };
   var TextTile = class _TextTile extends Tile {
-    constructor(dom, text) {
-      super(dom, text.length);
-      this.text = text;
+    constructor(dom, text2) {
+      super(dom, text2.length);
+      this.text = text2;
     }
     sync(track) {
       if (this.flags & 2)
@@ -5748,8 +5748,8 @@ var AlfaCodeCodeMirror = (() => {
         rect = Array.prototype.find.call(rects, (r) => r.width) || rect;
       return rtl == null ? rect : flattenRect(rect, (flatten2 ? flatten2 > 0 : side < 0) == rtl);
     }
-    static of(text, dom) {
-      let tile = new _TextTile(dom || document.createTextNode(text), text);
+    static of(text2, dom) {
+      let tile = new _TextTile(dom || document.createTextNode(text2), text2);
       if (!dom)
         tile.flags |= 2;
       return tile;
@@ -5879,17 +5879,17 @@ var AlfaCodeCodeMirror = (() => {
           ({ tile, index } = parents.pop());
           index++;
         } else {
-          let next = tile.children[index], brk = next.breakAfter;
-          if ((side > 0 ? next.length <= dist2 : next.length < dist2) && (!walker || walker.skip(next, 0, next.length) !== false || !next.isComposite)) {
+          let next2 = tile.children[index], brk = next2.breakAfter;
+          if ((side > 0 ? next2.length <= dist2 : next2.length < dist2) && (!walker || walker.skip(next2, 0, next2.length) !== false || !next2.isComposite)) {
             beforeBreak = !!brk;
             index++;
-            dist2 -= next.length;
+            dist2 -= next2.length;
           } else {
             parents.push({ tile, index });
-            tile = next;
+            tile = next2;
             index = 0;
-            if (walker && next.isComposite())
-              walker.enter(next);
+            if (walker && next2.isComposite())
+              walker.enter(next2);
           }
         }
       }
@@ -5911,8 +5911,8 @@ var AlfaCodeCodeMirror = (() => {
     }
   };
   var TileBuilder = class {
-    constructor(cache2, root, blockWrappers2) {
-      this.cache = cache2;
+    constructor(cache3, root, blockWrappers2) {
+      this.cache = cache3;
       this.root = root;
       this.blockWrappers = blockWrappers2;
       this.curLine = null;
@@ -5923,23 +5923,23 @@ var AlfaCodeCodeMirror = (() => {
       this.wrapperPos = 0;
       this.lastGapEnd = 0;
     }
-    addText(text, marks2, openStart, tile) {
+    addText(text2, marks2, openStart, tile) {
       var _a4;
       this.flushBuffer();
       let parent = this.ensureMarks(marks2, openStart);
       let prev = parent.lastChild;
-      if (prev && prev.isText() && !(prev.flags & 8) && prev.length + text.length < 512) {
+      if (prev && prev.isText() && !(prev.flags & 8) && prev.length + text2.length < 512) {
         this.cache.reused.set(
           prev,
           2
           /* Reused.DOM */
         );
-        let tile2 = parent.children[parent.children.length - 1] = new TextTile(prev.dom, prev.text + text);
+        let tile2 = parent.children[parent.children.length - 1] = new TextTile(prev.dom, prev.text + text2);
         tile2.parent = parent;
       } else {
-        parent.append(tile || TextTile.of(text, (_a4 = this.cache.find(TextTile)) === null || _a4 === void 0 ? void 0 : _a4.dom));
+        parent.append(tile || TextTile.of(text2, (_a4 = this.cache.find(TextTile)) === null || _a4 === void 0 ? void 0 : _a4.dom));
       }
-      this.pos += text.length;
+      this.pos += text2.length;
       this.afterWidget = null;
     }
     addComposition(composition, context) {
@@ -5955,11 +5955,11 @@ var AlfaCodeCodeMirror = (() => {
       let head = line;
       for (let i2 = context.marks.length - 1; i2 >= 0; i2--) {
         let mark = context.marks[i2];
-        let last2 = head.lastChild;
-        if (last2 instanceof MarkTile && last2.mark.eq(mark.mark)) {
-          if (last2.dom != mark.dom)
-            last2.setDOM(freeNode(mark.dom));
-          head = last2;
+        let last3 = head.lastChild;
+        if (last3 instanceof MarkTile && last3.mark.eq(mark.mark)) {
+          if (last3.dom != mark.dom)
+            last3.setDOM(freeNode(mark.dom));
+          head = last3;
         } else {
           let { dom } = mark;
           if (this.cache.reused.get(mark)) {
@@ -5984,10 +5984,10 @@ var AlfaCodeCodeMirror = (() => {
           2
           /* Reused.DOM */
         );
-      let text = new TextTile(composition.text, composition.text.nodeValue);
-      text.flags |= 8;
+      let text2 = new TextTile(composition.text, composition.text.nodeValue);
+      text2.flags |= 8;
       this.pos = composition.range.toB;
-      head.append(text);
+      head.append(text2);
     }
     addInlineWidget(widget, marks2, openStart) {
       let noSpace = this.afterWidget && widget.flags & 48 && (this.afterWidget.flags & 48) == (widget.flags & 48);
@@ -6050,9 +6050,9 @@ var AlfaCodeCodeMirror = (() => {
       var _a4;
       let parent = this.curLine;
       for (let i2 = marks2.length - 1; i2 >= 0; i2--) {
-        let mark = marks2[i2], last2;
-        if (openStart > 0 && (last2 = parent.lastChild) && last2 instanceof MarkTile && last2.mark.eq(mark)) {
-          parent = last2;
+        let mark = marks2[i2], last3;
+        if (openStart > 0 && (last3 = parent.lastChild) && last3 instanceof MarkTile && last3.mark.eq(mark)) {
+          parent = last3;
           openStart--;
         } else {
           let tile = MarkTile.of(mark, (_a4 = this.cache.find(MarkTile, (m2) => m2.mark.eq(mark))) === null || _a4 === void 0 ? void 0 : _a4.dom);
@@ -6066,8 +6066,8 @@ var AlfaCodeCodeMirror = (() => {
     endLine() {
       if (this.curLine) {
         this.flushBuffer();
-        let last2 = this.curLine.lastChild;
-        if (!last2 || !hasContent(this.curLine, false) || last2.dom.nodeName != "BR" && last2.isWidget() && !(browser.ios && hasContent(this.curLine, true)))
+        let last3 = this.curLine.lastChild;
+        if (!last3 || !hasContent(this.curLine, false) || last3.dom.nodeName != "BR" && last3.isWidget() && !(browser.ios && hasContent(this.curLine, true)))
           this.curLine.append(this.cache.findWidget(
             BreakWidget,
             0,
@@ -6106,9 +6106,9 @@ var AlfaCodeCodeMirror = (() => {
       this.updateBlockWrappers();
       let parent = this.root;
       for (let wrap of this.wrappers) {
-        let last2 = parent.lastChild;
-        if (wrap.from < this.pos && last2 instanceof BlockWrapperTile && last2.wrapper.eq(wrap.wrapper)) {
-          parent = last2;
+        let last3 = parent.lastChild;
+        if (wrap.from < this.pos && last3 instanceof BlockWrapperTile && last3.wrapper.eq(wrap.wrapper)) {
+          parent = last3;
         } else {
           let tile = BlockWrapperTile.of(wrap.wrapper, wrap.from < this.lastGapEnd, (_a4 = this.cache.find(BlockWrapperTile, (t2) => t2.wrapper.eq(wrap.wrapper))) === null || _a4 === void 0 ? void 0 : _a4.dom);
           parent.append(tile);
@@ -6118,8 +6118,8 @@ var AlfaCodeCodeMirror = (() => {
       return parent;
     }
     blockPosCovered() {
-      let last2 = this.lastBlock;
-      return last2 != null && !last2.breakAfter && (!last2.isWidget() || (last2.flags & (32 | 128)) > 0);
+      let last3 = this.lastBlock;
+      return last3 != null && !last3.breakAfter && (!last3.isWidget() || (last3.flags & (32 | 128)) > 0);
     }
     getBuffer(side) {
       let flags = 2 | (side < 0 ? 16 : 32);
@@ -6294,33 +6294,33 @@ var AlfaCodeCodeMirror = (() => {
     run(changes, composition) {
       let compositionContext = composition && this.getCompositionContext(composition.text);
       for (let posA = 0, posB = 0, i2 = 0; ; ) {
-        let next = i2 < changes.length ? changes[i2++] : null;
-        let skipA = next ? next.fromA : this.old.root.length;
+        let next2 = i2 < changes.length ? changes[i2++] : null;
+        let skipA = next2 ? next2.fromA : this.old.root.length;
         if (skipA > posA) {
           let len = skipA - posA;
           this.cache.dir = -1;
-          this.preserve(len, !i2, !next);
+          this.preserve(len, !i2, !next2);
           this.cache.dir = 1;
           posA = skipA;
           posB += len;
         }
-        if (!next)
+        if (!next2)
           break;
-        if (composition && next.fromA <= composition.range.fromA && next.toA >= composition.range.toA) {
-          this.forward(next.fromA, composition.range.fromA, composition.range.fromA < composition.range.toA ? 1 : -1);
+        if (composition && next2.fromA <= composition.range.fromA && next2.toA >= composition.range.toA) {
+          this.forward(next2.fromA, composition.range.fromA, composition.range.fromA < composition.range.toA ? 1 : -1);
           this.emit(posB, composition.range.fromB);
           this.builder.flushBuffer();
           this.cache.clear();
           this.builder.addComposition(composition, compositionContext);
           this.text.skip(composition.range.toB - composition.range.fromB);
-          this.forward(composition.range.fromA, next.toA);
-          this.emit(composition.range.toB, next.toB);
+          this.forward(composition.range.fromA, next2.toA);
+          this.emit(composition.range.toB, next2.toB);
         } else {
-          this.forward(next.fromA, next.toA);
-          this.emit(posB, next.toB);
+          this.forward(next2.fromA, next2.toA);
+          this.emit(posB, next2.toB);
         }
-        posB = next.toB;
-        posA = next.toA;
+        posB = next2.toB;
+        posA = next2.toA;
       }
       if (this.builder.curLine)
         this.builder.endLine();
@@ -6470,9 +6470,9 @@ var AlfaCodeCodeMirror = (() => {
         this.old.advance(5, side, this.reuseWalker);
       }
     }
-    getCompositionContext(text) {
+    getCompositionContext(text2) {
       let marks2 = [], line = null;
-      for (let parent = text.parentNode; ; parent = parent.parentNode) {
+      for (let parent = text2.parentNode; ; parent = parent.parentNode) {
         let tile = Tile.get(parent);
         if (parent == this.view.contentDOM)
           break;
@@ -6746,9 +6746,9 @@ var AlfaCodeCodeMirror = (() => {
             if (browser.gecko) {
               let nextTo = nextToUneditable(anchor.node, anchor.offset);
               if (nextTo && nextTo != (1 | 2)) {
-                let text = (nextTo == 1 ? textNodeBefore : textNodeAfter)(anchor.node, anchor.offset);
-                if (text)
-                  anchor = new DOMPos(text.node, text.offset);
+                let text2 = (nextTo == 1 ? textNodeBefore : textNodeAfter)(anchor.node, anchor.offset);
+                if (text2)
+                  anchor = new DOMPos(text2.node, text2.offset);
               }
             }
             rawSel.collapse(anchor.node, anchor.offset);
@@ -6968,8 +6968,8 @@ var AlfaCodeCodeMirror = (() => {
             result.push(height + spaceAbove);
             spaceAbove = 0;
             if (isWider) {
-              let last2 = child.dom.lastChild;
-              let rects = last2 ? clientRectsFor(last2) : [];
+              let last3 = child.dom.lastChild;
+              let rects = last3 ? clientRectsFor(last3) : [];
               if (rects.length) {
                 let rect = rects[rects.length - 1];
                 let width = ltr ? rect.right - childRect.left : childRect.right - rect.left;
@@ -7035,8 +7035,8 @@ var AlfaCodeCodeMirror = (() => {
     computeBlockGapDeco() {
       let deco = [], vs5 = this.view.viewState;
       for (let pos = 0, i2 = 0; ; i2++) {
-        let next = i2 == vs5.viewports.length ? null : vs5.viewports[i2];
-        let end = next ? next.from - 1 : this.view.state.doc.length;
+        let next2 = i2 == vs5.viewports.length ? null : vs5.viewports[i2];
+        let end = next2 ? next2.from - 1 : this.view.state.doc.length;
         if (end > pos) {
           let height = (vs5.lineBlockAt(end).bottom - vs5.lineBlockAt(pos).top) / this.view.scaleY;
           deco.push(Decoration.replace({
@@ -7046,9 +7046,9 @@ var AlfaCodeCodeMirror = (() => {
             isBlockGap: true
           }).range(pos, end));
         }
-        if (!next)
+        if (!next2)
           break;
-        pos = next.to + 1;
+        pos = next2.to + 1;
       }
       return Decoration.set(deco);
     }
@@ -7162,10 +7162,10 @@ var AlfaCodeCodeMirror = (() => {
     let found = findCompositionNode(view, headPos);
     if (!found)
       return null;
-    let { node: textNode, from, to: to5 } = found, text = textNode.nodeValue;
-    if (/[\n\r]/.test(text))
+    let { node: textNode, from, to: to5 } = found, text2 = textNode.nodeValue;
+    if (/[\n\r]/.test(text2))
       return null;
-    if (view.state.doc.sliceString(found.from, found.to) != text)
+    if (view.state.doc.sliceString(found.from, found.to) != text2)
       return null;
     let inv = changes.invertedDesc;
     return { range: new ChangedRange(inv.mapPos(from), inv.mapPos(to5), from, to5), text: textNode };
@@ -7250,10 +7250,10 @@ var AlfaCodeCodeMirror = (() => {
       from = prev;
     }
     while (to5 < line.length) {
-      let next = findClusterBreak2(line.text, to5);
-      if (categorize(line.text.slice(to5, next)) != cat)
+      let next2 = findClusterBreak2(line.text, to5);
+      if (categorize(line.text.slice(to5, next2)) != cat)
         break;
-      to5 = next;
+      to5 = next2;
     }
     return EditorSelection.undirectionalRange(from + line.from, to5 + line.from);
   }
@@ -7304,30 +7304,30 @@ var AlfaCodeCodeMirror = (() => {
     let line = view.state.doc.lineAt(start.head), spans = view.bidiSpans(line);
     let direction = view.textDirectionAt(line.from);
     for (let cur2 = start, check = null; ; ) {
-      let next = moveVisually(line, spans, direction, cur2, forward), char = movedOver;
-      if (!next) {
+      let next2 = moveVisually(line, spans, direction, cur2, forward), char = movedOver;
+      if (!next2) {
         if (line.number == (forward ? view.state.doc.lines : 1))
           return cur2;
         char = "\n";
         line = view.state.doc.line(line.number + (forward ? 1 : -1));
         spans = view.bidiSpans(line);
-        next = forward ? EditorSelection.cursor(line.from, -1) : EditorSelection.cursor(line.to, 1);
+        next2 = forward ? EditorSelection.cursor(line.from, -1) : EditorSelection.cursor(line.to, 1);
       }
       if (!check) {
         if (!by2)
-          return next;
+          return next2;
         check = by2(char);
       } else if (!check(char)) {
         return cur2;
       }
-      cur2 = next;
+      cur2 = next2;
     }
   }
   function byGroup(view, pos, start) {
     let categorize = view.state.charCategorizer(pos);
     let cat = categorize(start);
-    return (next) => {
-      let nextCat = categorize(next);
+    return (next2) => {
+      let nextCat = categorize(next2);
       if (cat == CharCategory.Space)
         cat = nextCat;
       return cat == nextCat;
@@ -7610,9 +7610,9 @@ var AlfaCodeCodeMirror = (() => {
       this.afterBreak = true;
       this.lineSeparator = view.state.facet(EditorState.lineSeparator);
     }
-    append(text) {
-      this.text += text;
-      if (text.length)
+    append(text2) {
+      this.text += text2;
+      if (text2.length)
         this.afterBreak = false;
     }
     lineBreak() {
@@ -7622,8 +7622,8 @@ var AlfaCodeCodeMirror = (() => {
     readRange(start, after, end) {
       for (let cur2 = start; cur2; ) {
         if (after) {
-          let next = cur2.nextSibling;
-          if (!next) {
+          let next2 = cur2.nextSibling;
+          if (!next2) {
             cur2 = cur2.parentNode;
             let tile = Tile.get(cur2);
             if (tile && !tile.parent)
@@ -7631,10 +7631,10 @@ var AlfaCodeCodeMirror = (() => {
             this.findPointAtEnd(cur2);
             if ((tile ? tile.breakAfter : isBlockElement(cur2)) && !isEmptyToEnd(cur2, end))
               this.lineBreak();
-          } else if (next == end) {
+          } else if (next2 == end) {
             break;
           } else {
-            cur2 = next;
+            cur2 = next2;
             after = false;
           }
         } else {
@@ -7672,20 +7672,20 @@ var AlfaCodeCodeMirror = (() => {
       return this;
     }
     readTextNode(node) {
-      let text = node.nodeValue;
+      let text2 = node.nodeValue;
       for (let point of this.points)
         if (point.node == node)
-          point.pos = this.text.length + Math.min(point.offset, text.length);
+          point.pos = this.text.length + Math.min(point.offset, text2.length);
       for (let off = 0, re5 = this.lineSeparator ? null : /\r\n?|\n/g; ; ) {
         let nextBreak = -1, breakSize = 1, m2;
         if (this.lineSeparator) {
-          nextBreak = text.indexOf(this.lineSeparator, off);
+          nextBreak = text2.indexOf(this.lineSeparator, off);
           breakSize = this.lineSeparator.length;
-        } else if (m2 = re5.exec(text)) {
+        } else if (m2 = re5.exec(text2)) {
           nextBreak = m2.index;
           breakSize = m2[0].length;
         }
-        this.append(text.slice(off, nextBreak < 0 ? text.length : nextBreak));
+        this.append(text2.slice(off, nextBreak < 0 ? text2.length : nextBreak));
         if (nextBreak < 0)
           break;
         this.lineBreak();
@@ -7796,16 +7796,16 @@ var AlfaCodeCodeMirror = (() => {
     let before = null, after = null;
     let scan = (tile, off) => {
       for (let i2 = 0; i2 < tile.children.length && !after; i2++) {
-        let next = tile.children[i2], end = off + next.length;
-        if (next.dom.parentNode == tile.dom) {
+        let next2 = tile.children[i2], end = off + next2.length;
+        if (next2.dom.parentNode == tile.dom) {
           if (end < from)
-            before = next;
+            before = next2;
           else if (off > to5)
-            after = next;
+            after = next2;
           else if (off < from || end > to5)
-            scan(next, off);
+            scan(next2, off);
         }
-        off = end + next.breakAfter;
+        off = end + next2.breakAfter;
       }
     };
     scan(docTile, 0);
@@ -7888,12 +7888,12 @@ var AlfaCodeCodeMirror = (() => {
     // after a completion when you press enter
     (change.from == sel.from || change.from == sel.from - 1 && view.state.sliceDoc(change.from, sel.from) == " ") && change.insert.length == 1 && change.insert.lines == 2 && dispatchKey(view.contentDOM, "Enter", 13) || (change.from == sel.from - 1 && change.to == sel.to && change.insert.length == 0 || lastKey == 8 && change.insert.length < change.to - change.from && change.to > sel.head) && dispatchKey(view.contentDOM, "Backspace", 8) || change.from == sel.from && change.to == sel.to + 1 && change.insert.length == 0 && dispatchKey(view.contentDOM, "Delete", 46)))
       return true;
-    let text = change.insert.toString();
+    let text2 = change.insert.toString();
     if (view.inputState.composing >= 0)
       view.inputState.composing++;
     let defaultTr;
     let defaultInsert = () => defaultTr || (defaultTr = applyDefaultInsert(view, change, newSel));
-    if (!view.state.facet(inputHandler).some((h2) => h2(view, change.from, change.to, text, defaultInsert)))
+    if (!view.state.facet(inputHandler).some((h2) => h2(view, change.from, change.to, text2, defaultInsert)))
       view.dispatch(defaultInsert());
     return true;
   }
@@ -8411,16 +8411,16 @@ var AlfaCodeCodeMirror = (() => {
       doPaste(view, target.value);
     }, 50);
   }
-  function textFilter(state, facet, text) {
+  function textFilter(state, facet, text2) {
     for (let filter of state.facet(facet))
-      text = filter(text, state);
-    return text;
+      text2 = filter(text2, state);
+    return text2;
   }
   function doPaste(view, input) {
     input = textFilter(view.state, clipboardInputFilter, input);
-    let { state } = view, changes, i2 = 1, text = state.toText(input);
-    let byLine = text.lines == state.selection.ranges.length;
-    let linewise = lastLinewiseCopy != null && state.selection.ranges.every((r) => r.empty) && lastLinewiseCopy == text.toString();
+    let { state } = view, changes, i2 = 1, text2 = state.toText(input);
+    let byLine = text2.lines == state.selection.ranges.length;
+    let linewise = lastLinewiseCopy != null && state.selection.ranges.every((r) => r.empty) && lastLinewiseCopy == text2.toString();
     if (linewise) {
       let lastLine = -1;
       changes = state.changeByRange((range) => {
@@ -8428,7 +8428,7 @@ var AlfaCodeCodeMirror = (() => {
         if (line.from == lastLine)
           return { range };
         lastLine = line.from;
-        let insert2 = state.toText((byLine ? text.line(i2++).text : input) + state.lineBreak);
+        let insert2 = state.toText((byLine ? text2.line(i2++).text : input) + state.lineBreak);
         return {
           changes: { from: line.from, insert: insert2 },
           range: EditorSelection.cursor(range.from + insert2.length, -1)
@@ -8436,14 +8436,14 @@ var AlfaCodeCodeMirror = (() => {
       });
     } else if (byLine) {
       changes = state.changeByRange((range) => {
-        let line = text.line(i2++);
+        let line = text2.line(i2++);
         return {
           changes: { from: range.from, to: range.to, insert: line.text },
           range: EditorSelection.cursor(range.from + line.length, -1)
         };
       });
     } else {
-      changes = state.replaceSelection(text);
+      changes = state.replaceSelection(text2);
     }
     view.dispatch(changes, {
       userEvent: "input.paste",
@@ -8537,10 +8537,10 @@ var AlfaCodeCodeMirror = (() => {
   function getClickType(event) {
     if (!BadMouseDetail)
       return event.detail;
-    let last2 = lastMouseDown, lastTime = lastMouseDownTime;
+    let last3 = lastMouseDown, lastTime = lastMouseDownTime;
     lastMouseDown = event;
     lastMouseDownTime = Date.now();
-    return lastMouseDownCount = !last2 || lastTime > Date.now() - 400 && Math.abs(last2.clientX - event.clientX) < 2 && Math.abs(last2.clientY - event.clientY) < 2 ? (lastMouseDownCount + 1) % 3 : 1;
+    return lastMouseDownCount = !last3 || lastTime > Date.now() - 400 && Math.abs(last3.clientX - event.clientX) < 2 && Math.abs(last3.clientY - event.clientY) < 2 ? (lastMouseDownCount + 1) % 3 : 1;
   }
   function basicMouseSelection(view, event) {
     let start = view.posAndSideAtCoords({ x: event.clientX, y: event.clientY }, false), type = getClickType(event);
@@ -8603,14 +8603,14 @@ var AlfaCodeCodeMirror = (() => {
     view.inputState.draggedContent = null;
     return false;
   };
-  function dropText(view, event, text, direct) {
-    text = textFilter(view.state, clipboardInputFilter, text);
-    if (!text)
+  function dropText(view, event, text2, direct) {
+    text2 = textFilter(view.state, clipboardInputFilter, text2);
+    if (!text2)
       return;
     let dropPos = view.posAtCoords({ x: event.clientX, y: event.clientY }, false);
     let { draggedContent } = view.inputState;
     let del = direct && draggedContent && dragMovesSelection(view, event) ? { from: draggedContent.from, to: draggedContent.to } : null;
-    let ins = { from: dropPos, insert: text };
+    let ins = { from: dropPos, insert: text2 };
     let changes = view.state.changes(del ? [del, ins] : ins);
     view.focus();
     view.dispatch({
@@ -8627,26 +8627,26 @@ var AlfaCodeCodeMirror = (() => {
       return true;
     let files = event.dataTransfer.files;
     if (files && files.length) {
-      let text = Array(files.length), read = 0;
+      let text2 = Array(files.length), read = 0;
       let finishFile = () => {
         if (++read == files.length)
-          dropText(view, event, text.filter((s) => s != null).join(view.state.lineBreak), false);
+          dropText(view, event, text2.filter((s) => s != null).join(view.state.lineBreak), false);
       };
       for (let i2 = 0; i2 < files.length; i2++) {
         let reader = new FileReader();
         reader.onerror = finishFile;
         reader.onload = () => {
           if (!/[\x00-\x08\x0e-\x1f]{2}/.test(reader.result))
-            text[i2] = reader.result;
+            text2[i2] = reader.result;
           finishFile();
         };
         reader.readAsText(files[i2]);
       }
       return true;
     } else {
-      let text = event.dataTransfer.getData("Text");
-      if (text) {
-        dropText(view, event, text, true);
+      let text2 = event.dataTransfer.getData("Text");
+      if (text2) {
+        dropText(view, event, text2, true);
         return true;
       }
     }
@@ -8665,15 +8665,15 @@ var AlfaCodeCodeMirror = (() => {
       return false;
     }
   };
-  function captureCopy(view, text) {
+  function captureCopy(view, text2) {
     let parent = view.dom.parentNode;
     if (!parent)
       return;
     let target = parent.appendChild(document.createElement("textarea"));
     target.style.cssText = "position: fixed; left: -10000px; top: 10px";
-    target.value = text;
+    target.value = text2;
     target.focus();
-    target.selectionEnd = text.length;
+    target.selectionEnd = text2.length;
     target.selectionStart = 0;
     setTimeout(() => {
       target.remove();
@@ -8705,10 +8705,10 @@ var AlfaCodeCodeMirror = (() => {
   handlers.copy = handlers.cut = (view, event) => {
     if (!hasSelection(view.contentDOM, view.observer.selectionRange))
       return false;
-    let { text, ranges, linewise } = copiedRange(view.state);
-    if (!text && !linewise)
+    let { text: text2, ranges, linewise } = copiedRange(view.state);
+    if (!text2 && !linewise)
       return false;
-    lastLinewiseCopy = linewise ? text : null;
+    lastLinewiseCopy = linewise ? text2 : null;
     if (event.type == "cut" && !view.state.readOnly)
       view.dispatch({
         changes: ranges,
@@ -8718,10 +8718,10 @@ var AlfaCodeCodeMirror = (() => {
     let data = brokenClipboardAPI ? null : event.clipboardData;
     if (data) {
       data.clearData();
-      data.setData("text/plain", text);
+      data.setData("text/plain", text2);
       return true;
     } else {
-      captureCopy(view, text);
+      captureCopy(view, text2);
       return false;
     }
   };
@@ -8807,11 +8807,11 @@ var AlfaCodeCodeMirror = (() => {
       view.inputState.insertingTextAt = Date.now();
     }
     if (event.inputType == "insertReplacementText" && view.observer.editContext) {
-      let text = (_a4 = event.dataTransfer) === null || _a4 === void 0 ? void 0 : _a4.getData("text/plain"), ranges = event.getTargetRanges();
-      if (text && ranges.length) {
+      let text2 = (_a4 = event.dataTransfer) === null || _a4 === void 0 ? void 0 : _a4.getData("text/plain"), ranges = event.getTargetRanges();
+      if (text2 && ranges.length) {
         let r = ranges[0];
         let from = view.posAtDOM(r.startContainer, r.startOffset), to5 = view.posAtDOM(r.endContainer, r.endOffset);
-        applyDOMChangeInner(view, { from, to: to5, insert: view.state.toText(text) }, null);
+        applyDOMChangeInner(view, { from, to: to5, insert: view.state.toText(text2) }, null);
         return true;
       }
     }
@@ -8878,8 +8878,8 @@ var AlfaCodeCodeMirror = (() => {
       this.doc = doc2;
       return this;
     }
-    mustRefreshForWrapping(whiteSpace) {
-      return wrappingWhiteSpace.indexOf(whiteSpace) > -1 != this.lineWrapping;
+    mustRefreshForWrapping(whiteSpace2) {
+      return wrappingWhiteSpace.indexOf(whiteSpace2) > -1 != this.lineWrapping;
     }
     mustRefreshForHeights(lineHeights) {
       let newHeight = false;
@@ -8894,8 +8894,8 @@ var AlfaCodeCodeMirror = (() => {
       }
       return newHeight;
     }
-    refresh(whiteSpace, lineHeight, charWidth, textHeight, lineLength, knownHeights) {
-      let lineWrapping = wrappingWhiteSpace.indexOf(whiteSpace) > -1;
+    refresh(whiteSpace2, lineHeight, charWidth, textHeight, lineLength, knownHeights) {
+      let lineWrapping = wrappingWhiteSpace.indexOf(whiteSpace2) > -1;
       let changed = Math.abs(lineHeight - this.lineHeight) > 0.3 || this.lineWrapping != lineWrapping;
       this.lineWrapping = lineWrapping;
       this.lineHeight = lineHeight;
@@ -9080,13 +9080,13 @@ var AlfaCodeCodeMirror = (() => {
             break;
           }
         } else if (before < after) {
-          let next = nodes[i2++];
-          if (next)
-            before += next.size;
+          let next2 = nodes[i2++];
+          if (next2)
+            before += next2.size;
         } else {
-          let next = nodes[--j6];
-          if (next)
-            after += next.size;
+          let next2 = nodes[--j6];
+          if (next2)
+            after += next2.size;
         }
       }
       let brk = false;
@@ -9130,14 +9130,14 @@ var AlfaCodeCodeMirror = (() => {
         f(this.lineAt(0, QueryType.ByPos, oracle, top2, offset));
     }
     setMeasuredHeight(measured) {
-      let next = measured.heights[measured.index++];
-      if (next < 0) {
-        this.spaceAbove = -next;
-        next = measured.heights[measured.index++];
+      let next2 = measured.heights[measured.index++];
+      if (next2 < 0) {
+        this.spaceAbove = -next2;
+        next2 = measured.heights[measured.index++];
       } else {
         this.spaceAbove = 0;
       }
-      this.setHeight(next);
+      this.setHeight(next2);
     }
     updateHeight(oracle, offset = 0, _force = false, measured) {
       if (measured && measured.from <= offset && measured.more)
@@ -9256,9 +9256,9 @@ var AlfaCodeCodeMirror = (() => {
     replace(from, to5, nodes) {
       let after = this.length - to5;
       if (after > 0) {
-        let last2 = nodes[nodes.length - 1];
-        if (last2 instanceof _HeightMapGap)
-          nodes[nodes.length - 1] = new _HeightMapGap(last2.length + after);
+        let last3 = nodes[nodes.length - 1];
+        if (last3 instanceof _HeightMapGap)
+          nodes[nodes.length - 1] = new _HeightMapGap(last3.length + after);
         else
           nodes.push(null, new _HeightMapGap(after - 1));
       }
@@ -9458,9 +9458,9 @@ var AlfaCodeCodeMirror = (() => {
     }
     span(_from, to5) {
       if (this.lineStart > -1) {
-        let end = Math.min(to5, this.lineEnd), last2 = this.nodes[this.nodes.length - 1];
-        if (last2 instanceof HeightMapText)
-          last2.length += end - this.pos;
+        let end = Math.min(to5, this.lineEnd), last3 = this.nodes[this.nodes.length - 1];
+        if (last3 instanceof HeightMapText)
+          last3.length += end - this.pos;
         else if (end > this.pos || !this.isCovered)
           this.nodes.push(new HeightMapText(end - this.pos, -1, 0));
         this.writtenTo = end;
@@ -9513,9 +9513,9 @@ var AlfaCodeCodeMirror = (() => {
     }
     ensureLine() {
       this.enterLine();
-      let last2 = this.nodes.length ? this.nodes[this.nodes.length - 1] : null;
-      if (last2 instanceof HeightMapText)
-        return last2;
+      let last3 = this.nodes.length ? this.nodes[this.nodes.length - 1] : null;
+      if (last3 instanceof HeightMapText)
+        return last3;
       let line = new HeightMapText(0, -1, 0);
       this.nodes.push(line);
       return line;
@@ -9539,10 +9539,10 @@ var AlfaCodeCodeMirror = (() => {
       this.writtenTo = this.pos = this.pos + length;
     }
     finish(from) {
-      let last2 = this.nodes.length == 0 ? null : this.nodes[this.nodes.length - 1];
-      if (this.lineStart > -1 && !(last2 instanceof HeightMapText) && !this.isCovered)
+      let last3 = this.nodes.length == 0 ? null : this.nodes[this.nodes.length - 1];
+      if (this.lineStart > -1 && !(last3 instanceof HeightMapText) && !this.isCovered)
         this.nodes.push(new HeightMapText(0, -1, 0));
-      else if (this.writtenTo < this.pos || last2 == null)
+      else if (this.writtenTo < this.pos || last3 == null)
         this.nodes.push(this.blankContent(this.writtenTo, this.pos));
       let pos = from;
       for (let node of this.nodes) {
@@ -9769,9 +9769,9 @@ var AlfaCodeCodeMirror = (() => {
     measure() {
       let { view } = this, dom = view.contentDOM, style = window.getComputedStyle(dom);
       let oracle = this.heightOracle;
-      let whiteSpace = style.whiteSpace;
+      let whiteSpace2 = style.whiteSpace;
       this.defaultTextDirection = style.direction == "rtl" ? Direction.RTL : Direction.LTR;
-      let refresh = this.heightOracle.mustRefreshForWrapping(whiteSpace) || this.mustMeasureContent === "refresh";
+      let refresh = this.heightOracle.mustRefreshForWrapping(whiteSpace2) || this.mustMeasureContent === "refresh";
       let domRect = dom.getBoundingClientRect();
       let measureContent = refresh || this.mustMeasureContent || this.contentDOMHeight != domRect.height;
       this.contentDOMHeight = domRect.height;
@@ -9834,7 +9834,7 @@ var AlfaCodeCodeMirror = (() => {
           refresh = true;
         if (refresh || oracle.lineWrapping && Math.abs(contentWidth - oldContentWidth) > oracle.charWidth) {
           let { lineHeight, charWidth, textHeight } = view.docView.measureTextSize();
-          refresh = lineHeight > 0 && oracle.refresh(whiteSpace, lineHeight, charWidth, textHeight, Math.max(5, contentWidth / charWidth), lineHeights);
+          refresh = lineHeight > 0 && oracle.refresh(whiteSpace2, lineHeight, charWidth, textHeight, Math.max(5, contentWidth / charWidth), lineHeights);
           if (refresh) {
             view.docView.minWidth = 0;
             result |= 16;
@@ -11281,7 +11281,7 @@ var AlfaCodeCodeMirror = (() => {
     option, or put `view.dom` into your document after creating a
     view, so that the user can see the editor.
     */
-    constructor(config2 = {}) {
+    constructor(config3 = {}) {
       var _a4;
       this.plugins = [];
       this.pluginMap = /* @__PURE__ */ new Map();
@@ -11304,15 +11304,15 @@ var AlfaCodeCodeMirror = (() => {
       this.dom = document.createElement("div");
       this.dom.appendChild(this.announceDOM);
       this.dom.appendChild(this.scrollDOM);
-      if (config2.parent)
-        config2.parent.appendChild(this.dom);
-      let { dispatch } = config2;
-      this.dispatchTransactions = config2.dispatchTransactions || dispatch && ((trs) => trs.forEach((tr5) => dispatch(tr5, this))) || ((trs) => this.update(trs));
+      if (config3.parent)
+        config3.parent.appendChild(this.dom);
+      let { dispatch } = config3;
+      this.dispatchTransactions = config3.dispatchTransactions || dispatch && ((trs) => trs.forEach((tr5) => dispatch(tr5, this))) || ((trs) => this.update(trs));
       this.dispatch = this.dispatch.bind(this);
-      this._root = config2.root || getRoot(config2.parent) || document;
-      this.viewState = new ViewState(this, config2.state || EditorState.create(config2));
-      if (config2.scrollTo && config2.scrollTo.is(scrollIntoView))
-        this.viewState.scrollTarget = config2.scrollTo.value.clip(this.viewState.state);
+      this._root = config3.root || getRoot(config3.parent) || document;
+      this.viewState = new ViewState(this, config3.state || EditorState.create(config3));
+      if (config3.scrollTo && config3.scrollTo.is(scrollIntoView))
+        this.viewState.scrollTarget = config3.scrollTo.value.clip(this.viewState.state);
       this.plugins = this.state.facet(viewPlugin).map((spec) => new PluginInstance(spec));
       for (let plugin of this.plugins)
         plugin.update(this);
@@ -12214,12 +12214,12 @@ var AlfaCodeCodeMirror = (() => {
       this.fresh = fresh;
       this.order = order;
     }
-    static update(cache2, changes) {
-      if (changes.empty && !cache2.some((c2) => c2.fresh))
-        return cache2;
-      let result = [], lastDir = cache2.length ? cache2[cache2.length - 1].dir : Direction.LTR;
-      for (let i2 = Math.max(0, cache2.length - 10); i2 < cache2.length; i2++) {
-        let entry = cache2[i2];
+    static update(cache3, changes) {
+      if (changes.empty && !cache3.some((c2) => c2.fresh))
+        return cache3;
+      let result = [], lastDir = cache3.length ? cache3[cache3.length - 1].dir : Direction.LTR;
+      for (let i2 = Math.max(0, cache3.length - 10); i2 < cache3.length; i2++) {
+        let entry = cache3[i2];
         if (entry.dir == lastDir && !changes.touchesRange(entry.from, entry.to))
           result.push(new _CachedOrder(changes.mapPos(entry.from, 1), changes.mapPos(entry.to, -1), entry.dir, entry.isolates, false, entry.order));
       }
@@ -12636,9 +12636,9 @@ var AlfaCodeCodeMirror = (() => {
           }
         }
         while (old) {
-          let next = old.nextSibling;
+          let next2 = old.nextSibling;
           old.remove();
-          old = next;
+          old = next2;
         }
         this.drawn = markers;
         if (browser.webkit)
@@ -12652,10 +12652,10 @@ var AlfaCodeCodeMirror = (() => {
     }
   };
   var layerOrder = /* @__PURE__ */ Facet.define();
-  function layer(config2) {
+  function layer(config3) {
     return [
-      ViewPlugin.define((v4) => new LayerView(v4, config2)),
-      layerOrder.of(config2)
+      ViewPlugin.define((v4) => new LayerView(v4, config3)),
+      layerOrder.of(config3)
     ];
   }
   var drawMainRange = !browser.ios;
@@ -12671,9 +12671,9 @@ var AlfaCodeCodeMirror = (() => {
       });
     }
   });
-  function drawSelection(config2 = {}) {
+  function drawSelection(config3 = {}) {
     return [
-      selectionConfig.of(config2),
+      selectionConfig.of(config3),
       cursorLayer,
       selectionLayer,
       hideNativeSelection,
@@ -12875,8 +12875,8 @@ var AlfaCodeCodeMirror = (() => {
     /**
     Create a decorator.
     */
-    constructor(config2) {
-      const { regexp, decoration, decorate, boundary, maxLength = 1e3 } = config2;
+    constructor(config3) {
+      const { regexp, decoration, decorate, boundary, maxLength = 1e3 } = config3;
       if (!regexp.global)
         throw new RangeError("The regular expression given to MatchDecorator should have its 'g' flag set");
       this.regexp = regexp;
@@ -12996,20 +12996,20 @@ var AlfaCodeCodeMirror = (() => {
   }
   var specialCharConfig = /* @__PURE__ */ Facet.define({
     combine(configs) {
-      let config2 = combineConfig(configs, {
+      let config3 = combineConfig(configs, {
         render: null,
         specialChars: Specials,
         addSpecialChars: null
       });
-      if (config2.replaceTabs = !supportsTabSize())
-        config2.specialChars = new RegExp("	|" + config2.specialChars.source, UnicodeRegexpSupport);
-      if (config2.addSpecialChars)
-        config2.specialChars = new RegExp(config2.specialChars.source + "|" + config2.addSpecialChars.source, UnicodeRegexpSupport);
-      return config2;
+      if (config3.replaceTabs = !supportsTabSize())
+        config3.specialChars = new RegExp("	|" + config3.specialChars.source, UnicodeRegexpSupport);
+      if (config3.addSpecialChars)
+        config3.specialChars = new RegExp(config3.specialChars.source + "|" + config3.addSpecialChars.source, UnicodeRegexpSupport);
+      return config3;
     }
   });
-  function highlightSpecialChars(config2 = {}) {
-    return [specialCharConfig.of(config2), specialCharPlugin()];
+  function highlightSpecialChars(config3 = {}) {
+    return [specialCharConfig.of(config3), specialCharPlugin()];
   }
   var _plugin = null;
   function specialCharPlugin() {
@@ -13026,15 +13026,15 @@ var AlfaCodeCodeMirror = (() => {
           regexp: conf.specialChars,
           decoration: (m2, view, pos) => {
             let { doc: doc2 } = view.state;
-            let code2 = codePointAt2(m2[0], 0);
-            if (code2 == 9) {
+            let code3 = codePointAt2(m2[0], 0);
+            if (code3 == 9) {
               let line = doc2.lineAt(pos);
               let size = view.state.tabSize, col = countColumn(line.text, size, pos - line.from);
               return Decoration.replace({
                 widget: new TabWidget((size - col % size) * this.view.defaultCharacterWidth / this.view.scaleX)
               });
             }
-            return this.decorationCache[code2] || (this.decorationCache[code2] = Decoration.replace({ widget: new SpecialCharWidget(conf, code2) }));
+            return this.decorationCache[code3] || (this.decorationCache[code3] = Decoration.replace({ widget: new SpecialCharWidget(conf, code3) }));
           },
           boundary: conf.replaceTabs ? void 0 : /[^]/
         });
@@ -13053,18 +13053,18 @@ var AlfaCodeCodeMirror = (() => {
     }));
   }
   var DefaultPlaceholder = "\u2022";
-  function placeholder$1(code2) {
-    if (code2 >= 32)
+  function placeholder$1(code3) {
+    if (code3 >= 32)
       return DefaultPlaceholder;
-    if (code2 == 10)
+    if (code3 == 10)
       return "\u2424";
-    return String.fromCharCode(9216 + code2);
+    return String.fromCharCode(9216 + code3);
   }
   var SpecialCharWidget = class extends WidgetType {
-    constructor(options, code2) {
+    constructor(options, code3) {
       super();
       this.options = options;
-      this.code = code2;
+      this.code = code3;
     }
     eq(other) {
       return other.code == this.code;
@@ -13206,7 +13206,7 @@ var AlfaCodeCodeMirror = (() => {
   };
   var showCrosshair = { style: "cursor: crosshair" };
   function crosshairCursor(options = {}) {
-    let [code2, getter] = keys[options.key || "Alt"];
+    let [code3, getter] = keys[options.key || "Alt"];
     let plugin = ViewPlugin.fromClass(class {
       constructor(view) {
         this.view = view;
@@ -13221,10 +13221,10 @@ var AlfaCodeCodeMirror = (() => {
     }, {
       eventObservers: {
         keydown(e) {
-          this.set(e.keyCode == code2 || getter(e));
+          this.set(e.keyCode == code3 || getter(e));
         },
         keyup(e) {
-          if (e.keyCode == code2 || !getter(e))
+          if (e.keyCode == code3 || !getter(e))
             this.set(false);
         },
         mousemove(e) {
@@ -13332,9 +13332,9 @@ var AlfaCodeCodeMirror = (() => {
       this.madeAbsolute = false;
       this.lastTransaction = 0;
       this.measureTimeout = -1;
-      let config2 = view.state.facet(tooltipConfig);
-      this.position = config2.position;
-      this.parent = config2.parent;
+      let config3 = view.state.facet(tooltipConfig);
+      this.position = config3.position;
+      this.parent = config3.parent;
       this.classes = view.themeClasses;
       this.createContainer();
       this.measureReq = { read: this.readMeasure.bind(this), write: this.writeMeasure.bind(this), key: this };
@@ -13717,10 +13717,10 @@ var AlfaCodeCodeMirror = (() => {
   });
   var hoverPlugin = /* @__PURE__ */ Facet.define();
   var HoverPlugin = class {
-    constructor(view, source, field, locked, setHover, hoverTime) {
+    constructor(view, source, field2, locked, setHover, hoverTime) {
       this.view = view;
       this.source = source;
-      this.field = field;
+      this.field = field2;
       this.locked = locked;
       this.setHover = setHover;
       this.hoverTime = hoverTime;
@@ -14101,17 +14101,17 @@ var AlfaCodeCodeMirror = (() => {
     }
   };
   function rm(node) {
-    let next = node.nextSibling;
+    let next2 = node.nextSibling;
     node.remove();
-    return next;
+    return next2;
   }
   var showPanel = /* @__PURE__ */ Facet.define({
     enables: panelPlugin
   });
-  function showDialog(view, config2) {
+  function showDialog(view, config3) {
     let resolve;
     let promise = new Promise((r) => resolve = r);
-    let panelCtor = (view2) => createDialog(view2, config2, resolve);
+    let panelCtor = (view2) => createDialog(view2, config3, resolve);
     if (view.state.field(dialogField, false)) {
       view.dispatch({ effects: openDialogEffect.of(panelCtor) });
     } else {
@@ -14153,22 +14153,22 @@ var AlfaCodeCodeMirror = (() => {
   });
   var openDialogEffect = /* @__PURE__ */ StateEffect.define();
   var closeDialogEffect = /* @__PURE__ */ StateEffect.define();
-  function createDialog(view, config2, result) {
-    let content2 = config2.content ? config2.content(view, () => done(null)) : null;
+  function createDialog(view, config3, result) {
+    let content2 = config3.content ? config3.content(view, () => done(null)) : null;
     if (!content2) {
       content2 = crelt("form");
-      if (config2.input) {
-        let input = crelt("input", config2.input);
+      if (config3.input) {
+        let input = crelt("input", config3.input);
         if (/^(text|password|number|email|tel|url)$/.test(input.type))
           input.classList.add("cm-textfield");
         if (!input.name)
           input.name = "input";
-        content2.appendChild(crelt("label", (config2.label || "") + ": ", input));
+        content2.appendChild(crelt("label", (config3.label || "") + ": ", input));
       } else {
-        content2.appendChild(document.createTextNode(config2.label || ""));
+        content2.appendChild(document.createTextNode(config3.label || ""));
       }
       content2.appendChild(document.createTextNode(" "));
-      content2.appendChild(crelt("button", { class: "cm-button", type: "submit" }, config2.submitLabel || "OK"));
+      content2.appendChild(crelt("button", { class: "cm-button", type: "submit" }, config3.submitLabel || "OK"));
     }
     let forms = content2.nodeName == "FORM" ? [content2] : content2.querySelectorAll("form");
     for (let i2 = 0; i2 < forms.length; i2++) {
@@ -14193,10 +14193,10 @@ var AlfaCodeCodeMirror = (() => {
       class: "cm-dialog-close",
       type: "button"
     }, ["\xD7"]));
-    if (config2.class)
-      panel.className = config2.class;
+    if (config3.class)
+      panel.className = config3.class;
     panel.classList.add("cm-dialog");
-    let focus = typeof config2.focus == "string" ? content2.querySelector(config2.focus) : config2.focus ? content2.querySelector("input") || content2.querySelector("button") : null;
+    let focus = typeof config3.focus == "string" ? content2.querySelector(config3.focus) : config3.focus ? content2.querySelector("input") || content2.querySelector("button") : null;
     function done(form) {
       if (panel.contains(panel.ownerDocument.activeElement))
         view.focus();
@@ -14204,7 +14204,7 @@ var AlfaCodeCodeMirror = (() => {
     }
     return {
       dom: panel,
-      top: config2.top,
+      top: config3.top,
       mount: () => {
         if (focus) {
           if ("select" in focus)
@@ -14257,17 +14257,17 @@ var AlfaCodeCodeMirror = (() => {
     side: "before"
   };
   var activeGutters = /* @__PURE__ */ Facet.define();
-  function gutter(config2) {
-    return [gutters(), activeGutters.of({ ...defaults, ...config2 })];
+  function gutter(config3) {
+    return [gutters(), activeGutters.of({ ...defaults, ...config3 })];
   }
   var unfixGutters = /* @__PURE__ */ Facet.define({
     combine: (values2) => values2.some((x4) => x4)
   });
-  function gutters(config2) {
+  function gutters(config3) {
     let result = [
       gutterView
     ];
-    if (config2 && config2.fixed === false)
+    if (config3 && config3.fixed === false)
       result.push(unfixGutters.of(true));
     return result;
   }
@@ -14475,21 +14475,21 @@ var AlfaCodeCodeMirror = (() => {
     finish() {
       let gutter2 = this.gutter;
       while (gutter2.elements.length > this.i) {
-        let last2 = gutter2.elements.pop();
-        gutter2.dom.removeChild(last2.dom);
-        last2.destroy();
+        let last3 = gutter2.elements.pop();
+        gutter2.dom.removeChild(last3.dom);
+        last3.destroy();
       }
     }
   };
   var SingleGutterView = class {
-    constructor(view, config2) {
+    constructor(view, config3) {
       this.view = view;
-      this.config = config2;
+      this.config = config3;
       this.elements = [];
       this.spacer = null;
       this.dom = document.createElement("div");
       this.dom.className = "cm-gutter" + (this.config.class ? " " + this.config.class : "");
-      for (let prop in config2.domEventHandlers) {
+      for (let prop in config3.domEventHandlers) {
         this.dom.addEventListener(prop, (event) => {
           let target = event.target, y4;
           if (target != this.dom && this.dom.contains(target)) {
@@ -14501,13 +14501,13 @@ var AlfaCodeCodeMirror = (() => {
             y4 = event.clientY;
           }
           let line = view.lineBlockAtHeight(y4 - view.documentTop);
-          if (config2.domEventHandlers[prop](view, line, event))
+          if (config3.domEventHandlers[prop](view, line, event))
             event.preventDefault();
         });
       }
-      this.markers = asArray2(config2.markers(view));
-      if (config2.initialSpacer) {
-        this.spacer = new GutterElement(view, 0, 0, [config2.initialSpacer(view)]);
+      this.markers = asArray2(config3.markers(view));
+      if (config3.initialSpacer) {
+        this.spacer = new GutterElement(view, 0, 0, [config3.initialSpacer(view)]);
         this.dom.appendChild(this.spacer.dom);
         this.spacer.dom.style.cssText += "visibility: hidden; pointer-events: none";
       }
@@ -14565,9 +14565,9 @@ var AlfaCodeCodeMirror = (() => {
           skipTo = this.markers.length;
         }
         while (iOld < skipTo) {
-          let next = this.markers[iOld++];
-          if (next.toDOM) {
-            next.destroy(domPos);
+          let next2 = this.markers[iOld++];
+          if (next2.toDOM) {
+            next2.destroy(domPos);
             let after = domPos.nextSibling;
             domPos.remove();
             domPos = after;
@@ -14660,18 +14660,18 @@ var AlfaCodeCodeMirror = (() => {
     domEventHandlers: state.facet(lineNumberConfig).domEventHandlers,
     side: "before"
   }));
-  function lineNumbers(config2 = {}) {
+  function lineNumbers(config3 = {}) {
     return [
-      lineNumberConfig.of(config2),
+      lineNumberConfig.of(config3),
       gutters(),
       lineNumberGutter
     ];
   }
   function maxLineNumber(lines) {
-    let last2 = 9;
-    while (last2 < lines)
-      last2 = last2 * 10 + 9;
-    return last2;
+    let last3 = 9;
+    while (last3 < lines)
+      last3 = last3 * 10 + 9;
+    return last3;
   }
   var activeLineGutterMarker = /* @__PURE__ */ new class extends GutterMarker {
     constructor() {
@@ -14680,11 +14680,11 @@ var AlfaCodeCodeMirror = (() => {
     }
   }();
   var activeLineGutterHighlighter = /* @__PURE__ */ gutterLineClass.compute(["selection"], (state) => {
-    let marks2 = [], last2 = -1;
+    let marks2 = [], last3 = -1;
     for (let range of state.selection.ranges) {
       let linePos = state.doc.lineAt(range.head).from;
-      if (linePos > last2) {
-        last2 = linePos;
+      if (linePos > last3) {
+        last3 = linePos;
         marks2.push(activeLineGutterMarker.range(linePos));
       }
     }
@@ -14707,13 +14707,13 @@ var AlfaCodeCodeMirror = (() => {
     /**
     Create a new node prop type.
     */
-    constructor(config2 = {}) {
+    constructor(config3 = {}) {
       this.id = nextPropID++;
-      this.perNode = !!config2.perNode;
-      this.deserialize = config2.deserialize || (() => {
+      this.perNode = !!config3.perNode;
+      this.deserialize = config3.deserialize || (() => {
         throw new Error("This node type doesn't define a deserialize function");
       });
-      this.combine = config2.combine || null;
+      this.combine = config3.combine || null;
     }
     /**
     This is meant to be used with
@@ -14747,10 +14747,10 @@ var AlfaCodeCodeMirror = (() => {
   NodeProp.lookAhead = new NodeProp({ perNode: true });
   NodeProp.mounted = new NodeProp({ perNode: true });
   var MountedTree = class {
-    constructor(tree, overlay, parser4, bracketed = false) {
+    constructor(tree, overlay, parser5, bracketed = false) {
       this.tree = tree;
       this.overlay = overlay;
-      this.parser = parser4;
+      this.parser = parser5;
       this.bracketed = bracketed;
     }
     /**
@@ -14830,8 +14830,8 @@ var AlfaCodeCodeMirror = (() => {
       if (typeof name2 == "string") {
         if (this.name == name2)
           return true;
-        let group = this.prop(NodeProp.group);
-        return group ? group.indexOf(name2) > -1 : false;
+        let group2 = this.prop(NodeProp.group);
+        return group2 ? group2.indexOf(name2) > -1 : false;
       }
       return this.id == name2;
     }
@@ -15061,8 +15061,8 @@ var AlfaCodeCodeMirror = (() => {
     which may have children grouped into subtrees with type
     [`NodeType.none`](#common.NodeType^none).
     */
-    balance(config2 = {}) {
-      return this.children.length <= 8 ? this : balanceRange(NodeType.none, this.children, this.positions, 0, this.children.length, 0, this.length, (children, positions, length) => new _Tree(this.type, children, positions, length, this.propValues), config2.makeTree || ((children, positions, length) => new _Tree(NodeType.none, children, positions, length)));
+    balance(config3 = {}) {
+      return this.children.length <= 8 ? this : balanceRange(NodeType.none, this.children, this.positions, 0, this.children.length, 0, this.length, (children, positions, length) => new _Tree(this.type, children, positions, length, this.propValues), config3.makeTree || ((children, positions, length) => new _Tree(NodeType.none, children, positions, length)));
     }
     /**
     Build a tree from a postfix-ordered buffer of node information,
@@ -15234,14 +15234,14 @@ var AlfaCodeCodeMirror = (() => {
     enterUnfinishedNodesBefore(pos) {
       let scan = this.childBefore(pos), node = this;
       while (scan) {
-        let last2 = scan.lastChild;
-        if (!last2 || last2.to != scan.to)
+        let last3 = scan.lastChild;
+        if (!last3 || last3.to != scan.to)
           break;
-        if (last2.type.isError && last2.from == last2.to) {
+        if (last3.type.isError && last3.from == last3.to) {
           node = scan;
-          scan = last2.prevSibling;
+          scan = last3.prevSibling;
         } else {
-          scan = last2;
+          scan = last3;
         }
       }
       return node;
@@ -15273,21 +15273,21 @@ var AlfaCodeCodeMirror = (() => {
     nextChild(i2, dir, pos, side, mode = 0) {
       for (let parent = this; ; ) {
         for (let { children, positions } = parent._tree, e = dir > 0 ? children.length : -1; i2 != e; i2 += dir) {
-          let next = children[i2], start = positions[i2] + parent.from, mounted;
-          if (!(mode & IterMode.EnterBracketed && next instanceof Tree && (mounted = MountedTree.get(next)) && !mounted.overlay && mounted.bracketed && pos >= start && pos <= start + next.length) && !checkSide(side, pos, start, start + next.length))
+          let next2 = children[i2], start = positions[i2] + parent.from, mounted;
+          if (!(mode & IterMode.EnterBracketed && next2 instanceof Tree && (mounted = MountedTree.get(next2)) && !mounted.overlay && mounted.bracketed && pos >= start && pos <= start + next2.length) && !checkSide(side, pos, start, start + next2.length))
             continue;
-          if (next instanceof TreeBuffer) {
+          if (next2 instanceof TreeBuffer) {
             if (mode & IterMode.ExcludeBuffers)
               continue;
-            let index = next.findChild(0, next.buffer.length, dir, pos - start, side);
+            let index = next2.findChild(0, next2.buffer.length, dir, pos - start, side);
             if (index > -1)
-              return new BufferNode(new BufferContext(parent, next, i2, start), null, index);
-          } else if (mode & IterMode.IncludeAnonymous || (!next.type.isAnonymous || hasChild(next))) {
+              return new BufferNode(new BufferContext(parent, next2, i2, start), null, index);
+          } else if (mode & IterMode.IncludeAnonymous || (!next2.type.isAnonymous || hasChild(next2))) {
             let mounted2;
-            if (!(mode & IterMode.IgnoreMounts) && (mounted2 = MountedTree.get(next)) && !mounted2.overlay)
+            if (!(mode & IterMode.IgnoreMounts) && (mounted2 = MountedTree.get(next2)) && !mounted2.overlay)
               return new _TreeNode(mounted2.tree, start, i2, parent);
-            let inner = new _TreeNode(next, start, i2, parent);
-            return mode & IterMode.IncludeAnonymous || !inner.type.isAnonymous ? inner : inner.nextChild(dir < 0 ? next.children.length - 1 : 0, dir, pos, side, mode);
+            let inner = new _TreeNode(next2, start, i2, parent);
+            return mode & IterMode.IncludeAnonymous || !inner.type.isAnonymous ? inner : inner.nextChild(dir < 0 ? next2.children.length - 1 : 0, dir, pos, side, mode);
           }
         }
         if (mode & IterMode.IncludeAnonymous || !parent.type.isAnonymous)
@@ -15559,10 +15559,10 @@ var AlfaCodeCodeMirror = (() => {
         pick = i2;
       }
     }
-    let next = picked instanceof TreeNode && picked.index < 0 ? null : picked.parent;
+    let next2 = picked instanceof TreeNode && picked.index < 0 ? null : picked.parent;
     let newHeads = heads.slice();
-    if (next)
-      newHeads[pick] = next;
+    if (next2)
+      newHeads[pick] = next2;
     else
       newHeads.splice(pick, 1);
     return new StackIterator(newHeads, picked);
@@ -15854,10 +15854,10 @@ var AlfaCodeCodeMirror = (() => {
     get node() {
       if (!this.buffer)
         return this._tree;
-      let cache2 = this.bufferNode, result = null, depth2 = 0;
-      if (cache2 && cache2.context == this.buffer) {
+      let cache3 = this.bufferNode, result = null, depth2 = 0;
+      if (cache3 && cache3.context == this.buffer) {
         scan: for (let index = this.index, d3 = this.stack.length; d3 >= 0; ) {
-          for (let c2 = cache2; c2; c2 = c2._parent)
+          for (let c2 = cache3; c2; c2 = c2._parent)
             if (c2.index == index) {
               if (index == this.index)
                 return c2;
@@ -16046,12 +16046,12 @@ var AlfaCodeCodeMirror = (() => {
     function makeBalanced(type) {
       return (children2, positions2, length2) => {
         var _a5;
-        let lookAhead2 = 0, lastI = children2.length - 1, last2, lookAheadProp;
-        if (lastI >= 0 && (last2 = children2[lastI]) instanceof Tree) {
-          if (!lastI && last2.type == type && last2.length == length2)
-            return last2;
-          if (lookAheadProp = last2.prop(NodeProp.lookAhead))
-            lookAhead2 = positions2[lastI] + last2.length + lookAheadProp - length2;
+        let lookAhead2 = 0, lastI = children2.length - 1, last3, lookAheadProp;
+        if (lastI >= 0 && (last3 = children2[lastI]) instanceof Tree) {
+          if (!lastI && last3.type == type && last3.length == length2)
+            return last3;
+          if (lookAheadProp = last3.prop(NodeProp.lookAhead))
+            lookAhead2 = positions2[lastI] + last3.length + lookAheadProp - length2;
         }
         let contextHash2 = 0;
         for (let i2 = 0; i2 < children2.length; i2++)
@@ -16377,12 +16377,12 @@ var AlfaCodeCodeMirror = (() => {
       return this.string.slice(from, to5);
     }
   };
-  function parseMixed(nest) {
-    return (parse, input, fragments, ranges) => new MixedParse(parse, nest, input, fragments, ranges);
+  function parseMixed(nest2) {
+    return (parse, input, fragments, ranges) => new MixedParse(parse, nest2, input, fragments, ranges);
   }
   var InnerParse = class {
-    constructor(parser4, parse, overlay, bracketed, target, from) {
-      this.parser = parser4;
+    constructor(parser5, parse, overlay, bracketed, target, from) {
+      this.parser = parser5;
       this.parse = parse;
       this.overlay = overlay;
       this.bracketed = bracketed;
@@ -16395,8 +16395,8 @@ var AlfaCodeCodeMirror = (() => {
       throw new RangeError("Invalid inner parse ranges given: " + JSON.stringify(ranges));
   }
   var ActiveOverlay = class {
-    constructor(parser4, predicate, mounts, index, start, bracketed, target, prev) {
-      this.parser = parser4;
+    constructor(parser5, predicate, mounts, index, start, bracketed, target, prev) {
+      this.parser = parser5;
       this.predicate = predicate;
       this.mounts = mounts;
       this.index = index;
@@ -16418,8 +16418,8 @@ var AlfaCodeCodeMirror = (() => {
     }
   };
   var MixedParse = class {
-    constructor(base2, nest, input, fragments, ranges) {
-      this.nest = nest;
+    constructor(base2, nest2, input, fragments, ranges) {
+      this.nest = nest2;
       this.input = input;
       this.fragments = fragments;
       this.ranges = ranges;
@@ -16491,7 +16491,7 @@ var AlfaCodeCodeMirror = (() => {
       let scan = this.scan, { fragmentCursor, cursor: cursor2 } = scan;
       let { overlay, covered } = scan;
       let work = 0;
-      walk: for (let nest, isCovered; ; ) {
+      walk: for (let nest2, isCovered; ; ) {
         if (work >= 2e3) {
           scan.overlay = overlay;
           scan.covered = covered;
@@ -16514,7 +16514,7 @@ var AlfaCodeCodeMirror = (() => {
           enter = false;
         } else if (covered && (isCovered = checkCover(covered.ranges, cursor2.from, cursor2.to))) {
           enter = isCovered != 2;
-        } else if (!cursor2.type.isAnonymous && (nest = this.nest(cursor2, this.input)) && (cursor2.from < cursor2.to || !nest.overlay)) {
+        } else if (!cursor2.type.isAnonymous && (nest2 = this.nest(cursor2, this.input)) && (cursor2.from < cursor2.to || !nest2.overlay)) {
           if (!cursor2.tree) {
             materialize(cursor2);
             if (overlay)
@@ -16522,18 +16522,18 @@ var AlfaCodeCodeMirror = (() => {
             if (covered)
               covered.depth++;
           }
-          let oldMounts = fragmentCursor.findMounts(cursor2.from, nest.parser);
-          if (typeof nest.overlay == "function") {
-            overlay = new ActiveOverlay(nest.parser, nest.overlay, oldMounts, this.inner.length, cursor2.from, !!nest.bracketed, cursor2.tree, overlay);
+          let oldMounts = fragmentCursor.findMounts(cursor2.from, nest2.parser);
+          if (typeof nest2.overlay == "function") {
+            overlay = new ActiveOverlay(nest2.parser, nest2.overlay, oldMounts, this.inner.length, cursor2.from, !!nest2.bracketed, cursor2.tree, overlay);
           } else {
-            let ranges = punchRanges(this.ranges, nest.overlay || (cursor2.from < cursor2.to ? [new Range2(cursor2.from, cursor2.to)] : []));
+            let ranges = punchRanges(this.ranges, nest2.overlay || (cursor2.from < cursor2.to ? [new Range2(cursor2.from, cursor2.to)] : []));
             if (ranges.length) {
               checkRanges(ranges);
               work += 20;
             }
-            if (ranges.length || !nest.overlay)
-              this.inner.push(new InnerParse(nest.parser, ranges.length ? nest.parser.startParse(this.input, enterFragments(oldMounts, ranges), ranges) : nest.parser.startParse(""), nest.overlay ? nest.overlay.map((r) => new Range2(r.from - cursor2.from, r.to - cursor2.from)) : null, !!nest.bracketed, cursor2.tree, ranges.length ? ranges[0].from : cursor2.from));
-            if (!nest.overlay)
+            if (ranges.length || !nest2.overlay)
+              this.inner.push(new InnerParse(nest2.parser, ranges.length ? nest2.parser.startParse(this.input, enterFragments(oldMounts, ranges), ranges) : nest2.parser.startParse(""), nest2.overlay ? nest2.overlay.map((r) => new Range2(r.from - cursor2.from, r.to - cursor2.from)) : null, !!nest2.bracketed, cursor2.tree, ranges.length ? ranges[0].from : cursor2.from));
+            if (!nest2.overlay)
               enter = false;
             else if (ranges.length)
               covered = { ranges, depth: 0, prev: covered };
@@ -16542,9 +16542,9 @@ var AlfaCodeCodeMirror = (() => {
           if (range === true)
             range = new Range2(cursor2.from, cursor2.to);
           if (range.from < range.to) {
-            let last2 = overlay.ranges.length - 1;
-            if (last2 >= 0 && overlay.ranges[last2].to == range.from)
-              overlay.ranges[last2] = { from: overlay.ranges[last2].from, to: range.to };
+            let last3 = overlay.ranges.length - 1;
+            if (last3 >= 0 && overlay.ranges[last3].to == range.from)
+              overlay.ranges[last3] = { from: overlay.ranges[last3].from, to: range.to };
             else
               overlay.ranges.push(range);
           }
@@ -16686,14 +16686,14 @@ var AlfaCodeCodeMirror = (() => {
         this.inner = new StructureCursor(frag.tree, -frag.offset);
       }
     }
-    findMounts(pos, parser4) {
+    findMounts(pos, parser5) {
       var _a4;
       let result = [];
       if (this.inner) {
         this.inner.cursor.moveTo(pos, 1);
         for (let pos2 = this.inner.cursor.node; pos2; pos2 = pos2.parent) {
           let mount = (_a4 = pos2.tree) === null || _a4 === void 0 ? void 0 : _a4.prop(NodeProp.mounted);
-          if (mount && mount.parser == parser4) {
+          if (mount && mount.parser == parser5) {
             for (let i2 = this.fragI; i2 < this.fragments.length; i2++) {
               let frag = this.fragments[i2];
               if (frag.from >= pos2.to)
@@ -16778,10 +16778,10 @@ var AlfaCodeCodeMirror = (() => {
         let overlay = mount.overlay.map((r) => new Range2(r.from + pos, r.to + pos));
         let changes = findCoverChanges(ranges, overlay, from, to5);
         for (let i2 = 0, pos2 = from; ; i2++) {
-          let last2 = i2 == changes.length, end = last2 ? to5 : changes[i2].from;
+          let last3 = i2 == changes.length, end = last3 ? to5 : changes[i2].from;
           if (end > pos2)
             result.push(new TreeFragment(pos2, end, mount.tree, -startPos, frag.from >= pos2 || frag.openStart, frag.to <= end || frag.openEnd));
-          if (last2)
+          if (last3)
             break;
           pos2 = changes[i2].to;
         }
@@ -16865,8 +16865,8 @@ var AlfaCodeCodeMirror = (() => {
       let configs = powerSet(mods);
       for (let parent of base2.set)
         if (!parent.modified.length)
-          for (let config2 of configs)
-            set.push(_Modifier.get(parent, config2));
+          for (let config3 of configs)
+            set.push(_Modifier.get(parent, config3));
       return tag;
     }
   };
@@ -16903,19 +16903,19 @@ var AlfaCodeCodeMirror = (() => {
             pos += m2[0].length;
             if (pos == part.length)
               break;
-            let next = part[pos++];
-            if (pos == part.length && next == "!") {
+            let next2 = part[pos++];
+            if (pos == part.length && next2 == "!") {
               mode = 0;
               break;
             }
-            if (next != "/")
+            if (next2 != "/")
               throw new RangeError("Invalid path: " + part);
             rest = part.slice(pos);
           }
-          let last2 = pieces.length - 1, inner = pieces[last2];
+          let last3 = pieces.length - 1, inner = pieces[last3];
           if (!inner)
             throw new RangeError("Invalid path: " + part);
-          let rule = new Rule(tags3, mode, last2 > 0 ? pieces.slice(0, last2) : null);
+          let rule = new Rule(tags3, mode, last3 > 0 ? pieces.slice(0, last3) : null);
           byName[inner] = rule.sort(byName[inner]);
         }
     }
@@ -16945,11 +16945,11 @@ var AlfaCodeCodeMirror = (() => {
     }
   });
   var Rule = class {
-    constructor(tags3, mode, context, next) {
+    constructor(tags3, mode, context, next2) {
       this.tags = tags3;
       this.mode = mode;
       this.context = context;
-      this.next = next;
+      this.next = next2;
     }
     get opaque() {
       return this.mode == 0;
@@ -17055,8 +17055,8 @@ var AlfaCodeCodeMirror = (() => {
         let innerHighlighters = this.highlighters.filter((h2) => !h2.scope || h2.scope(mounted.tree.type));
         let hasChild2 = cursor2.firstChild();
         for (let i2 = 0, pos = start; ; i2++) {
-          let next = i2 < mounted.overlay.length ? mounted.overlay[i2] : null;
-          let nextPos = next ? next.from + start : end;
+          let next2 = i2 < mounted.overlay.length ? mounted.overlay[i2] : null;
+          let nextPos = next2 ? next2.from + start : end;
           let rangeFrom2 = Math.max(from, pos), rangeTo2 = Math.min(to5, nextPos);
           if (rangeFrom2 < rangeTo2 && hasChild2) {
             while (cursor2.from < rangeTo2) {
@@ -17066,11 +17066,11 @@ var AlfaCodeCodeMirror = (() => {
                 break;
             }
           }
-          if (!next || nextPos > to5)
+          if (!next2 || nextPos > to5)
             break;
-          pos = next.to + start;
+          pos = next2.to + start;
           if (pos > from) {
-            this.highlightRange(inner.cursor(), Math.max(from, next.from + start), Math.min(to5, pos), "", innerHighlighters);
+            this.highlightRange(inner.cursor(), Math.max(from, next2.from + start), Math.min(to5, pos), "", innerHighlighters);
             this.startSpan(Math.min(to5, pos), cls);
           }
         }
@@ -17533,14 +17533,14 @@ var AlfaCodeCodeMirror = (() => {
     configure your parser to [attach](https://codemirror.net/6/docs/ref/#language.languageDataProp) it
     to the language's outer syntax node.
     */
-    constructor(data, parser4, extraExtensions = [], name2 = "") {
+    constructor(data, parser5, extraExtensions = [], name2 = "") {
       this.data = data;
       this.name = name2;
       if (!EditorState.prototype.hasOwnProperty("tree"))
         Object.defineProperty(EditorState.prototype, "tree", { get() {
           return syntaxTree(this);
         } });
-      this.parser = parser4;
+      this.parser = parser5;
       this.extension = [
         language.of(this),
         EditorState.languageData.of((state, pos, side) => {
@@ -17627,9 +17627,9 @@ var AlfaCodeCodeMirror = (() => {
     return tree;
   }
   var LRLanguage = class _LRLanguage extends Language {
-    constructor(data, parser4, name2) {
-      super(data, parser4, [], name2);
-      this.parser = parser4;
+    constructor(data, parser5, name2) {
+      super(data, parser5, [], name2);
+      this.parser = parser5;
     }
     /**
     Define a language from a parser.
@@ -17652,8 +17652,8 @@ var AlfaCodeCodeMirror = (() => {
     }
   };
   function syntaxTree(state) {
-    let field = state.field(Language.state, false);
-    return field ? field.tree : Tree.empty;
+    let field2 = state.field(Language.state, false);
+    return field2 ? field2.tree : Tree.empty;
   }
   function ensureSyntaxTree(state, upto, timeout = 50) {
     var _a4;
@@ -17701,8 +17701,8 @@ var AlfaCodeCodeMirror = (() => {
   };
   var currentContext = null;
   var ParseContext = class _ParseContext {
-    constructor(parser4, state, fragments = [], tree, treeLen, viewport, skipped, scheduleOn) {
-      this.parser = parser4;
+    constructor(parser5, state, fragments = [], tree, treeLen, viewport, skipped, scheduleOn) {
+      this.parser = parser5;
       this.state = state;
       this.fragments = fragments;
       this.tree = tree;
@@ -17716,8 +17716,8 @@ var AlfaCodeCodeMirror = (() => {
     /**
     @internal
     */
-    static create(parser4, state, viewport) {
-      return new _ParseContext(parser4, state, [], Tree.empty, 0, viewport, [], null);
+    static create(parser5, state, viewport) {
+      return new _ParseContext(parser5, state, [], Tree.empty, 0, viewport, [], null);
     }
     startParse() {
       return this.parser.startParse(new DocInput(this.state.doc), this.fragments);
@@ -17865,7 +17865,7 @@ var AlfaCodeCodeMirror = (() => {
       return new class extends Parser {
         createParse(input, fragments, ranges) {
           let from = ranges[0].from, to5 = ranges[ranges.length - 1].to;
-          let parser4 = {
+          let parser5 = {
             parsedPos: from,
             advance() {
               let cx = currentContext;
@@ -17882,7 +17882,7 @@ var AlfaCodeCodeMirror = (() => {
             stopAt() {
             }
           };
-          return parser4;
+          return parser5;
         }
       }();
     }
@@ -17985,8 +17985,8 @@ var AlfaCodeCodeMirror = (() => {
     scheduleWork() {
       if (this.working)
         return;
-      let { state } = this.view, field = state.field(Language.state);
-      if (field.tree != field.context.tree || !field.context.isDone(state.doc.length))
+      let { state } = this.view, field2 = state.field(Language.state);
+      if (field2.tree != field2.context.tree || !field2.context.isDone(state.doc.length))
         this.working = requestIdle(this.work);
     }
     work(deadline) {
@@ -17998,25 +17998,25 @@ var AlfaCodeCodeMirror = (() => {
       }
       if (this.chunkBudget <= 0)
         return;
-      let { state, viewport: { to: vpTo } } = this.view, field = state.field(Language.state);
-      if (field.tree == field.context.tree && field.context.isDone(
+      let { state, viewport: { to: vpTo } } = this.view, field2 = state.field(Language.state);
+      if (field2.tree == field2.context.tree && field2.context.isDone(
         vpTo + 1e5
         /* Work.MaxParseAhead */
       ))
         return;
       let endTime = Date.now() + Math.min(this.chunkBudget, 100, deadline && !isInputPending ? Math.max(25, deadline.timeRemaining() - 5) : 1e9);
-      let viewportFirst = field.context.treeLen < vpTo && state.doc.length > vpTo + 1e3;
-      let done = field.context.work(() => {
+      let viewportFirst = field2.context.treeLen < vpTo && state.doc.length > vpTo + 1e3;
+      let done = field2.context.work(() => {
         return isInputPending && isInputPending() || Date.now() > endTime;
       }, vpTo + (viewportFirst ? 0 : 1e5));
       this.chunkBudget -= Date.now() - now;
       if (done || this.chunkBudget <= 0) {
-        field.context.takeTree();
-        this.view.dispatch({ effects: Language.setState.of(new LanguageState(field.context)) });
+        field2.context.takeTree();
+        this.view.dispatch({ effects: Language.setState.of(new LanguageState(field2.context)) });
       }
       if (this.chunkBudget > 0 && !(done && !viewportFirst))
         this.scheduleWork();
-      this.checkAsyncSchedule(field.context);
+      this.checkAsyncSchedule(field2.context);
     }
     checkAsyncSchedule(cx) {
       if (cx.scheduleOn) {
@@ -18136,18 +18136,18 @@ var AlfaCodeCodeMirror = (() => {
     textAfterPos(pos, bias = 1) {
       if (this.options.simulateDoubleBreak && pos == this.options.simulateBreak)
         return "";
-      let { text, from } = this.lineAt(pos, bias);
-      return text.slice(pos - from, Math.min(text.length, pos + 100 - from));
+      let { text: text2, from } = this.lineAt(pos, bias);
+      return text2.slice(pos - from, Math.min(text2.length, pos + 100 - from));
     }
     /**
     Find the column for the given position.
     */
     column(pos, bias = 1) {
-      let { text, from } = this.lineAt(pos, bias);
-      let result = this.countColumn(text, pos - from);
+      let { text: text2, from } = this.lineAt(pos, bias);
+      let result = this.countColumn(text2, pos - from);
       let override = this.options.overrideIndentation ? this.options.overrideIndentation(from) : -1;
       if (override > -1)
-        result += override - this.countColumn(text, text.search(/\S|$/));
+        result += override - this.countColumn(text2, text2.search(/\S|$/));
       return result;
     }
     /**
@@ -18161,14 +18161,14 @@ var AlfaCodeCodeMirror = (() => {
     Find the indentation column of the line at the given point.
     */
     lineIndent(pos, bias = 1) {
-      let { text, from } = this.lineAt(pos, bias);
+      let { text: text2, from } = this.lineAt(pos, bias);
       let override = this.options.overrideIndentation;
       if (override) {
         let overriden = override(from);
         if (overriden > -1)
           return overriden;
       }
-      return this.countColumn(text, text.search(/\S|$/));
+      return this.countColumn(text2, text2.search(/\S|$/));
     }
     /**
     Returns the [simulated line
@@ -18209,8 +18209,8 @@ var AlfaCodeCodeMirror = (() => {
       return strategy;
     let first = tree.firstChild, close;
     if (first && (close = first.type.prop(NodeProp.closedBy))) {
-      let last2 = tree.lastChild, closed = last2 && close.indexOf(last2.name) > -1;
-      return (cx) => delimitedStrategy(cx, true, 1, void 0, closed && !ignoreClosed(cx) ? last2.from : void 0);
+      let last3 = tree.lastChild, closed = last3 && close.indexOf(last3.name) > -1;
+      return (cx) => delimitedStrategy(cx, true, 1, void 0, closed && !ignoreClosed(cx) ? last3.from : void 0);
     }
     return tree.parent == null ? topIndent : null;
   }
@@ -18286,23 +18286,23 @@ var AlfaCodeCodeMirror = (() => {
   }
   function bracketedAligned(context) {
     let tree = context.node;
-    let openToken = tree.childAfter(tree.from), last2 = tree.lastChild;
+    let openToken = tree.childAfter(tree.from), last3 = tree.lastChild;
     if (!openToken)
       return null;
     let sim = context.options.simulateBreak;
     let openLine = context.state.doc.lineAt(openToken.from);
     let lineEnd = sim == null || sim <= openLine.from ? openLine.to : Math.min(openLine.to, sim);
     for (let pos = openToken.to; ; ) {
-      let next = tree.childAfter(pos);
-      if (!next || next == last2)
+      let next2 = tree.childAfter(pos);
+      if (!next2 || next2 == last3)
         return null;
-      if (!next.type.isSkipped) {
-        if (next.from >= lineEnd)
+      if (!next2.type.isSkipped) {
+        if (next2.from >= lineEnd)
           return null;
         let space3 = /^ */.exec(openLine.text.slice(openToken.to - openLine.from))[0].length;
         return { from: openToken.from, to: openToken.to + space3 };
       }
-      pos = next.to;
+      pos = next2.to;
     }
   }
   function delimitedIndent({ closing: closing2, align = true, units = 1 }) {
@@ -18337,12 +18337,12 @@ var AlfaCodeCodeMirror = (() => {
       let lineStart = doc2.sliceString(line.from, head);
       if (!rules.some((r) => r.test(lineStart)))
         return tr5;
-      let { state } = tr5, last2 = -1, changes = [];
+      let { state } = tr5, last3 = -1, changes = [];
       for (let { head: head2 } of state.selection.ranges) {
         let line2 = state.doc.lineAt(head2);
-        if (line2.from == last2)
+        if (line2.from == last3)
           continue;
-        last2 = line2.from;
+        last3 = line2.from;
         let indent = getIndentation(state, line2.from);
         if (indent == null)
           continue;
@@ -18357,8 +18357,8 @@ var AlfaCodeCodeMirror = (() => {
   var foldService = /* @__PURE__ */ Facet.define();
   var foldNodeProp = /* @__PURE__ */ new NodeProp();
   function foldInside(node) {
-    let first = node.firstChild, last2 = node.lastChild;
-    return first && first.to < last2.from ? { from: first.to, to: last2.type.isError ? node.to : last2.from } : null;
+    let first = node.firstChild, last3 = node.lastChild;
+    return first && first.to < last3.from ? { from: first.to, to: last3.type.isError ? node.to : last3.from } : null;
   }
   function syntaxFolding(state, start, end) {
     let tree = syntaxTree(state);
@@ -18533,11 +18533,11 @@ var AlfaCodeCodeMirror = (() => {
     return !!effects.length;
   };
   var unfoldAll = (view) => {
-    let field = view.state.field(foldState, false);
-    if (!field || !field.size)
+    let field2 = view.state.field(foldState, false);
+    if (!field2 || !field2.size)
       return false;
     let effects = [];
-    field.between(0, view.state.doc.length, (from, to5) => {
+    field2.between(0, view.state.doc.length, (from, to5) => {
       effects.push(unfoldEffect.of({ from, to: to5 }));
     });
     view.dispatch({ effects });
@@ -18559,10 +18559,10 @@ var AlfaCodeCodeMirror = (() => {
       return combineConfig(values2, defaultConfig);
     }
   });
-  function codeFolding(config2) {
+  function codeFolding(config3) {
     let result = [foldState, baseTheme$12];
-    if (config2)
-      result.push(foldConfig.of(config2));
+    if (config3)
+      result.push(foldConfig.of(config3));
     return result;
   }
   function widgetToDOM(view, prepared) {
@@ -18576,13 +18576,13 @@ var AlfaCodeCodeMirror = (() => {
     };
     if (conf.placeholderDOM)
       return conf.placeholderDOM(view, onclick, prepared);
-    let element = document.createElement("span");
-    element.textContent = conf.placeholderText;
-    element.setAttribute("aria-label", state.phrase("folded code"));
-    element.title = state.phrase("unfold");
-    element.className = "cm-foldPlaceholder";
-    element.onclick = onclick;
-    return element;
+    let element2 = document.createElement("span");
+    element2.textContent = conf.placeholderText;
+    element2.setAttribute("aria-label", state.phrase("folded code"));
+    element2.title = state.phrase("unfold");
+    element2.className = "cm-foldPlaceholder";
+    element2.onclick = onclick;
+    return element2;
   }
   var foldWidget = /* @__PURE__ */ Decoration.replace({ widget: /* @__PURE__ */ new class extends WidgetType {
     toDOM(view) {
@@ -18609,9 +18609,9 @@ var AlfaCodeCodeMirror = (() => {
     foldingChanged: () => false
   };
   var FoldMarker = class extends GutterMarker {
-    constructor(config2, open) {
+    constructor(config3, open) {
       super();
-      this.config = config2;
+      this.config = config3;
       this.open = open;
     }
     eq(other) {
@@ -18626,8 +18626,8 @@ var AlfaCodeCodeMirror = (() => {
       return span;
     }
   };
-  function foldGutter(config2 = {}) {
-    let fullConfig = { ...foldGutterDefaults, ...config2 };
+  function foldGutter(config3 = {}) {
+    let fullConfig = { ...foldGutterDefaults, ...config3 };
     let canFold = new FoldMarker(fullConfig, true), canUnfold = new FoldMarker(fullConfig, false);
     let markers = ViewPlugin.fromClass(class {
       constructor(view) {
@@ -18906,13 +18906,13 @@ var AlfaCodeCodeMirror = (() => {
   }
   function bracketDeco(state) {
     let decorations2 = [];
-    let config2 = state.facet(bracketMatchingConfig);
+    let config3 = state.facet(bracketMatchingConfig);
     for (let range of state.selection.ranges) {
       if (!range.empty)
         continue;
-      let match = matchBrackets(state, range.head, -1, config2) || range.head > 0 && matchBrackets(state, range.head - 1, 1, config2) || config2.afterCursor && (matchBrackets(state, range.head, 1, config2) || range.head < state.doc.length && matchBrackets(state, range.head + 1, -1, config2));
+      let match = matchBrackets(state, range.head, -1, config3) || range.head > 0 && matchBrackets(state, range.head - 1, 1, config3) || config3.afterCursor && (matchBrackets(state, range.head, 1, config3) || range.head < state.doc.length && matchBrackets(state, range.head + 1, -1, config3));
       if (match)
-        decorations2 = decorations2.concat(config2.renderMatch(match, state));
+        decorations2 = decorations2.concat(config3.renderMatch(match, state));
     }
     return Decoration.set(decorations2, true);
   }
@@ -18939,8 +18939,8 @@ var AlfaCodeCodeMirror = (() => {
     bracketMatcher,
     baseTheme2
   ];
-  function bracketMatching(config2 = {}) {
-    return [bracketMatchingConfig.of(config2), bracketMatchingUnique];
+  function bracketMatching(config3 = {}) {
+    return [bracketMatchingConfig.of(config3), bracketMatchingUnique];
   }
   var bracketMatchingHandle = /* @__PURE__ */ new NodeProp();
   function matchingNodes(node, dir, brackets) {
@@ -18958,8 +18958,8 @@ var AlfaCodeCodeMirror = (() => {
     let hasHandle = node.type.prop(bracketMatchingHandle);
     return hasHandle ? hasHandle(node.node) : node;
   }
-  function matchBrackets(state, pos, dir, config2 = {}) {
-    let maxScanDistance = config2.maxScanDistance || DefaultScanDist, brackets = config2.brackets || DefaultBrackets;
+  function matchBrackets(state, pos, dir, config3 = {}) {
+    let maxScanDistance = config3.maxScanDistance || DefaultScanDist, brackets = config3.brackets || DefaultBrackets;
     let tree = syntaxTree(state), node = tree.resolveInner(pos, dir);
     for (let cur2 = node; cur2; cur2 = cur2.parent) {
       let matches = matchingNodes(cur2.type, dir, brackets);
@@ -18971,12 +18971,12 @@ var AlfaCodeCodeMirror = (() => {
     }
     return matchPlainBrackets(state, pos, dir, tree, node.type, maxScanDistance, brackets);
   }
-  function matchMarkedBrackets(_state, _pos, dir, token, handle, matching, brackets) {
-    let parent = token.parent, firstToken = { from: handle.from, to: handle.to };
+  function matchMarkedBrackets(_state, _pos, dir, token2, handle, matching, brackets) {
+    let parent = token2.parent, firstToken = { from: handle.from, to: handle.to };
     let depth2 = 0, cursor2 = parent === null || parent === void 0 ? void 0 : parent.cursor();
-    if (cursor2 && (dir < 0 ? cursor2.childBefore(token.from) : cursor2.childAfter(token.to)))
+    if (cursor2 && (dir < 0 ? cursor2.childBefore(token2.from) : cursor2.childAfter(token2.to)))
       do {
-        if (dir < 0 ? cursor2.to <= token.from : cursor2.from >= token.to) {
+        if (dir < 0 ? cursor2.to <= token2.from : cursor2.from >= token2.to) {
           if (depth2 == 0 && matching.indexOf(cursor2.type.name) > -1 && cursor2.from < cursor2.to) {
             let endHandle = findHandle(cursor2);
             return { start: firstToken, end: endHandle ? { from: endHandle.from, to: endHandle.to } : void 0, matched: true };
@@ -19001,30 +19001,30 @@ var AlfaCodeCodeMirror = (() => {
     if (dir < 0 ? !pos : pos == state.doc.length)
       return null;
     let startCh = dir < 0 ? state.sliceDoc(pos - 1, pos) : state.sliceDoc(pos, pos + 1);
-    let bracket2 = brackets.indexOf(startCh);
-    if (bracket2 < 0 || bracket2 % 2 == 0 != dir > 0)
+    let bracket3 = brackets.indexOf(startCh);
+    if (bracket3 < 0 || bracket3 % 2 == 0 != dir > 0)
       return null;
     let startToken = { from: dir < 0 ? pos - 1 : pos, to: dir > 0 ? pos + 1 : pos };
     let iter = state.doc.iterRange(pos, dir > 0 ? state.doc.length : 0), depth2 = 0;
     for (let distance = 0; !iter.next().done && distance <= maxScanDistance; ) {
-      let text = iter.value;
+      let text2 = iter.value;
       if (dir < 0)
-        distance += text.length;
+        distance += text2.length;
       let basePos = pos + distance * dir;
-      for (let pos2 = dir > 0 ? 0 : text.length - 1, end = dir > 0 ? text.length : -1; pos2 != end; pos2 += dir) {
-        let found = brackets.indexOf(text[pos2]);
+      for (let pos2 = dir > 0 ? 0 : text2.length - 1, end = dir > 0 ? text2.length : -1; pos2 != end; pos2 += dir) {
+        let found = brackets.indexOf(text2[pos2]);
         if (found < 0 || tree.resolveInner(basePos + pos2, 1).type != tokenType)
           continue;
         if (found % 2 == 0 == dir > 0) {
           depth2++;
         } else if (depth2 == 1) {
-          return { start: startToken, end: { from: basePos + pos2, to: basePos + pos2 + 1 }, matched: found >> 1 == bracket2 >> 1 };
+          return { start: startToken, end: { from: basePos + pos2, to: basePos + pos2 + 1 }, matched: found >> 1 == bracket3 >> 1 };
         } else {
           depth2--;
         }
       }
       if (dir > 0)
-        distance += text.length;
+        distance += text2.length;
     }
     return iter.done ? { start: startToken, matched: false } : null;
   }
@@ -19099,8 +19099,8 @@ var AlfaCodeCodeMirror = (() => {
 
   // node_modules/@codemirror/commands/dist/index.js
   var toggleComment = (target) => {
-    let { state } = target, line = state.doc.lineAt(state.selection.main.from), config2 = getConfig(target.state, line.from);
-    return config2.line ? toggleLineComment(target) : config2.block ? toggleBlockCommentByLine(target) : false;
+    let { state } = target, line = state.doc.lineAt(state.selection.main.from), config3 = getConfig(target.state, line.from);
+    return config3.line ? toggleLineComment(target) : config3.block ? toggleBlockCommentByLine(target) : false;
   };
   function command(f, option) {
     return ({ state, dispatch }) => {
@@ -19174,9 +19174,9 @@ var AlfaCodeCodeMirror = (() => {
       let toLine = r.to <= fromLine.to ? fromLine : state.doc.lineAt(r.to);
       if (toLine.from > fromLine.from && toLine.from == r.to)
         toLine = r.to == fromLine.to + 1 ? fromLine : state.doc.lineAt(r.to - 1);
-      let last2 = ranges.length - 1;
-      if (last2 >= 0 && ranges[last2].to > fromLine.from)
-        ranges[last2].to = toLine.to;
+      let last3 = ranges.length - 1;
+      if (last3 >= 0 && ranges[last3].to > fromLine.from)
+        ranges[last3].to = toLine.to;
       else
         ranges.push({ from: fromLine.from + /^\s*/.exec(fromLine.text)[0].length, to: toLine.to });
     }
@@ -19197,8 +19197,8 @@ var AlfaCodeCodeMirror = (() => {
       let changes = [];
       for (let i2 = 0, comment2; i2 < comments.length; i2++)
         if (comment2 = comments[i2]) {
-          let token = tokens[i2], { open, close } = comment2;
-          changes.push({ from: open.pos - token.open.length, to: open.pos + open.margin }, { from: close.pos - close.margin, to: close.pos + token.close.length });
+          let token2 = tokens[i2], { open, close } = comment2;
+          changes.push({ from: open.pos - token2.open.length, to: open.pos + open.margin }, { from: close.pos - close.margin, to: close.pos + token2.close.length });
         }
       return { changes };
     }
@@ -19208,22 +19208,22 @@ var AlfaCodeCodeMirror = (() => {
     let lines = [];
     let prevLine = -1;
     ranges: for (let { from, to: to5 } of ranges) {
-      let startI = lines.length, minIndent = 1e9, token;
+      let startI = lines.length, minIndent = 1e9, token2;
       for (let pos = from; pos <= to5; ) {
         let line = state.doc.lineAt(pos);
-        if (token == void 0) {
-          token = getConfig(state, line.from).line;
-          if (!token)
+        if (token2 == void 0) {
+          token2 = getConfig(state, line.from).line;
+          if (!token2)
             continue ranges;
         }
         if (line.from > prevLine && (from == to5 || to5 > line.from)) {
           prevLine = line.from;
           let indent = /^\s*/.exec(line.text)[0].length;
           let empty2 = indent == line.length;
-          let comment2 = line.text.slice(indent, indent + token.length) == token ? indent : -1;
+          let comment2 = line.text.slice(indent, indent + token2.length) == token2 ? indent : -1;
           if (indent < line.text.length && indent < minIndent)
             minIndent = indent;
-          lines.push({ line, comment: comment2, token, indent, empty: empty2, single: false });
+          lines.push({ line, comment: comment2, token: token2, indent, empty: empty2, single: false });
         }
         pos = line.to + 1;
       }
@@ -19237,16 +19237,16 @@ var AlfaCodeCodeMirror = (() => {
     }
     if (option != 2 && lines.some((l2) => l2.comment < 0 && (!l2.empty || l2.single))) {
       let changes = [];
-      for (let { line, token, indent, empty: empty2, single } of lines)
+      for (let { line, token: token2, indent, empty: empty2, single } of lines)
         if (single || !empty2)
-          changes.push({ from: line.from + indent, insert: token + " " });
+          changes.push({ from: line.from + indent, insert: token2 + " " });
       let changeSet = state.changes(changes);
       return { changes: changeSet, selection: state.selection.map(changeSet, 1) };
     } else if (option != 1 && lines.some((l2) => l2.comment >= 0)) {
       let changes = [];
-      for (let { line, comment: comment2, token } of lines)
+      for (let { line, comment: comment2, token: token2 } of lines)
         if (comment2 >= 0) {
-          let from = line.from + comment2, to5 = from + token.length;
+          let from = line.from + comment2, to5 = from + token2.length;
           if (line.text[to5 - line.from] == " ")
             to5++;
           changes.push({ from, to: to5 });
@@ -19276,13 +19276,13 @@ var AlfaCodeCodeMirror = (() => {
       return HistoryState.empty;
     },
     update(state, tr5) {
-      let config2 = tr5.state.facet(historyConfig);
+      let config3 = tr5.state.facet(historyConfig);
       let fromHist = tr5.annotation(fromHistory);
       if (fromHist) {
         let item = HistEvent.fromTransaction(tr5, fromHist.selection), from = fromHist.side;
         let other = from == 0 ? state.undone : state.done;
         if (item)
-          other = updateBranch(other, other.length, config2.minDepth, item);
+          other = updateBranch(other, other.length, config3.minDepth, item);
         else
           other = addSelection(other, tr5.startState.selection);
         return new HistoryState(from == 0 ? fromHist.rest : other, from == 0 ? other : fromHist.rest);
@@ -19295,9 +19295,9 @@ var AlfaCodeCodeMirror = (() => {
       let event = HistEvent.fromTransaction(tr5);
       let time = tr5.annotation(Transaction.time), userEvent = tr5.annotation(Transaction.userEvent);
       if (event)
-        state = state.addChanges(event, time, userEvent, config2, tr5);
+        state = state.addChanges(event, time, userEvent, config3, tr5);
       else if (tr5.selection)
-        state = state.addSelection(tr5.startState.selection, time, userEvent, config2.newGroupDelay);
+        state = state.addSelection(tr5.startState.selection, time, userEvent, config3.newGroupDelay);
       if (isolate == "full" || isolate == "after")
         state = state.isolate();
       return state;
@@ -19309,10 +19309,10 @@ var AlfaCodeCodeMirror = (() => {
       return new HistoryState(json.done.map(HistEvent.fromJSON), json.undone.map(HistEvent.fromJSON));
     }
   });
-  function history(config2 = {}) {
+  function history(config3 = {}) {
     return [
       historyField_,
-      historyConfig.of(config2),
+      historyConfig.of(config3),
       EditorView.domEventHandlers({
         beforeinput(e, view) {
           let command2 = e.inputType == "historyUndo" ? undo : e.inputType == "historyRedo" ? redo : null;
@@ -19439,9 +19439,9 @@ var AlfaCodeCodeMirror = (() => {
     }
   }
   function popSelection(branch) {
-    let last2 = branch[branch.length - 1];
+    let last3 = branch[branch.length - 1];
     let newBranch = branch.slice();
-    newBranch[branch.length - 1] = last2.setSelAfter(last2.selectionsAfter.slice(0, last2.selectionsAfter.length - 1));
+    newBranch[branch.length - 1] = last3.setSelAfter(last3.selectionsAfter.slice(0, last3.selectionsAfter.length - 1));
     return newBranch;
   }
   function addMappingToBranch(branch, mapping) {
@@ -19481,19 +19481,19 @@ var AlfaCodeCodeMirror = (() => {
     isolate() {
       return this.prevTime ? new _HistoryState(this.done, this.undone) : this;
     }
-    addChanges(event, time, userEvent, config2, tr5) {
+    addChanges(event, time, userEvent, config3, tr5) {
       let done = this.done, lastEvent = done[done.length - 1];
-      if (lastEvent && lastEvent.changes && !lastEvent.changes.empty && event.changes && (!userEvent || joinableUserEvent.test(userEvent)) && (!lastEvent.selectionsAfter.length && time - this.prevTime < config2.newGroupDelay && config2.joinToEvent(tr5, isAdjacent(lastEvent.changes, event.changes)) || // For compose (but not compose.start) events, always join with previous event
+      if (lastEvent && lastEvent.changes && !lastEvent.changes.empty && event.changes && (!userEvent || joinableUserEvent.test(userEvent)) && (!lastEvent.selectionsAfter.length && time - this.prevTime < config3.newGroupDelay && config3.joinToEvent(tr5, isAdjacent(lastEvent.changes, event.changes)) || // For compose (but not compose.start) events, always join with previous event
       userEvent == "input.type.compose")) {
-        done = updateBranch(done, done.length - 1, config2.minDepth, new HistEvent(event.changes.compose(lastEvent.changes), conc(StateEffect.mapEffects(event.effects, lastEvent.changes), lastEvent.effects), lastEvent.mapped, lastEvent.startSelection, none2));
+        done = updateBranch(done, done.length - 1, config3.minDepth, new HistEvent(event.changes.compose(lastEvent.changes), conc(StateEffect.mapEffects(event.effects, lastEvent.changes), lastEvent.effects), lastEvent.mapped, lastEvent.startSelection, none2));
       } else {
-        done = updateBranch(done, done.length, config2.minDepth, event);
+        done = updateBranch(done, done.length, config3.minDepth, event);
       }
       return new _HistoryState(done, none2, time, userEvent);
     }
     addSelection(selection2, time, userEvent, newGroupDelay) {
-      let last2 = this.done.length ? this.done[this.done.length - 1].selectionsAfter : none2;
-      if (last2.length > 0 && time - this.prevTime < newGroupDelay && userEvent == this.prevUserEvent && userEvent && /^select($|\.)/.test(userEvent) && eqSelectionShape(last2[last2.length - 1], selection2))
+      let last3 = this.done.length ? this.done[this.done.length - 1].selectionsAfter : none2;
+      if (last3.length > 0 && time - this.prevTime < newGroupDelay && userEvent == this.prevUserEvent && userEvent && /^select($|\.)/.test(userEvent) && eqSelectionShape(last3[last3.length - 1], selection2))
         return this;
       return new _HistoryState(addSelection(this.done, selection2), this.undone, time, userEvent);
     }
@@ -19578,16 +19578,16 @@ var AlfaCodeCodeMirror = (() => {
     let pos = syntaxTree(state).resolveInner(start.head);
     let bracketProp = forward ? NodeProp.closedBy : NodeProp.openedBy;
     for (let at6 = start.head; ; ) {
-      let next = forward ? pos.childAfter(at6) : pos.childBefore(at6);
-      if (!next)
+      let next2 = forward ? pos.childAfter(at6) : pos.childBefore(at6);
+      if (!next2)
         break;
-      if (interestingNode(state, next, bracketProp))
-        pos = next;
+      if (interestingNode(state, next2, bracketProp))
+        pos = next2;
       else
-        at6 = forward ? next.to : next.from;
+        at6 = forward ? next2.to : next2.from;
     }
-    let bracket2 = pos.type.prop(bracketProp), match, newPos;
-    if (bracket2 && (match = forward ? matchBrackets(state, pos.from, 1) : matchBrackets(state, pos.to, -1)) && match.matched)
+    let bracket3 = pos.type.prop(bracketProp), match, newPos;
+    if (bracket3 && (match = forward ? matchBrackets(state, pos.from, 1) : matchBrackets(state, pos.to, -1)) && match.matched)
       newPos = forward ? match.end.to : match.end.from;
     else
       newPos = forward ? pos.to : pos.from;
@@ -19782,15 +19782,15 @@ var AlfaCodeCodeMirror = (() => {
       let line = state.doc.lineAt(range.head);
       if (forward ? line.to < view.state.doc.length : line.from > 0)
         for (let cur2 = range; ; ) {
-          let next = view.moveVertically(cur2, forward);
-          if (next.head < line.from || next.head > line.to) {
-            if (!ranges.some((r) => r.head == next.head))
-              ranges.push(next);
+          let next2 = view.moveVertically(cur2, forward);
+          if (next2.head < line.from || next2.head > line.to) {
+            if (!ranges.some((r) => r.head == next2.head))
+              ranges.push(next2);
             break;
-          } else if (next.head == cur2.head) {
+          } else if (next2.head == cur2.head) {
             break;
           } else {
-            cur2 = next;
+            cur2 = next2;
           }
         }
     }
@@ -19882,14 +19882,14 @@ var AlfaCodeCodeMirror = (() => {
           pos += forward ? 1 : -1;
         break;
       }
-      let next = findClusterBreak2(line.text, pos - line.from, forward) + line.from;
-      let nextChar2 = line.text.slice(Math.min(pos, next) - line.from, Math.max(pos, next) - line.from);
+      let next2 = findClusterBreak2(line.text, pos - line.from, forward) + line.from;
+      let nextChar2 = line.text.slice(Math.min(pos, next2) - line.from, Math.max(pos, next2) - line.from);
       let nextCat = categorize(nextChar2);
       if (cat != null && nextCat != cat)
         break;
       if (nextChar2 != " " || pos != range.head)
         cat = nextCat;
-      pos = next;
+      pos = next2;
     }
     return pos;
   });
@@ -20224,14 +20224,14 @@ var AlfaCodeCodeMirror = (() => {
     [`.normalize("NFKD")`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/normalize)
     (when supported).
     */
-    constructor(text, query, from = 0, to5 = text.length, normalize, test) {
+    constructor(text2, query, from = 0, to5 = text2.length, normalize, test) {
       this.test = test;
       this.value = { from: 0, to: 0, precise: false };
       this.done = false;
       this.matches = [];
       this.buffer = "";
       this.bufferPos = 0;
-      this.iter = text.iterRange(from, to5);
+      this.iter = text2.iterRange(from, to5);
       this.bufferStart = from;
       this.normalize = normalize ? (x4) => normalize(basicNormalize(x4)) : basicNormalize;
       this.query = this.normalize(query);
@@ -20265,36 +20265,36 @@ var AlfaCodeCodeMirror = (() => {
     */
     nextOverlapping() {
       for (; ; ) {
-        let next = this.peek();
-        if (next < 0) {
+        let next2 = this.peek();
+        if (next2 < 0) {
           this.done = true;
           return this;
         }
-        let str = fromCodePoint(next), start = this.bufferStart + this.bufferPos;
-        this.bufferPos += codePointSize2(next);
+        let str = fromCodePoint(next2), start = this.bufferStart + this.bufferPos;
+        this.bufferPos += codePointSize2(next2);
         let norm = this.normalize(str);
         if (norm.length)
           for (let i2 = 0, pos = start, posPrecise = true; ; i2++) {
-            let code2 = norm.charCodeAt(i2);
-            let match = this.match(code2, pos, posPrecise, this.bufferPos + this.bufferStart, i2 == norm.length - 1);
+            let code3 = norm.charCodeAt(i2);
+            let match = this.match(code3, pos, posPrecise, this.bufferPos + this.bufferStart, i2 == norm.length - 1);
             if (match) {
               this.value = match;
               return this;
             }
             if (i2 == norm.length - 1)
               break;
-            if (posPrecise && i2 < str.length && str.charCodeAt(i2) == code2)
+            if (posPrecise && i2 < str.length && str.charCodeAt(i2) == code3)
               pos++;
             else
               posPrecise = false;
           }
       }
     }
-    match(code2, pos, posPrecise, end, endPrecise) {
+    match(code3, pos, posPrecise, end, endPrecise) {
       let match = null;
       for (let i2 = 0; i2 < this.matches.length; ) {
         let partial = this.matches[i2], keep = false;
-        if (this.query.charCodeAt(partial.index) == code2) {
+        if (this.query.charCodeAt(partial.index) == code3) {
           if (partial.index == this.query.length - 1) {
             match = { from: partial.from, to: end, precise: endPrecise && partial.precise };
           } else {
@@ -20307,7 +20307,7 @@ var AlfaCodeCodeMirror = (() => {
         else
           this.matches.splice(i2, 1);
       }
-      if (this.query.charCodeAt(0) == code2) {
+      if (this.query.charCodeAt(0) == code3) {
         if (this.query.length == 1)
           match = { from: pos, to: end, precise: posPrecise && endPrecise };
         else
@@ -20330,20 +20330,20 @@ var AlfaCodeCodeMirror = (() => {
     document. `query` should be the raw pattern (as you'd pass it to
     `new RegExp`).
     */
-    constructor(text, query, options, from = 0, to5 = text.length) {
-      this.text = text;
+    constructor(text2, query, options, from = 0, to5 = text2.length) {
+      this.text = text2;
       this.to = to5;
       this.curLine = "";
       this.done = false;
       this.value = empty;
       if (/\\[sWDnr]|\n|\r|\[\^/.test(query))
-        return new MultilineRegExpCursor(text, query, options, from, to5);
+        return new MultilineRegExpCursor(text2, query, options, from, to5);
       this.re = new RegExp(query, baseFlags + ((options === null || options === void 0 ? void 0 : options.ignoreCase) ? "i" : ""));
       this.test = options === null || options === void 0 ? void 0 : options.test;
-      this.iter = text.iter();
-      let startLine = text.lineAt(from);
+      this.iter = text2.iter();
+      let startLine = text2.lineAt(from);
       this.curLineStart = startLine.from;
-      this.matchPos = toCharEnd(text, from);
+      this.matchPos = toCharEnd(text2, from);
       this.getLine(this.curLineStart);
     }
     getLine(skip) {
@@ -20393,9 +20393,9 @@ var AlfaCodeCodeMirror = (() => {
   };
   var flattened = /* @__PURE__ */ new WeakMap();
   var FlattenedDoc = class _FlattenedDoc {
-    constructor(from, text) {
+    constructor(from, text2) {
       this.from = from;
-      this.text = text;
+      this.text = text2;
     }
     get to() {
       return this.from + this.text.length;
@@ -20409,27 +20409,27 @@ var AlfaCodeCodeMirror = (() => {
       }
       if (cached.from == from && cached.to == to5)
         return cached;
-      let { text, from: cachedFrom } = cached;
+      let { text: text2, from: cachedFrom } = cached;
       if (cachedFrom > from) {
-        text = doc2.sliceString(from, cachedFrom) + text;
+        text2 = doc2.sliceString(from, cachedFrom) + text2;
         cachedFrom = from;
       }
       if (cached.to < to5)
-        text += doc2.sliceString(cached.to, to5);
-      flattened.set(doc2, new _FlattenedDoc(cachedFrom, text));
-      return new _FlattenedDoc(from, text.slice(from - cachedFrom, to5 - cachedFrom));
+        text2 += doc2.sliceString(cached.to, to5);
+      flattened.set(doc2, new _FlattenedDoc(cachedFrom, text2));
+      return new _FlattenedDoc(from, text2.slice(from - cachedFrom, to5 - cachedFrom));
     }
   };
   var MultilineRegExpCursor = class {
-    constructor(text, query, options, from, to5) {
-      this.text = text;
+    constructor(text2, query, options, from, to5) {
+      this.text = text2;
       this.to = to5;
       this.done = false;
       this.value = empty;
-      this.matchPos = toCharEnd(text, from);
+      this.matchPos = toCharEnd(text2, from);
       this.re = new RegExp(query, baseFlags + ((options === null || options === void 0 ? void 0 : options.ignoreCase) ? "i" : ""));
       this.test = options === null || options === void 0 ? void 0 : options.test;
-      this.flat = FlattenedDoc.get(text, from, this.chunkEnd(
+      this.flat = FlattenedDoc.get(text2, from, this.chunkEnd(
         from + 5e3
         /* Chunk.Base */
       ));
@@ -20476,20 +20476,20 @@ var AlfaCodeCodeMirror = (() => {
       return false;
     }
   }
-  function toCharEnd(text, pos) {
-    if (pos >= text.length)
+  function toCharEnd(text2, pos) {
+    if (pos >= text2.length)
       return pos;
-    let line = text.lineAt(pos), next;
-    while (pos < line.to && (next = line.text.charCodeAt(pos - line.from)) >= 56320 && next < 57344)
+    let line = text2.lineAt(pos), next2;
+    while (pos < line.to && (next2 = line.text.charCodeAt(pos - line.from)) >= 56320 && next2 < 57344)
       pos++;
     return pos;
   }
   var gotoLine = (view) => {
     let open = getDialog(view, "cm-goto-line");
     if (open) {
-      let field = open.dom.querySelector("input[type=text]");
-      if (field)
-        field.select();
+      let field2 = open.dom.querySelector("input[type=text]");
+      if (field2)
+        field2.select();
       return true;
     }
     let { state } = view;
@@ -20677,29 +20677,29 @@ var AlfaCodeCodeMirror = (() => {
       });
     }
   });
-  function search(config2) {
-    return config2 ? [searchConfigFacet.of(config2), searchExtensions] : searchExtensions;
+  function search(config3) {
+    return config3 ? [searchConfigFacet.of(config3), searchExtensions] : searchExtensions;
   }
   var SearchQuery = class {
     /**
     Create a query object.
     */
-    constructor(config2) {
-      this.search = config2.search;
-      this.caseSensitive = !!config2.caseSensitive;
-      this.literal = !!config2.literal;
-      this.regexp = !!config2.regexp;
-      this.replace = config2.replace || "";
+    constructor(config3) {
+      this.search = config3.search;
+      this.caseSensitive = !!config3.caseSensitive;
+      this.literal = !!config3.literal;
+      this.regexp = !!config3.regexp;
+      this.replace = config3.replace || "";
       this.valid = !!this.search && (!this.regexp || validRegExp(this.search));
       this.unquoted = this.unquote(this.search);
-      this.wholeWord = !!config2.wholeWord;
-      this.test = config2.test;
+      this.wholeWord = !!config3.wholeWord;
+      this.test = config3.test;
     }
     /**
     @internal
     */
-    unquote(text) {
-      return this.literal ? text : text.replace(/\\([nrt\\])/g, (_3, ch) => ch == "n" ? "\n" : ch == "r" ? "\r" : ch == "t" ? "	" : "\\");
+    unquote(text2) {
+      return this.literal ? text2 : text2.replace(/\\([nrt\\])/g, (_3, ch) => ch == "n" ? "\n" : ch == "r" ? "\r" : ch == "t" ? "	" : "\\");
     }
     /**
     Compare this query to another query.
@@ -20952,14 +20952,14 @@ var AlfaCodeCodeMirror = (() => {
   }
   var findNext = /* @__PURE__ */ searchCommand((view, { query }) => {
     let { to: to5 } = view.state.selection.main;
-    let next = query.nextMatch(view.state, to5, to5);
-    if (!next)
+    let next2 = query.nextMatch(view.state, to5, to5);
+    if (!next2)
       return false;
-    let selection2 = EditorSelection.single(next.from, next.to);
-    let config2 = view.state.facet(searchConfigFacet);
+    let selection2 = EditorSelection.single(next2.from, next2.to);
+    let config3 = view.state.facet(searchConfigFacet);
     view.dispatch({
       selection: selection2,
-      effects: [announceMatch(view, next), config2.scrollToMatch(selection2.main, view)],
+      effects: [announceMatch(view, next2), config3.scrollToMatch(selection2.main, view)],
       userEvent: "select.search"
     });
     selectSearchInput(view);
@@ -20971,10 +20971,10 @@ var AlfaCodeCodeMirror = (() => {
     if (!prev)
       return false;
     let selection2 = EditorSelection.single(prev.from, prev.to);
-    let config2 = view.state.facet(searchConfigFacet);
+    let config3 = view.state.facet(searchConfigFacet);
     view.dispatch({
       selection: selection2,
-      effects: [announceMatch(view, prev), config2.scrollToMatch(selection2.main, view)],
+      effects: [announceMatch(view, prev), config3.scrollToMatch(selection2.main, view)],
       userEvent: "select.search"
     });
     selectSearchInput(view);
@@ -21016,21 +21016,21 @@ var AlfaCodeCodeMirror = (() => {
     let match = query.nextMatch(state, from, from);
     if (!match)
       return false;
-    let next = match;
+    let next2 = match;
     let changes = [], selection2, replacement;
     let effects = [];
-    if (!next.precise) {
-      next = query.nextMatch(state, next.from, next.to);
-    } else if (next.from == from && next.to == to5) {
-      replacement = state.toText(query.getReplacement(next));
-      changes.push({ from: next.from, to: next.to, insert: replacement });
-      next = query.nextMatch(state, next.from, next.to);
+    if (!next2.precise) {
+      next2 = query.nextMatch(state, next2.from, next2.to);
+    } else if (next2.from == from && next2.to == to5) {
+      replacement = state.toText(query.getReplacement(next2));
+      changes.push({ from: next2.from, to: next2.to, insert: replacement });
+      next2 = query.nextMatch(state, next2.from, next2.to);
       effects.push(EditorView.announce.of(state.phrase("replaced match on line $", state.doc.lineAt(from).number) + "."));
     }
     let changeSet = view.state.changes(changes);
-    if (next) {
-      selection2 = EditorSelection.single(next.from, next.to).map(changeSet);
-      effects.push(announceMatch(view, next));
+    if (next2) {
+      selection2 = EditorSelection.single(next2.from, next2.to).map(changeSet);
+      effects.push(announceMatch(view, next2));
       effects.push(state.facet(searchConfigFacet).scrollToMatch(selection2.main, view));
     }
     view.dispatch({
@@ -21069,13 +21069,13 @@ var AlfaCodeCodeMirror = (() => {
     let selText = sel.empty || sel.to > sel.from + 100 ? "" : state.sliceDoc(sel.from, sel.to);
     if (fallback && !selText)
       return fallback;
-    let config2 = state.facet(searchConfigFacet);
+    let config3 = state.facet(searchConfigFacet);
     return new SearchQuery({
-      search: ((_a4 = fallback === null || fallback === void 0 ? void 0 : fallback.literal) !== null && _a4 !== void 0 ? _a4 : config2.literal) ? selText : selText.replace(/\n/g, "\\n"),
-      caseSensitive: (_b = fallback === null || fallback === void 0 ? void 0 : fallback.caseSensitive) !== null && _b !== void 0 ? _b : config2.caseSensitive,
-      literal: (_c3 = fallback === null || fallback === void 0 ? void 0 : fallback.literal) !== null && _c3 !== void 0 ? _c3 : config2.literal,
-      regexp: (_d = fallback === null || fallback === void 0 ? void 0 : fallback.regexp) !== null && _d !== void 0 ? _d : config2.regexp,
-      wholeWord: (_e6 = fallback === null || fallback === void 0 ? void 0 : fallback.wholeWord) !== null && _e6 !== void 0 ? _e6 : config2.wholeWord
+      search: ((_a4 = fallback === null || fallback === void 0 ? void 0 : fallback.literal) !== null && _a4 !== void 0 ? _a4 : config3.literal) ? selText : selText.replace(/\n/g, "\\n"),
+      caseSensitive: (_b = fallback === null || fallback === void 0 ? void 0 : fallback.caseSensitive) !== null && _b !== void 0 ? _b : config3.caseSensitive,
+      literal: (_c3 = fallback === null || fallback === void 0 ? void 0 : fallback.literal) !== null && _c3 !== void 0 ? _c3 : config3.literal,
+      regexp: (_d = fallback === null || fallback === void 0 ? void 0 : fallback.regexp) !== null && _d !== void 0 ? _d : config3.regexp,
+      wholeWord: (_e6 = fallback === null || fallback === void 0 ? void 0 : fallback.wholeWord) !== null && _e6 !== void 0 ? _e6 : config3.wholeWord
     });
   }
   function getSearchInput(view) {
@@ -21254,22 +21254,22 @@ var AlfaCodeCodeMirror = (() => {
   function announceMatch(view, { from, to: to5 }) {
     let line = view.state.doc.lineAt(from), lineEnd = view.state.doc.lineAt(to5).to;
     let start = Math.max(line.from, from - AnnounceMargin), end = Math.min(lineEnd, to5 + AnnounceMargin);
-    let text = view.state.sliceDoc(start, end);
+    let text2 = view.state.sliceDoc(start, end);
     if (start != line.from) {
       for (let i2 = 0; i2 < AnnounceMargin; i2++)
-        if (!Break.test(text[i2 + 1]) && Break.test(text[i2])) {
-          text = text.slice(i2);
+        if (!Break.test(text2[i2 + 1]) && Break.test(text2[i2])) {
+          text2 = text2.slice(i2);
           break;
         }
     }
     if (end != lineEnd) {
-      for (let i2 = text.length - 1; i2 > text.length - AnnounceMargin; i2--)
-        if (!Break.test(text[i2 - 1]) && Break.test(text[i2])) {
-          text = text.slice(0, i2);
+      for (let i2 = text2.length - 1; i2 > text2.length - AnnounceMargin; i2--)
+        if (!Break.test(text2[i2 - 1]) && Break.test(text2[i2])) {
+          text2 = text2.slice(0, i2);
           break;
         }
     }
-    return EditorView.announce.of(`${view.state.phrase("current match")}. ${text} ${view.state.phrase("on line")} ${line.number}.`);
+    return EditorView.announce.of(`${view.state.phrase("current match")}. ${text2} ${view.state.phrase("on line")} ${line.number}.`);
   }
   var baseTheme3 = /* @__PURE__ */ EditorView.baseTheme({
     ".cm-panel.cm-search": {
@@ -21327,14 +21327,14 @@ var AlfaCodeCodeMirror = (() => {
     token before `this.pos`.
     */
     tokenBefore(types2) {
-      let token = syntaxTree(this.state).resolveInner(this.pos, -1);
-      while (token && types2.indexOf(token.name) < 0)
-        token = token.parent;
-      return token ? {
-        from: token.from,
+      let token2 = syntaxTree(this.state).resolveInner(this.pos, -1);
+      while (token2 && types2.indexOf(token2.name) < 0)
+        token2 = token2.parent;
+      return token2 ? {
+        from: token2.from,
         to: this.pos,
-        text: this.state.sliceDoc(token.from, this.pos),
-        type: token.type
+        text: this.state.sliceDoc(token2.from, this.pos),
+        type: token2.type
       } : null;
     }
     /**
@@ -21385,10 +21385,10 @@ var AlfaCodeCodeMirror = (() => {
   }
   function prefixMatch(options) {
     let first = /* @__PURE__ */ Object.create(null), rest = /* @__PURE__ */ Object.create(null);
-    for (let { label } of options) {
-      first[label[0]] = true;
-      for (let i2 = 1; i2 < label.length; i2++)
-        rest[label[i2]] = true;
+    for (let { label: label2 } of options) {
+      first[label2[0]] = true;
+      for (let i2 = 1; i2 < label2.length; i2++)
+        rest[label2[i2]] = true;
     }
     let source = toSet(first) + toSet(rest) + "*$";
     return [new RegExp("^" + source), new RegExp(source)];
@@ -21397,8 +21397,8 @@ var AlfaCodeCodeMirror = (() => {
     let options = list.map((o) => typeof o == "string" ? { label: o } : o);
     let [validFor, match] = options.every((o) => /^\w+$/.test(o.label)) ? [/\w*$/, /\w+$/] : prefixMatch(options);
     return (context) => {
-      let token = context.matchBefore(match);
-      return token || context.explicit ? { from: token ? token.from : context.pos, options, validFor } : null;
+      let token2 = context.matchBefore(match);
+      return token2 || context.explicit ? { from: token2 ? token2.from : context.pos, options, validFor } : null;
     };
   }
   function ifNotIn(nodes, source) {
@@ -21432,13 +21432,13 @@ var AlfaCodeCodeMirror = (() => {
     return new RegExp(`${addStart ? "^" : ""}(?:${source})${addEnd ? "$" : ""}`, (_a4 = expr.flags) !== null && _a4 !== void 0 ? _a4 : expr.ignoreCase ? "i" : "");
   }
   var pickedCompletion = /* @__PURE__ */ Annotation.define();
-  function insertCompletionText(state, text, from, to5) {
+  function insertCompletionText(state, text2, from, to5) {
     let { main } = state.selection, fromOff = from - main.from, toOff = to5 - main.from;
     return {
       ...state.changeByRange((range) => {
         if (range != main && from != to5 && state.sliceDoc(range.from + fromOff, range.from + toOff) != state.sliceDoc(from, to5))
           return { range };
-        let lines = state.toText(text);
+        let lines = state.toText(text2);
         return {
           changes: { from: range.from + fromOff, to: to5 == main.from ? range.to : range.from + toOff, insert: lines },
           range: EditorSelection.cursor(range.from + fromOff + lines.length)
@@ -21512,10 +21512,10 @@ var AlfaCodeCodeMirror = (() => {
       let len = chars.length, anyTo = 0;
       if (direct < 0) {
         for (let i2 = 0, e = Math.min(word.length, 200); i2 < e && anyTo < len; ) {
-          let next = codePointAt2(word, i2);
-          if (next == chars[anyTo] || next == folded[anyTo])
+          let next2 = codePointAt2(word, i2);
+          if (next2 == chars[anyTo] || next2 == folded[anyTo])
             any[anyTo++] = i2;
-          i2 += codePointSize2(next);
+          i2 += codePointSize2(next2);
         }
         if (anyTo < len)
           return null;
@@ -21525,12 +21525,12 @@ var AlfaCodeCodeMirror = (() => {
       let adjacentTo = 0, adjacentStart = -1, adjacentEnd = -1;
       let hasLower = /[a-z]/.test(word), wordAdjacent = true;
       for (let i2 = 0, e = Math.min(word.length, 200), prevType = 0; i2 < e && byWordTo < len; ) {
-        let next = codePointAt2(word, i2);
+        let next2 = codePointAt2(word, i2);
         if (direct < 0) {
-          if (preciseTo < len && next == chars[preciseTo])
+          if (preciseTo < len && next2 == chars[preciseTo])
             precise[preciseTo++] = i2;
           if (adjacentTo < len) {
-            if (next == chars[adjacentTo] || next == folded[adjacentTo]) {
+            if (next2 == chars[adjacentTo] || next2 == folded[adjacentTo]) {
               if (adjacentTo == 0)
                 adjacentStart = i2;
               adjacentEnd = i2 + 1;
@@ -21540,15 +21540,15 @@ var AlfaCodeCodeMirror = (() => {
             }
           }
         }
-        let ch, type = next < 255 ? next >= 48 && next <= 57 || next >= 97 && next <= 122 ? 2 : next >= 65 && next <= 90 ? 1 : 0 : (ch = fromCodePoint(next)) != ch.toLowerCase() ? 1 : ch != ch.toUpperCase() ? 2 : 0;
+        let ch, type = next2 < 255 ? next2 >= 48 && next2 <= 57 || next2 >= 97 && next2 <= 122 ? 2 : next2 >= 65 && next2 <= 90 ? 1 : 0 : (ch = fromCodePoint(next2)) != ch.toLowerCase() ? 1 : ch != ch.toUpperCase() ? 2 : 0;
         if (!i2 || type == 1 && hasLower || prevType == 0 && type != 0) {
-          if (chars[byWordTo] == next || folded[byWordTo] == next && (byWordFolded = true))
+          if (chars[byWordTo] == next2 || folded[byWordTo] == next2 && (byWordFolded = true))
             byWord[byWordTo++] = i2;
           else if (byWord.length)
             wordAdjacent = false;
         }
         prevType = type;
-        i2 += codePointSize2(next);
+        i2 += codePointSize2(next2);
       }
       if (byWordTo == len && byWord[0] == 0 && wordAdjacent)
         return this.result(-100 + (byWordFolded ? -200 : 0), byWord, word);
@@ -21665,17 +21665,17 @@ var AlfaCodeCodeMirror = (() => {
     };
   }
   var setSelectedEffect = /* @__PURE__ */ StateEffect.define();
-  function optionContent(config2) {
-    let content2 = config2.addToOptions.slice();
-    if (config2.icons)
+  function optionContent(config3) {
+    let content2 = config3.addToOptions.slice();
+    if (config3.icons)
       content2.push({
         render(completion) {
-          let icon = document.createElement("div");
-          icon.classList.add("cm-completionIcon");
+          let icon2 = document.createElement("div");
+          icon2.classList.add("cm-completionIcon");
           if (completion.type)
-            icon.classList.add(...completion.type.split(/\s+/g).map((cls) => "cm-completionIcon-" + cls));
-          icon.setAttribute("aria-hidden", "true");
-          return icon;
+            icon2.classList.add(...completion.type.split(/\s+/g).map((cls) => "cm-completionIcon-" + cls));
+          icon2.setAttribute("aria-hidden", "true");
+          return icon2;
         },
         position: 20
       });
@@ -21683,18 +21683,18 @@ var AlfaCodeCodeMirror = (() => {
       render(completion, _s5, _v, match) {
         let labelElt = document.createElement("span");
         labelElt.className = "cm-completionLabel";
-        let label = completion.displayLabel || completion.label, off = 0;
+        let label2 = completion.displayLabel || completion.label, off = 0;
         for (let j6 = 0; j6 < match.length; ) {
           let from = match[j6++], to5 = match[j6++];
           if (from > off)
-            labelElt.appendChild(document.createTextNode(label.slice(off, from)));
+            labelElt.appendChild(document.createTextNode(label2.slice(off, from)));
           let span = labelElt.appendChild(document.createElement("span"));
-          span.appendChild(document.createTextNode(label.slice(from, to5)));
+          span.appendChild(document.createTextNode(label2.slice(from, to5)));
           span.className = "cm-completionMatchedText";
           off = to5;
         }
-        if (off < label.length)
-          labelElt.appendChild(document.createTextNode(label.slice(off)));
+        if (off < label2.length)
+          labelElt.appendChild(document.createTextNode(label2.slice(off)));
         return labelElt;
       },
       position: 50
@@ -21739,11 +21739,11 @@ var AlfaCodeCodeMirror = (() => {
       this.currentClass = "";
       let cState = view.state.field(stateField);
       let { options, selected } = cState.open;
-      let config2 = view.state.facet(completionConfig);
-      this.optionContent = optionContent(config2);
-      this.optionClass = config2.optionClass;
-      this.tooltipClass = config2.tooltipClass;
-      this.range = rangeAroundSelected(options.length, selected, config2.maxRenderedOptions);
+      let config3 = view.state.facet(completionConfig);
+      this.optionContent = optionContent(config3);
+      this.optionClass = config3.optionClass;
+      this.tooltipClass = config3.tooltipClass;
+      this.range = rangeAroundSelected(options.length, selected, config3.maxRenderedOptions);
       this.dom = document.createElement("div");
       this.dom.className = "cm-tooltip-autocomplete";
       this.updateTooltipClass(view.state);
@@ -21861,18 +21861,18 @@ var AlfaCodeCodeMirror = (() => {
     }
     updateSelectedOption(selected) {
       let set = null;
-      for (let opt = this.list.firstChild, i2 = this.range.from; opt; opt = opt.nextSibling, i2++) {
-        if (opt.nodeName != "LI" || !opt.id) {
+      for (let opt2 = this.list.firstChild, i2 = this.range.from; opt2; opt2 = opt2.nextSibling, i2++) {
+        if (opt2.nodeName != "LI" || !opt2.id) {
           i2--;
         } else if (i2 == selected) {
-          if (!opt.hasAttribute("aria-selected")) {
-            opt.setAttribute("aria-selected", "true");
-            set = opt;
+          if (!opt2.hasAttribute("aria-selected")) {
+            opt2.setAttribute("aria-selected", "true");
+            set = opt2;
           }
         } else {
-          if (opt.hasAttribute("aria-selected")) {
-            opt.removeAttribute("aria-selected");
-            opt.removeAttribute("aria-describedby");
+          if (opt2.hasAttribute("aria-selected")) {
+            opt2.removeAttribute("aria-selected");
+            opt2.removeAttribute("aria-describedby");
           }
         }
       }
@@ -21965,9 +21965,9 @@ var AlfaCodeCodeMirror = (() => {
   function completionTooltip(stateField, applyCompletion2) {
     return (view) => new CompletionTooltip(view, stateField, applyCompletion2);
   }
-  function scrollIntoView2(container, element) {
+  function scrollIntoView2(container, element2) {
     let parent = container.getBoundingClientRect();
-    let self = element.getBoundingClientRect();
+    let self = element2.getBoundingClientRect();
     let scaleY = parent.height / container.offsetHeight;
     if (self.top < parent.top)
       container.scrollTop -= (parent.top - self.top) / scaleY;
@@ -22033,13 +22033,13 @@ var AlfaCodeCodeMirror = (() => {
     }
     let result = [], prev = null;
     let compare2 = conf.compareCompletions;
-    for (let opt of options.sort((a2, b5) => b5.score - a2.score || compare2(a2.completion, b5.completion))) {
-      let cur2 = opt.completion;
+    for (let opt2 of options.sort((a2, b5) => b5.score - a2.score || compare2(a2.completion, b5.completion))) {
+      let cur2 = opt2.completion;
       if (!prev || prev.label != cur2.label || prev.detail != cur2.detail || prev.type != null && cur2.type != null && prev.type != cur2.type || prev.apply != cur2.apply || prev.boost != cur2.boost)
-        result.push(opt);
-      else if (score(opt.completion) > score(prev))
-        result[result.length - 1] = opt;
-      prev = opt.completion;
+        result.push(opt2);
+      else if (score(opt2.completion) > score(prev))
+        result[result.length - 1] = opt2;
+      prev = opt2.completion;
     }
     return result;
   }
@@ -22278,8 +22278,8 @@ var AlfaCodeCodeMirror = (() => {
   function checkValid(validFor, state, from, to5) {
     if (!validFor)
       return false;
-    let text = state.sliceDoc(from, to5);
-    return typeof validFor == "function" ? validFor(text, from, to5, state) : ensureAnchor(validFor, true).test(text);
+    let text2 = state.sliceDoc(from, to5);
+    return typeof validFor == "function" ? validFor(text2, from, to5, state) : ensureAnchor(validFor, true).test(text2);
   }
   var setActiveEffect = /* @__PURE__ */ StateEffect.define({
     map(sources, mapping) {
@@ -22517,11 +22517,11 @@ var AlfaCodeCodeMirror = (() => {
   var windows = typeof navigator == "object" && /* @__PURE__ */ /Win/.test(navigator.platform);
   var commitCharacters = /* @__PURE__ */ Prec.highest(/* @__PURE__ */ EditorView.domEventHandlers({
     keydown(event, view) {
-      let field = view.state.field(completionState, false);
-      if (!field || !field.open || field.open.disabled || field.open.selected < 0 || !event.key || event.key.length > 1 || event.ctrlKey && !(windows && event.altKey) || event.metaKey)
+      let field2 = view.state.field(completionState, false);
+      if (!field2 || !field2.open || field2.open.disabled || field2.open.selected < 0 || !event.key || event.key.length > 1 || event.ctrlKey && !(windows && event.altKey) || event.metaKey)
         return false;
-      let option = field.open.options[field.open.selected];
-      let result = field.active.find((a2) => a2.source == option.source);
+      let option = field2.open.options[field2.open.selected];
+      let result = field2.active.find((a2) => a2.source == option.source);
       let commitChars = option.completion.commitCharacters || result.result.commitCharacters;
       if (commitChars && commitChars.indexOf(event.key) > -1)
         applyCompletion(view, option);
@@ -22654,16 +22654,16 @@ var AlfaCodeCodeMirror = (() => {
     }
   });
   var FieldPos = class {
-    constructor(field, line, from, to5) {
-      this.field = field;
+    constructor(field2, line, from, to5) {
+      this.field = field2;
       this.line = line;
       this.from = from;
       this.to = to5;
     }
   };
   var FieldRange = class _FieldRange {
-    constructor(field, from, to5) {
-      this.field = field;
+    constructor(field2, from, to5) {
+      this.field = field2;
       this.from = from;
       this.to = to5;
     }
@@ -22679,26 +22679,26 @@ var AlfaCodeCodeMirror = (() => {
       this.fieldPositions = fieldPositions;
     }
     instantiate(state, pos) {
-      let text = [], lineStart = [pos];
+      let text2 = [], lineStart = [pos];
       let lineObj = state.doc.lineAt(pos), baseIndent = /^\s*/.exec(lineObj.text)[0];
       for (let line of this.lines) {
-        if (text.length) {
+        if (text2.length) {
           let indent = baseIndent, tabs = /^\t*/.exec(line)[0].length;
           for (let i2 = 0; i2 < tabs; i2++)
             indent += state.facet(indentUnit);
           lineStart.push(pos + indent.length - tabs);
           line = indent + line.slice(tabs);
         }
-        text.push(line);
+        text2.push(line);
         pos += line.length + 1;
       }
       let ranges = this.fieldPositions.map((pos2) => new FieldRange(pos2.field, lineStart[pos2.line] + pos2.from, lineStart[pos2.line] + pos2.to));
-      return { text, ranges };
+      return { text: text2, ranges };
     }
-    static parse(template) {
+    static parse(template2) {
       let fields = [];
       let lines = [], positions = [], m2;
-      for (let line of template.split(/\r\n?|\n/)) {
+      for (let line of template2.split(/\r\n?|\n/)) {
         while (m2 = /[#$]\{(?:(\d+)(?::([^{}]*))?|((?:\\[{}]|[^{}])*))\}/.exec(line)) {
           let seq = m2[1] ? +m2[1] : null, rawName = m2[2] || m2[3] || "", found = -1;
           if (seq === 0)
@@ -22796,16 +22796,16 @@ var AlfaCodeCodeMirror = (() => {
     },
     provide: (f) => EditorView.decorations.from(f, (val) => val ? val.deco : Decoration.none)
   });
-  function fieldSelection(ranges, field) {
-    return EditorSelection.create(ranges.filter((r) => r.field == field).map((r) => EditorSelection.range(r.from, r.to)));
+  function fieldSelection(ranges, field2) {
+    return EditorSelection.create(ranges.filter((r) => r.field == field2).map((r) => EditorSelection.range(r.from, r.to)));
   }
-  function snippet(template) {
-    let snippet2 = Snippet.parse(template);
+  function snippet(template2) {
+    let snippet2 = Snippet.parse(template2);
     return (editor, completion, from, to5) => {
-      let { text, ranges } = snippet2.instantiate(editor.state, from);
+      let { text: text2, ranges } = snippet2.instantiate(editor.state, from);
       let { main } = editor.state.selection;
       let spec = {
-        changes: { from, to: to5 == main.from ? main.to : to5, insert: Text.of(text) },
+        changes: { from, to: to5 == main.from ? main.to : to5, insert: Text.of(text2) },
         scrollIntoView: true,
         annotations: completion ? [pickedCompletion.of(completion), Transaction.userEvent.of("input.complete")] : void 0
       };
@@ -22825,10 +22825,10 @@ var AlfaCodeCodeMirror = (() => {
       let active = state.field(snippetState, false);
       if (!active || dir < 0 && active.active == 0)
         return false;
-      let next = active.active + dir, last2 = dir > 0 && !active.ranges.some((r) => r.field == next + dir);
+      let next2 = active.active + dir, last3 = dir > 0 && !active.ranges.some((r) => r.field == next2 + dir);
       dispatch(state.update({
-        selection: fieldSelection(active.ranges, next),
-        effects: setActive.of(last2 ? null : new ActiveSnippet(active.ranges, next)),
+        selection: fieldSelection(active.ranges, next2),
+        effects: setActive.of(last3 ? null : new ActiveSnippet(active.ranges, next2)),
         scrollIntoView: true
       }));
       return true;
@@ -22853,8 +22853,8 @@ var AlfaCodeCodeMirror = (() => {
     }
   });
   var addSnippetKeymap = /* @__PURE__ */ Prec.highest(/* @__PURE__ */ keymap.compute([snippetKeymap], (state) => state.facet(snippetKeymap)));
-  function snippetCompletion(template, completion) {
-    return { ...completion, apply: snippet(template) };
+  function snippetCompletion(template2, completion) {
+    return { ...completion, apply: snippet(template2) };
   }
   var snippetPointerHandler = /* @__PURE__ */ EditorView.domEventHandlers({
     mousedown(event, view) {
@@ -22937,11 +22937,11 @@ var AlfaCodeCodeMirror = (() => {
     let dont = null, changes = state.changeByRange((range) => {
       if (range.empty) {
         let before = prevChar(state.doc, range.head);
-        for (let token of tokens) {
-          if (token == before && nextChar(state.doc, range.head) == closing(codePointAt2(token, 0)))
+        for (let token2 of tokens) {
+          if (token2 == before && nextChar(state.doc, range.head) == closing(codePointAt2(token2, 0)))
             return {
-              changes: { from: range.head - token.length, to: range.head + token.length },
-              range: EditorSelection.cursor(range.head - token.length)
+              changes: { from: range.head - token2.length, to: range.head + token2.length },
+              range: EditorSelection.cursor(range.head - token2.length)
             };
         }
       }
@@ -22954,14 +22954,14 @@ var AlfaCodeCodeMirror = (() => {
   var closeBracketsKeymap = [
     { key: "Backspace", run: deleteBracketPair }
   ];
-  function insertBracket(state, bracket2) {
+  function insertBracket(state, bracket3) {
     let conf = config(state, state.selection.main.head);
     let tokens = conf.brackets || defaults2.brackets;
     for (let tok of tokens) {
       let closed = closing(codePointAt2(tok, 0));
-      if (bracket2 == tok)
+      if (bracket3 == tok)
         return closed == tok ? handleSame(state, tok, tokens.indexOf(tok + tok + tok) > -1, conf) : handleOpen(state, tok, closed, conf.before || defaults2.before);
-      if (bracket2 == closed && closedBracketAt(state, state.selection.main.from))
+      if (bracket3 == closed && closedBracketAt(state, state.selection.main.from))
         return handleClose(state, tok, closed);
     }
     return null;
@@ -22975,8 +22975,8 @@ var AlfaCodeCodeMirror = (() => {
     return found;
   }
   function nextChar(doc2, pos) {
-    let next = doc2.sliceString(pos, pos + 2);
-    return next.slice(0, codePointSize2(codePointAt2(next, 0)));
+    let next2 = doc2.sliceString(pos, pos + 2);
+    return next2.slice(0, codePointSize2(codePointAt2(next2, 0)));
   }
   function prevChar(doc2, pos) {
     let prev = doc2.sliceString(pos - 2, pos);
@@ -22990,8 +22990,8 @@ var AlfaCodeCodeMirror = (() => {
           effects: closeBracketEffect.of(range.to + open.length),
           range: EditorSelection.range(range.anchor + open.length, range.head + open.length)
         };
-      let next = nextChar(state.doc, range.head);
-      if (!next || /\s/.test(next) || closeBefore.indexOf(next) > -1)
+      let next2 = nextChar(state.doc, range.head);
+      if (!next2 || /\s/.test(next2) || closeBefore.indexOf(next2) > -1)
         return {
           changes: { insert: open + close, from: range.head },
           effects: closeBracketEffect.of(range.head + open.length),
@@ -23018,43 +23018,43 @@ var AlfaCodeCodeMirror = (() => {
       userEvent: "input.type"
     });
   }
-  function handleSame(state, token, allowTriple, config2) {
-    let stringPrefixes = config2.stringPrefixes || defaults2.stringPrefixes;
+  function handleSame(state, token2, allowTriple, config3) {
+    let stringPrefixes = config3.stringPrefixes || defaults2.stringPrefixes;
     let dont = null, changes = state.changeByRange((range) => {
       if (!range.empty)
         return {
-          changes: [{ insert: token, from: range.from }, { insert: token, from: range.to }],
-          effects: closeBracketEffect.of(range.to + token.length),
-          range: EditorSelection.range(range.anchor + token.length, range.head + token.length)
+          changes: [{ insert: token2, from: range.from }, { insert: token2, from: range.to }],
+          effects: closeBracketEffect.of(range.to + token2.length),
+          range: EditorSelection.range(range.anchor + token2.length, range.head + token2.length)
         };
-      let pos = range.head, next = nextChar(state.doc, pos), start;
-      if (next == token) {
+      let pos = range.head, next2 = nextChar(state.doc, pos), start;
+      if (next2 == token2) {
         if (nodeStart(state, pos)) {
           return {
-            changes: { insert: token + token, from: pos },
-            effects: closeBracketEffect.of(pos + token.length),
-            range: EditorSelection.cursor(pos + token.length)
+            changes: { insert: token2 + token2, from: pos },
+            effects: closeBracketEffect.of(pos + token2.length),
+            range: EditorSelection.cursor(pos + token2.length)
           };
         } else if (closedBracketAt(state, pos)) {
-          let isTriple = allowTriple && state.sliceDoc(pos, pos + token.length * 3) == token + token + token;
-          let content2 = isTriple ? token + token + token : token;
+          let isTriple = allowTriple && state.sliceDoc(pos, pos + token2.length * 3) == token2 + token2 + token2;
+          let content2 = isTriple ? token2 + token2 + token2 : token2;
           return {
             changes: { from: pos, to: pos + content2.length, insert: content2 },
             range: EditorSelection.cursor(pos + content2.length)
           };
         }
-      } else if (allowTriple && state.sliceDoc(pos - 2 * token.length, pos) == token + token && (start = canStartStringAt(state, pos - 2 * token.length, stringPrefixes)) > -1 && nodeStart(state, start)) {
+      } else if (allowTriple && state.sliceDoc(pos - 2 * token2.length, pos) == token2 + token2 && (start = canStartStringAt(state, pos - 2 * token2.length, stringPrefixes)) > -1 && nodeStart(state, start)) {
         return {
-          changes: { insert: token + token + token + token, from: pos },
-          effects: closeBracketEffect.of(pos + token.length),
-          range: EditorSelection.cursor(pos + token.length)
+          changes: { insert: token2 + token2 + token2 + token2, from: pos },
+          effects: closeBracketEffect.of(pos + token2.length),
+          range: EditorSelection.cursor(pos + token2.length)
         };
-      } else if (state.charCategorizer(pos)(next) != CharCategory.Word) {
-        if (canStartStringAt(state, pos, stringPrefixes) > -1 && !probablyInString(state, pos, token, stringPrefixes))
+      } else if (state.charCategorizer(pos)(next2) != CharCategory.Word) {
+        if (canStartStringAt(state, pos, stringPrefixes) > -1 && !probablyInString(state, pos, token2, stringPrefixes))
           return {
-            changes: { insert: token + token, from: pos },
-            effects: closeBracketEffect.of(pos + token.length),
-            range: EditorSelection.cursor(pos + token.length)
+            changes: { insert: token2 + token2, from: pos },
+            effects: closeBracketEffect.of(pos + token2.length),
+            range: EditorSelection.cursor(pos + token2.length)
           };
       }
       return { range: dont = range };
@@ -23101,11 +23101,11 @@ var AlfaCodeCodeMirror = (() => {
     }
     return -1;
   }
-  function autocompletion(config2 = {}) {
+  function autocompletion(config3 = {}) {
     return [
       commitCharacters,
       completionState,
-      completionConfig.of(config2),
+      completionConfig.of(config3),
       completionPlugin,
       completionKeymapExt,
       baseTheme4
@@ -23123,6 +23123,13 @@ var AlfaCodeCodeMirror = (() => {
     { key: "Enter", run: acceptCompletion }
   ];
   var completionKeymapExt = /* @__PURE__ */ Prec.highest(/* @__PURE__ */ keymap.computeN([completionConfig], (state) => state.facet(completionConfig).defaultKeymap ? [completionKeymap] : []));
+  function completionStatus(state) {
+    let cState = state.field(completionState, false);
+    return cState && cState.active.some((a2) => a2.isPending) ? "pending" : cState && cState.active.some(
+      (a2) => a2.state != 0
+      /* State.Inactive */
+    ) ? "active" : null;
+  }
 
   // node_modules/@codemirror/lint/dist/index.js
   var SelectedDiagnostic = class {
@@ -23146,29 +23153,29 @@ var AlfaCodeCodeMirror = (() => {
       let deco = new RangeSetBuilder(), active = [], pos = 0;
       let scan = state.doc.iter(), scanPos = 0, docLen = state.doc.length;
       for (let i2 = 0; ; ) {
-        let next = i2 == sorted.length ? null : sorted[i2];
-        if (!next && !active.length)
+        let next2 = i2 == sorted.length ? null : sorted[i2];
+        if (!next2 && !active.length)
           break;
         let from, to5;
         if (active.length) {
           from = pos;
-          to5 = active.reduce((p4, d3) => Math.min(p4, d3.to), next && next.from > from ? next.from : 1e8);
+          to5 = active.reduce((p4, d3) => Math.min(p4, d3.to), next2 && next2.from > from ? next2.from : 1e8);
         } else {
-          from = next.from;
+          from = next2.from;
           if (from > docLen)
             break;
-          to5 = next.to;
-          active.push(next);
+          to5 = next2.to;
+          active.push(next2);
           i2++;
         }
         while (i2 < sorted.length) {
-          let next2 = sorted[i2];
-          if (next2.from == from && (next2.to > next2.from || next2.to == from)) {
-            active.push(next2);
+          let next3 = sorted[i2];
+          if (next3.from == from && (next3.to > next3.from || next3.to == from)) {
+            active.push(next3);
             i2++;
-            to5 = Math.min(next2.to, to5);
+            to5 = Math.min(next3.to, to5);
           } else {
-            to5 = Math.min(next2.from, to5);
+            to5 = Math.min(next3.from, to5);
             break;
           }
         }
@@ -23315,8 +23322,8 @@ var AlfaCodeCodeMirror = (() => {
     return crelt("ul", { class: "cm-tooltip-lint" }, diagnostics.map((d3) => renderDiagnostic(view, d3, false)));
   }
   var openLintPanel = (view) => {
-    let field = view.state.field(lintState, false);
-    if (!field || !field.panel)
+    let field2 = view.state.field(lintState, false);
+    if (!field2 || !field2.panel)
       view.dispatch({ effects: maybeEnableLint(view.state, [togglePanel2.of(true)]) });
     let panel = getPanel(view, LintPanel.open);
     if (panel)
@@ -23324,26 +23331,26 @@ var AlfaCodeCodeMirror = (() => {
     return true;
   };
   var closeLintPanel = (view) => {
-    let field = view.state.field(lintState, false);
-    if (!field || !field.panel)
+    let field2 = view.state.field(lintState, false);
+    if (!field2 || !field2.panel)
       return false;
     view.dispatch({ effects: togglePanel2.of(false) });
     return true;
   };
   var nextDiagnostic = (view) => {
-    let field = view.state.field(lintState, false);
-    if (!field)
+    let field2 = view.state.field(lintState, false);
+    if (!field2)
       return false;
-    let sel = view.state.selection.main, next = findDiagnostic(field.diagnostics, null, sel.to + 1);
-    if (!next) {
-      next = findDiagnostic(field.diagnostics, null, 0);
-      if (!next || next.from == sel.from && next.to == sel.to)
+    let sel = view.state.selection.main, next2 = findDiagnostic(field2.diagnostics, null, sel.to + 1);
+    if (!next2) {
+      next2 = findDiagnostic(field2.diagnostics, null, 0);
+      if (!next2 || next2.from == sel.from && next2.to == sel.to)
         return false;
     }
-    view.dispatch({ selection: { anchor: next.from, head: next.to }, scrollIntoView: true });
-    activateHover(view, next.from, 1, {
+    view.dispatch({ selection: { anchor: next2.from, head: next2.to }, scrollIntoView: true });
+    activateHover(view, next2.from, 1, {
       tooltip: lintHover,
-      until: (tr5) => tr5.docChanged || tr5.newSelection.main.head < next.from || tr5.newSelection.main.head > next.to
+      until: (tr5) => tr5.docChanged || tr5.newSelection.main.head < next2.from || tr5.newSelection.main.head > next2.to
     });
     return true;
   };
@@ -23379,12 +23386,12 @@ var AlfaCodeCodeMirror = (() => {
       }
     }
     update(update) {
-      let config2 = update.state.facet(lintConfig);
-      if (update.docChanged || config2 != update.startState.facet(lintConfig) || config2.needsRefresh && config2.needsRefresh(update)) {
-        this.lintTime = Date.now() + config2.delay;
+      let config3 = update.state.facet(lintConfig);
+      if (update.docChanged || config3 != update.startState.facet(lintConfig) || config3.needsRefresh && config3.needsRefresh(update)) {
+        this.lintTime = Date.now() + config3.delay;
         if (!this.set) {
           this.set = true;
-          this.timeout = setTimeout(this.run, config2.delay);
+          this.timeout = setTimeout(this.run, config3.delay);
         }
       }
     }
@@ -23434,9 +23441,9 @@ var AlfaCodeCodeMirror = (() => {
   function combineFilter(a2, b5) {
     return !a2 ? b5 : !b5 ? a2 : (d3, s) => b5(a2(d3, s), s);
   }
-  function linter(source, config2 = {}) {
+  function linter(source, config3 = {}) {
     return [
-      lintConfig.of({ source, config: config2 }),
+      lintConfig.of({ source, config: config3 }),
       lintPlugin,
       lintExtensions
     ];
@@ -23660,8 +23667,8 @@ var AlfaCodeCodeMirror = (() => {
     moveSelection(selectedIndex) {
       if (this.selectedIndex < 0)
         return;
-      let field = this.view.state.field(lintState);
-      let selection2 = findDiagnostic(field.diagnostics, this.items[selectedIndex].diagnostic);
+      let field2 = this.view.state.field(lintState);
+      let selection2 = findDiagnostic(field2.diagnostics, this.items[selectedIndex].diagnostic);
       if (!selection2)
         return;
       this.view.dispatch({
@@ -23677,8 +23684,8 @@ var AlfaCodeCodeMirror = (() => {
   function svg(content2, attrs = `viewBox="0 0 40 40"`) {
     return `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" ${attrs}>${encodeURIComponent(content2)}</svg>')`;
   }
-  function underline(color) {
-    return svg(`<path d="m0 2.5 l2 -1.5 l1 0 l2 1.5 l1 0" stroke="${color}" fill="none" stroke-width=".7"/>`, `width="6" height="3"`);
+  function underline(color2) {
+    return svg(`<path d="m0 2.5 l2 -1.5 l1 0 l2 1.5 l1 0" stroke="${color2}" fill="none" stroke-width=".7"/>`, `width="6" height="3"`);
   }
   var baseTheme5 = /* @__PURE__ */ EditorView.baseTheme({
     ".cm-diagnostic": {
@@ -23891,23 +23898,23 @@ var AlfaCodeCodeMirror = (() => {
     reduce(action) {
       var _a4;
       let depth2 = action >> 19, type = action & 65535;
-      let { parser: parser4 } = this.p;
+      let { parser: parser5 } = this.p;
       let lookaheadRecord = this.reducePos < this.pos - 25 && this.setLookAhead(this.pos);
-      let dPrec = parser4.dynamicPrecedence(type);
+      let dPrec = parser5.dynamicPrecedence(type);
       if (dPrec)
         this.score += dPrec;
       if (depth2 == 0) {
-        if (type < parser4.minRepeatTerm && this.reducePos < this.pos)
+        if (type < parser5.minRepeatTerm && this.reducePos < this.pos)
           this.reducePos = this.pos;
         this.reduceContext(type, this.reducePos);
-        this.pushState(parser4.getGoto(this.state, type, true), this.reducePos);
-        if (type < parser4.minRepeatTerm)
+        this.pushState(parser5.getGoto(this.state, type, true), this.reducePos);
+        if (type < parser5.minRepeatTerm)
           this.storeNode(type, this.reducePos, this.reducePos, lookaheadRecord ? 8 : 4, true);
         return;
       }
       let base2 = this.stack.length - (depth2 - 1) * 3 - (action & 262144 ? 6 : 0);
       let start = base2 ? this.stack[base2 - 2] : this.p.ranges[0].from;
-      if (type < parser4.minRepeatTerm && start == this.reducePos && this.reducePos < this.pos)
+      if (type < parser5.minRepeatTerm && start == this.reducePos && this.reducePos < this.pos)
         this.reducePos = this.pos;
       let size = this.reducePos - start;
       if (size >= 2e3 && !((_a4 = this.p.parser.nodeSet.types[type]) === null || _a4 === void 0 ? void 0 : _a4.isAnonymous)) {
@@ -23921,8 +23928,8 @@ var AlfaCodeCodeMirror = (() => {
         }
       }
       let bufferBase = base2 ? this.stack[base2 - 1] : 0, count = this.bufferBase + this.buffer.length - bufferBase;
-      if (type < parser4.minRepeatTerm || action & 131072) {
-        let pos = parser4.stateFlag(
+      if (type < parser5.minRepeatTerm || action & 131072) {
+        let pos = parser5.stateFlag(
           this.state,
           1
           /* StateFlag.Skipped */
@@ -23933,7 +23940,7 @@ var AlfaCodeCodeMirror = (() => {
         this.state = this.stack[base2];
       } else {
         let baseStateID = this.stack[base2 - 3];
-        this.state = parser4.getGoto(baseStateID, type, true);
+        this.state = parser5.getGoto(baseStateID, type, true);
       }
       while (this.stack.length > base2)
         this.stack.pop();
@@ -23992,18 +23999,18 @@ var AlfaCodeCodeMirror = (() => {
       if (action & 131072) {
         this.pushState(action & 65535, this.pos);
       } else if ((action & 262144) == 0) {
-        let nextState = action, { parser: parser4 } = this.p;
+        let nextState = action, { parser: parser5 } = this.p;
         this.pos = end;
-        let skipped = parser4.stateFlag(
+        let skipped = parser5.stateFlag(
           nextState,
           1
           /* StateFlag.Skipped */
         );
-        if (!skipped && (end > start || type <= parser4.maxNode))
+        if (!skipped && (end > start || type <= parser5.maxNode))
           this.reducePos = end;
         this.shiftContext(type, start);
         this.pushState(nextState, skipped ? start : Math.min(start, this.reducePos));
-        if (type <= parser4.maxNode)
+        if (type <= parser5.maxNode)
           this.buffer.push(type, start, end, 4);
       } else {
         this.pos = end;
@@ -24016,24 +24023,24 @@ var AlfaCodeCodeMirror = (() => {
     /**
     @internal
     */
-    apply(action, next, nextStart, nextEnd) {
+    apply(action, next2, nextStart, nextEnd) {
       if (action & 65536)
         this.reduce(action);
       else
-        this.shift(action, next, nextStart, nextEnd);
+        this.shift(action, next2, nextStart, nextEnd);
     }
     // Add a prebuilt (reused) node into the buffer.
     /**
     @internal
     */
-    useNode(value, next, start) {
+    useNode(value, next2, start) {
       let index = this.p.reused.length - 1;
       if (index < 0 || this.p.reused[index] != value) {
         this.p.reused.push(value);
         index++;
       }
       let end = this.reducePos = this.pos = start + value.length;
-      this.pushState(next, start);
+      this.pushState(next2, start);
       this.buffer.push(
         index,
         start,
@@ -24066,11 +24073,11 @@ var AlfaCodeCodeMirror = (() => {
     /**
     @internal
     */
-    recoverByDelete(next, nextEnd) {
-      let isNode = next <= this.p.parser.maxNode;
-      if (isNode)
-        this.storeNode(next, this.pos, nextEnd, 4);
-      this.storeNode(0, this.pos, nextEnd, isNode ? 8 : 4);
+    recoverByDelete(next2, nextEnd) {
+      let isNode2 = next2 <= this.p.parser.maxNode;
+      if (isNode2)
+        this.storeNode(next2, this.pos, nextEnd, 4);
+      this.storeNode(0, this.pos, nextEnd, isNode2 ? 8 : 4);
       this.pos = this.reducePos = nextEnd;
       this.score -= 190;
     }
@@ -24099,14 +24106,14 @@ var AlfaCodeCodeMirror = (() => {
     /**
     @internal
     */
-    recoverByInsert(next) {
+    recoverByInsert(next2) {
       if (this.stack.length >= 300)
         return [];
       let nextStates = this.p.parser.nextStates(this.state);
       if (nextStates.length > 4 << 1 || this.stack.length >= 120) {
         let best = [];
         for (let i2 = 0, s; i2 < nextStates.length; i2 += 2) {
-          if ((s = nextStates[i2 + 1]) != this.state && this.p.parser.hasAction(s, next))
+          if ((s = nextStates[i2 + 1]) != this.state && this.p.parser.hasAction(s, next2))
             best.push(nextStates[i2], s);
         }
         if (this.stack.length < 120)
@@ -24138,18 +24145,18 @@ var AlfaCodeCodeMirror = (() => {
     @internal
     */
     forceReduce() {
-      let { parser: parser4 } = this.p;
-      let reduce = parser4.stateSlot(
+      let { parser: parser5 } = this.p;
+      let reduce = parser5.stateSlot(
         this.state,
         5
         /* ParseState.ForcedReduce */
       );
       if ((reduce & 65536) == 0)
         return false;
-      if (!parser4.validAction(this.state, reduce)) {
+      if (!parser5.validAction(this.state, reduce)) {
         let depth2 = reduce >> 19, term = reduce & 65535;
         let target = this.stack.length - depth2 * 3;
-        if (target < 0 || parser4.getGoto(this.stack[target], term, false) < 0) {
+        if (target < 0 || parser5.getGoto(this.stack[target], term, false) < 0) {
           let backup = this.findForcedReduction();
           if (backup == null)
             return false;
@@ -24168,18 +24175,18 @@ var AlfaCodeCodeMirror = (() => {
     isn't a valid action. @internal
     */
     findForcedReduction() {
-      let { parser: parser4 } = this.p, seen = [];
+      let { parser: parser5 } = this.p, seen = [];
       let explore = (state, depth2) => {
         if (seen.includes(state))
           return;
         seen.push(state);
-        return parser4.allActions(state, (action) => {
+        return parser5.allActions(state, (action) => {
           if (action & (262144 | 131072)) ;
           else if (action & 65536) {
             let rDepth = (action >> 19) - depth2;
             if (rDepth > 1) {
               let term = action & 65535, target = this.stack.length - rDepth * 3;
-              if (target >= 0 && parser4.getGoto(this.stack[target], term, false) >= 0)
+              if (target >= 0 && parser5.getGoto(this.stack[target], term, false) >= 0)
                 return rDepth << 19 | 65536 | term;
             }
           } else {
@@ -24215,12 +24222,12 @@ var AlfaCodeCodeMirror = (() => {
     get deadEnd() {
       if (this.stack.length != 3)
         return false;
-      let { parser: parser4 } = this.p;
-      return parser4.data[parser4.stateSlot(
+      let { parser: parser5 } = this.p;
+      return parser5.data[parser5.stateSlot(
         this.state,
         1
         /* ParseState.Actions */
-      )] == 65535 && !parser4.stateSlot(
+      )] == 65535 && !parser5.stateSlot(
         this.state,
         4
         /* ParseState.DefaultReduce */
@@ -24272,16 +24279,16 @@ var AlfaCodeCodeMirror = (() => {
     @internal
     */
     emitContext() {
-      let last2 = this.buffer.length - 1;
-      if (last2 < 0 || this.buffer[last2] != -3)
+      let last3 = this.buffer.length - 1;
+      if (last3 < 0 || this.buffer[last3] != -3)
         this.storeNode(this.curContext.hash, this.reducePos, this.reducePos, -3, true);
     }
     /**
     @internal
     */
     emitLookAhead() {
-      let last2 = this.buffer.length - 1;
-      if (last2 < 0 || this.buffer[last2] != -4)
+      let last3 = this.buffer.length - 1;
+      if (last3 < 0 || this.buffer[last3] != -4)
         this.buffer.push(this.lookAhead, this.pos, this.pos, -4);
     }
     updateContext(context) {
@@ -24353,11 +24360,11 @@ var AlfaCodeCodeMirror = (() => {
       return new _StackBufferCursor(stack, pos, pos - stack.bufferBase);
     }
     maybeNext() {
-      let next = this.stack.parent;
-      if (next != null) {
-        this.index = this.stack.bufferBase - next.bufferBase;
-        this.stack = next;
-        this.buffer = next.buffer;
+      let next2 = this.stack.parent;
+      if (next2 != null) {
+        this.index = this.stack.bufferBase - next2.bufferBase;
+        this.stack = next2;
+        this.buffer = next2.buffer;
       }
     }
     get id() {
@@ -24389,16 +24396,16 @@ var AlfaCodeCodeMirror = (() => {
     for (let pos = 0, out = 0; pos < input.length; ) {
       let value = 0;
       for (; ; ) {
-        let next = input.charCodeAt(pos++), stop = false;
-        if (next == 126) {
+        let next2 = input.charCodeAt(pos++), stop = false;
+        if (next2 == 126) {
           value = 65535;
           break;
         }
-        if (next >= 92)
-          next--;
-        if (next >= 34)
-          next--;
-        let digit = next - 32;
+        if (next2 >= 92)
+          next2--;
+        if (next2 >= 34)
+          next2--;
+        let digit = next2 - 32;
         if (digit >= 46) {
           digit -= 46;
           stop = true;
@@ -24455,16 +24462,16 @@ var AlfaCodeCodeMirror = (() => {
       while (pos < range.from) {
         if (!index)
           return null;
-        let next = this.ranges[--index];
-        pos -= range.from - next.to;
-        range = next;
+        let next2 = this.ranges[--index];
+        pos -= range.from - next2.to;
+        range = next2;
       }
       while (assoc < 0 ? pos > range.to : pos >= range.to) {
         if (index == this.ranges.length - 1)
           return null;
-        let next = this.ranges[++index];
-        pos += next.from - range.to;
-        range = next;
+        let next2 = this.ranges[++index];
+        pos += next2.from - range.to;
+        range = next2;
       }
       return pos;
     }
@@ -24521,18 +24528,18 @@ var AlfaCodeCodeMirror = (() => {
     current stream position, but you can pass an offset (relative to
     the stream position) to change that.
     */
-    acceptToken(token, endOffset = 0) {
+    acceptToken(token2, endOffset = 0) {
       let end = endOffset ? this.resolveOffset(endOffset, -1) : this.pos;
       if (end == null || end < this.token.start)
         throw new RangeError("Token end out of bounds");
-      this.token.value = token;
+      this.token.value = token2;
       this.token.end = end;
     }
     /**
     Accept a token ending at a specific given position.
     */
-    acceptTokenTo(token, endPos) {
-      this.token.value = token;
+    acceptTokenTo(token2, endPos) {
+      this.token.value = token2;
       this.token.end = endPos;
     }
     getChunk() {
@@ -24588,12 +24595,12 @@ var AlfaCodeCodeMirror = (() => {
     /**
     @internal
     */
-    reset(pos, token) {
-      if (token) {
-        this.token = token;
-        token.start = pos;
-        token.lookAhead = pos + 1;
-        token.value = token.extended = -1;
+    reset(pos, token2) {
+      if (token2) {
+        this.token = token2;
+        token2.start = pos;
+        token2.lookAhead = pos + 1;
+        token2.value = token2.extended = -1;
       } else {
         this.token = nullToken;
       }
@@ -24643,8 +24650,8 @@ var AlfaCodeCodeMirror = (() => {
       this.id = id2;
     }
     token(input, stack) {
-      let { parser: parser4 } = stack.p;
-      readToken(this.data, input, stack, this.id, parser4.data, parser4.tokenPrecTable);
+      let { parser: parser5 } = stack.p;
+      readToken(this.data, input, stack, this.id, parser5.data, parser5.tokenPrecTable);
     }
   };
   TokenGroup.prototype.contextual = TokenGroup.prototype.fallback = TokenGroup.prototype.extend = false;
@@ -24684,15 +24691,15 @@ var AlfaCodeCodeMirror = (() => {
     [`acceptToken`](#lr.InputStream.acceptToken) when it finds
     one.
     */
-    constructor(token, options = {}) {
-      this.token = token;
+    constructor(token2, options = {}) {
+      this.token = token2;
       this.contextual = !!options.contextual;
       this.fallback = !!options.fallback;
       this.extend = !!options.extend;
     }
   };
-  function readToken(data, input, stack, group, precTable, precOffset) {
-    let state = 0, groupMask = 1 << group, { dialect } = stack.p.parser;
+  function readToken(data, input, stack, group2, precTable, precOffset) {
+    let state = 0, groupMask = 1 << group2, { dialect } = stack.p.parser;
     scan: for (; ; ) {
       if ((groupMask & data[state]) == 0)
         break;
@@ -24705,7 +24712,7 @@ var AlfaCodeCodeMirror = (() => {
             break;
           }
         }
-      let next = input.next, low = 0, high = data[state + 2];
+      let next2 = input.next, low = 0, high = data[state + 2];
       if (input.next < 0 && high > low && data[accEnd + high * 3 - 3] == 65535) {
         state = data[accEnd + high * 3 - 1];
         continue scan;
@@ -24714,9 +24721,9 @@ var AlfaCodeCodeMirror = (() => {
         let mid = low + high >> 1;
         let index = accEnd + mid + (mid << 1);
         let from = data[index], to5 = data[index + 1] || 65536;
-        if (next < from)
+        if (next2 < from)
           high = mid;
-        else if (next >= to5)
+        else if (next2 >= to5)
           low = mid + 1;
         else {
           state = data[index + 2];
@@ -24728,14 +24735,14 @@ var AlfaCodeCodeMirror = (() => {
     }
   }
   function findOffset(data, start, term) {
-    for (let i2 = start, next; (next = data[i2]) != 65535; i2++)
-      if (next == term)
+    for (let i2 = start, next2; (next2 = data[i2]) != 65535; i2++)
+      if (next2 == term)
         return i2 - start;
     return -1;
   }
-  function overrides(token, prev, tableData, tableOffset) {
+  function overrides(token2, prev, tableData, tableOffset) {
     let iPrev = findOffset(tableData, tableOffset, prev);
-    return iPrev < 0 || findOffset(tableData, tableOffset, token) < iPrev;
+    return iPrev < 0 || findOffset(tableData, tableOffset, token2) < iPrev;
   }
   var verbose = typeof process != "undefined" && process.env && /\bparse\b/.test(process.env.LOG);
   var stackIDs = null;
@@ -24804,65 +24811,65 @@ var AlfaCodeCodeMirror = (() => {
       if (!this.fragment)
         return null;
       for (; ; ) {
-        let last2 = this.trees.length - 1;
-        if (last2 < 0) {
+        let last3 = this.trees.length - 1;
+        if (last3 < 0) {
           this.nextFragment();
           return null;
         }
         if (pos < this.safeFrom)
           return null;
-        let top2 = this.trees[last2], index = this.index[last2];
+        let top2 = this.trees[last3], index = this.index[last3];
         if (index == top2.children.length) {
           this.trees.pop();
           this.start.pop();
           this.index.pop();
           continue;
         }
-        let next = top2.children[index];
-        let start = this.start[last2] + top2.positions[index];
+        let next2 = top2.children[index];
+        let start = this.start[last3] + top2.positions[index];
         if (start > pos) {
           this.nextStart = start;
           return null;
         }
-        if (next instanceof Tree) {
-          let storeRepeat = start > this.lastRepeatPos && next.type.id >= this.minRepeat;
+        if (next2 instanceof Tree) {
+          let storeRepeat = start > this.lastRepeatPos && next2.type.id >= this.minRepeat;
           if (start == pos || storeRepeat) {
-            let end = start + next.length, lookahead;
-            if (start >= this.safeFrom && end <= this.safeTo && (!(lookahead = next.prop(NodeProp.lookAhead)) || end + lookahead < this.fragment.to)) {
+            let end = start + next2.length, lookahead;
+            if (start >= this.safeFrom && end <= this.safeTo && (!(lookahead = next2.prop(NodeProp.lookAhead)) || end + lookahead < this.fragment.to)) {
               if (storeRepeat) {
-                this.lastRepeat = next;
+                this.lastRepeat = next2;
                 this.lastRepeatPos = start;
               }
               if (start == pos)
-                return next;
+                return next2;
             }
           }
-          this.index[last2]++;
-          if (start + next.length >= Math.max(this.safeFrom, pos)) {
-            this.trees.push(next);
+          this.index[last3]++;
+          if (start + next2.length >= Math.max(this.safeFrom, pos)) {
+            this.trees.push(next2);
             this.start.push(start);
             this.index.push(0);
           }
         } else {
-          this.index[last2]++;
-          this.nextStart = start + next.length;
+          this.index[last3]++;
+          this.nextStart = start + next2.length;
         }
       }
     }
   };
   var TokenCache = class {
-    constructor(parser4, stream) {
+    constructor(parser5, stream) {
       this.stream = stream;
       this.tokens = [];
       this.mainToken = null;
       this.actions = [];
-      this.tokens = parser4.tokenizers.map((_3) => new CachedToken());
+      this.tokens = parser5.tokenizers.map((_3) => new CachedToken());
     }
     getActions(stack) {
       let actionIndex = 0;
       let main = null;
-      let { parser: parser4 } = stack.p, { tokenizers } = parser4;
-      let mask = parser4.stateSlot(
+      let { parser: parser5 } = stack.p, { tokenizers } = parser5;
+      let mask = parser5.stateSlot(
         stack.state,
         3
         /* ParseState.TokenizerMask */
@@ -24872,23 +24879,23 @@ var AlfaCodeCodeMirror = (() => {
       for (let i2 = 0; i2 < tokenizers.length; i2++) {
         if ((1 << i2 & mask) == 0)
           continue;
-        let tokenizer = tokenizers[i2], token = this.tokens[i2];
+        let tokenizer = tokenizers[i2], token2 = this.tokens[i2];
         if (main && !tokenizer.fallback)
           continue;
-        if (tokenizer.contextual || token.start != stack.pos || token.mask != mask || token.context != context) {
-          this.updateCachedToken(token, tokenizer, stack);
-          token.mask = mask;
-          token.context = context;
+        if (tokenizer.contextual || token2.start != stack.pos || token2.mask != mask || token2.context != context) {
+          this.updateCachedToken(token2, tokenizer, stack);
+          token2.mask = mask;
+          token2.context = context;
         }
-        if (token.lookAhead > token.end + 25)
-          lookAhead = Math.max(token.lookAhead, lookAhead);
-        if (token.value != 0) {
+        if (token2.lookAhead > token2.end + 25)
+          lookAhead = Math.max(token2.lookAhead, lookAhead);
+        if (token2.value != 0) {
           let startIndex = actionIndex;
-          if (token.extended > -1)
-            actionIndex = this.addActions(stack, token.extended, token.end, actionIndex);
-          actionIndex = this.addActions(stack, token.value, token.end, actionIndex);
+          if (token2.extended > -1)
+            actionIndex = this.addActions(stack, token2.extended, token2.end, actionIndex);
+          actionIndex = this.addActions(stack, token2.value, token2.end, actionIndex);
           if (!tokenizer.extend) {
-            main = token;
+            main = token2;
             if (actionIndex > startIndex)
               break;
           }
@@ -24916,40 +24923,40 @@ var AlfaCodeCodeMirror = (() => {
       main.value = pos == p4.stream.end ? p4.parser.eofTerm : 0;
       return main;
     }
-    updateCachedToken(token, tokenizer, stack) {
+    updateCachedToken(token2, tokenizer, stack) {
       let start = this.stream.clipPos(stack.pos);
-      tokenizer.token(this.stream.reset(start, token), stack);
-      if (token.value > -1) {
-        let { parser: parser4 } = stack.p;
-        for (let i2 = 0; i2 < parser4.specialized.length; i2++)
-          if (parser4.specialized[i2] == token.value) {
-            let result = parser4.specializers[i2](this.stream.read(token.start, token.end), stack);
+      tokenizer.token(this.stream.reset(start, token2), stack);
+      if (token2.value > -1) {
+        let { parser: parser5 } = stack.p;
+        for (let i2 = 0; i2 < parser5.specialized.length; i2++)
+          if (parser5.specialized[i2] == token2.value) {
+            let result = parser5.specializers[i2](this.stream.read(token2.start, token2.end), stack);
             if (result >= 0 && stack.p.parser.dialect.allows(result >> 1)) {
               if ((result & 1) == 0)
-                token.value = result >> 1;
+                token2.value = result >> 1;
               else
-                token.extended = result >> 1;
+                token2.extended = result >> 1;
               break;
             }
           }
       } else {
-        token.value = 0;
-        token.end = this.stream.clipPos(start + 1);
+        token2.value = 0;
+        token2.end = this.stream.clipPos(start + 1);
       }
     }
-    putAction(action, token, end, index) {
+    putAction(action, token2, end, index) {
       for (let i2 = 0; i2 < index; i2 += 3)
         if (this.actions[i2] == action)
           return index;
       this.actions[index++] = action;
-      this.actions[index++] = token;
+      this.actions[index++] = token2;
       this.actions[index++] = end;
       return index;
     }
-    addActions(stack, token, end, index) {
-      let { state } = stack, { parser: parser4 } = stack.p, { data } = parser4;
+    addActions(stack, token2, end, index) {
+      let { state } = stack, { parser: parser5 } = stack.p, { data } = parser5;
       for (let set = 0; set < 2; set++) {
-        for (let i2 = parser4.stateSlot(
+        for (let i2 = parser5.stateSlot(
           state,
           set ? 2 : 1
           /* ParseState.Actions */
@@ -24959,20 +24966,20 @@ var AlfaCodeCodeMirror = (() => {
               i2 = pair(data, i2 + 2);
             } else {
               if (index == 0 && data[i2 + 1] == 2)
-                index = this.putAction(pair(data, i2 + 2), token, end, index);
+                index = this.putAction(pair(data, i2 + 2), token2, end, index);
               break;
             }
           }
-          if (data[i2] == token)
-            index = this.putAction(pair(data, i2 + 1), token, end, index);
+          if (data[i2] == token2)
+            index = this.putAction(pair(data, i2 + 1), token2, end, index);
         }
       }
       return index;
     }
   };
   var Parse = class {
-    constructor(parser4, input, fragments, ranges) {
-      this.parser = parser4;
+    constructor(parser5, input, fragments, ranges) {
+      this.parser = parser5;
       this.input = input;
       this.ranges = ranges;
       this.recovering = 0;
@@ -24984,11 +24991,11 @@ var AlfaCodeCodeMirror = (() => {
       this.lastBigReductionSize = 0;
       this.bigReductionCount = 0;
       this.stream = new InputStream(input, ranges);
-      this.tokens = new TokenCache(parser4, this.stream);
-      this.topTerm = parser4.top[1];
+      this.tokens = new TokenCache(parser5, this.stream);
+      this.topTerm = parser5.top[1];
       let { from } = ranges[0];
-      this.stacks = [Stack.start(this, parser4.top[0], from)];
-      this.fragments = fragments.length && this.stream.end - from > parser4.bufferLength * 4 ? new FragmentCursor2(fragments, parser4.minRepeatTerm) : null;
+      this.stacks = [Stack.start(this, parser5.top[0], from)];
+      this.fragments = fragments.length && this.stream.end - from > parser5.bufferLength * 4 ? new FragmentCursor2(fragments, parser5.minRepeatTerm) : null;
     }
     get parsedPos() {
       return this.minStackPos;
@@ -25123,7 +25130,7 @@ var AlfaCodeCodeMirror = (() => {
     // given, stacks split off by ambiguous operations will be pushed to
     // `split`, or added to `stacks` if they move `pos` forward.
     advanceStack(stack, stacks, split) {
-      let start = stack.pos, { parser: parser4 } = this;
+      let start = stack.pos, { parser: parser5 } = this;
       let base2 = verbose ? this.stackID(stack) + " -> " : "";
       if (this.stoppedAt != null && start > this.stoppedAt)
         return stack.forceReduce() ? stack : null;
@@ -25131,11 +25138,11 @@ var AlfaCodeCodeMirror = (() => {
         let reused = stack.reducePos < start && stack.buffer.length && stack.buffer[stack.buffer.length - 2] <= stack.reducePos && this.fragments.lastRepeatPos == stack.reducePos && this.tryReuse(stack, stack.reducePos, this.fragments.lastRepeat, true) || this.tryReuse(stack, start, this.fragments.nodeAt(start), false);
         if (reused) {
           if (verbose)
-            console.log(base2 + this.stackID(stack) + ` (via reuse of ${parser4.getName(reused.type.id)})`);
+            console.log(base2 + this.stackID(stack) + ` (via reuse of ${parser5.getName(reused.type.id)})`);
           return true;
         }
       }
-      let defaultReduce = parser4.stateSlot(
+      let defaultReduce = parser5.stateSlot(
         stack.state,
         4
         /* ParseState.DefaultReduce */
@@ -25143,7 +25150,7 @@ var AlfaCodeCodeMirror = (() => {
       if (defaultReduce > 0) {
         stack.reduce(defaultReduce);
         if (verbose)
-          console.log(base2 + this.stackID(stack) + ` (via always-reduce ${parser4.getName(
+          console.log(base2 + this.stackID(stack) + ` (via always-reduce ${parser5.getName(
             defaultReduce & 65535
             /* Action.ValueMask */
           )})`);
@@ -25156,16 +25163,16 @@ var AlfaCodeCodeMirror = (() => {
       let actions = this.tokens.getActions(stack);
       for (let i2 = 0; i2 < actions.length; ) {
         let action = actions[i2++], term = actions[i2++], end = actions[i2++];
-        let last2 = i2 == actions.length || !split;
-        let localStack = last2 ? stack : stack.split();
+        let last3 = i2 == actions.length || !split;
+        let localStack = last3 ? stack : stack.split();
         let main = this.tokens.mainToken;
         localStack.apply(action, term, main ? main.start : localStack.pos, end);
         if (verbose)
-          console.log(base2 + this.stackID(localStack) + ` (via ${(action & 65536) == 0 ? "shift" : `reduce of ${parser4.getName(
+          console.log(base2 + this.stackID(localStack) + ` (via ${(action & 65536) == 0 ? "shift" : `reduce of ${parser5.getName(
             action & 65535
             /* Action.ValueMask */
-          )}`} for ${parser4.getName(term)} @ ${start}${localStack == stack ? "" : ", split"})`);
-        if (last2)
+          )}`} for ${parser5.getName(term)} @ ${start}${localStack == stack ? "" : ", split"})`);
+        if (last3)
           return true;
         else if (localStack.pos > start)
           stacks.push(localStack);
@@ -25191,7 +25198,7 @@ var AlfaCodeCodeMirror = (() => {
     runRecovery(stacks, tokens, newStacks) {
       let finished = null, restarted = false;
       for (let i2 = 0; i2 < stacks.length; i2++) {
-        let stack = stacks[i2], token = tokens[i2 << 1], tokenEnd = tokens[(i2 << 1) + 1];
+        let stack = stacks[i2], token2 = tokens[i2 << 1], tokenEnd = tokens[(i2 << 1) + 1];
         let base2 = verbose ? this.stackID(stack) + " -> " : "";
         if (stack.deadEnd) {
           if (restarted)
@@ -25214,7 +25221,7 @@ var AlfaCodeCodeMirror = (() => {
           if (verbose)
             forceBase = this.stackID(force) + " -> ";
         }
-        for (let insert2 of stack.recoverByInsert(token)) {
+        for (let insert2 of stack.recoverByInsert(token2)) {
           if (verbose)
             console.log(base2 + this.stackID(insert2) + " (via recover-insert)");
           this.advanceFully(insert2, newStacks);
@@ -25222,11 +25229,11 @@ var AlfaCodeCodeMirror = (() => {
         if (this.stream.end > stack.pos) {
           if (tokenEnd == stack.pos) {
             tokenEnd++;
-            token = 0;
+            token2 = 0;
           }
-          stack.recoverByDelete(token, tokenEnd);
+          stack.recoverByDelete(token2, tokenEnd);
           if (verbose)
-            console.log(base2 + this.stackID(stack) + ` (via recover-delete ${this.parser.getName(token)})`);
+            console.log(base2 + this.stackID(stack) + ` (via recover-delete ${this.parser.getName(token2)})`);
           pushStackDedup(stack, newStacks);
         } else if (!finished || finished.score < force.score) {
           finished = force;
@@ -25323,12 +25330,12 @@ var AlfaCodeCodeMirror = (() => {
           if (typeof prop == "string")
             prop = NodeProp[prop];
           for (let i2 = 1; i2 < propSpec.length; ) {
-            let next = propSpec[i2++];
-            if (next >= 0) {
-              setProp(next, prop, propSpec[i2++]);
+            let next2 = propSpec[i2++];
+            if (next2 >= 0) {
+              setProp(next2, prop, propSpec[i2++]);
             } else {
-              let value = propSpec[i2 + -next];
-              for (let j6 = -next; j6 > 0; j6--)
+              let value = propSpec[i2 + -next2];
+              for (let j6 = -next2; j6 > 0; j6--)
                 setProp(propSpec[i2++], prop, value);
               i2++;
             }
@@ -25381,14 +25388,14 @@ var AlfaCodeCodeMirror = (() => {
       if (term >= table[0])
         return -1;
       for (let pos = table[term + 1]; ; ) {
-        let groupTag = table[pos++], last2 = groupTag & 1;
+        let groupTag = table[pos++], last3 = groupTag & 1;
         let target = table[pos++];
-        if (last2 && loose)
+        if (last3 && loose)
           return target;
         for (let end = pos + (groupTag >> 1); pos < end; pos++)
           if (table[pos] == state)
             return target;
-        if (last2)
+        if (last3)
           return -1;
       }
     }
@@ -25402,16 +25409,16 @@ var AlfaCodeCodeMirror = (() => {
           state,
           set ? 2 : 1
           /* ParseState.Actions */
-        ), next; ; i2 += 3) {
-          if ((next = data[i2]) == 65535) {
+        ), next2; ; i2 += 3) {
+          if ((next2 = data[i2]) == 65535) {
             if (data[i2 + 1] == 1)
-              next = data[i2 = pair(data, i2 + 2)];
+              next2 = data[i2 = pair(data, i2 + 2)];
             else if (data[i2 + 1] == 2)
               return pair(data, i2 + 2);
             else
               break;
           }
-          if (next == terminal || next == 0)
+          if (next2 == terminal || next2 == 0)
             return pair(data, i2 + 1);
         }
       }
@@ -25494,25 +25501,25 @@ var AlfaCodeCodeMirror = (() => {
     given settings modified. Settings not provided in `config` are
     kept from the original parser.
     */
-    configure(config2) {
+    configure(config3) {
       let copy = Object.assign(Object.create(_LRParser.prototype), this);
-      if (config2.props)
-        copy.nodeSet = this.nodeSet.extend(...config2.props);
-      if (config2.top) {
-        let info = this.topRules[config2.top];
+      if (config3.props)
+        copy.nodeSet = this.nodeSet.extend(...config3.props);
+      if (config3.top) {
+        let info = this.topRules[config3.top];
         if (!info)
-          throw new RangeError(`Invalid top rule name ${config2.top}`);
+          throw new RangeError(`Invalid top rule name ${config3.top}`);
         copy.top = info;
       }
-      if (config2.tokenizers)
+      if (config3.tokenizers)
         copy.tokenizers = this.tokenizers.map((t2) => {
-          let found = config2.tokenizers.find((r) => r.from == t2);
+          let found = config3.tokenizers.find((r) => r.from == t2);
           return found ? found.to : t2;
         });
-      if (config2.specializers) {
+      if (config3.specializers) {
         copy.specializers = this.specializers.slice();
         copy.specializerSpecs = this.specializerSpecs.map((s, i2) => {
-          let found = config2.specializers.find((r) => r.from == s.external);
+          let found = config3.specializers.find((r) => r.from == s.external);
           if (!found)
             return s;
           let spec = Object.assign(Object.assign({}, s), { external: found.to });
@@ -25520,16 +25527,16 @@ var AlfaCodeCodeMirror = (() => {
           return spec;
         });
       }
-      if (config2.contextTracker)
-        copy.context = config2.contextTracker;
-      if (config2.dialect)
-        copy.dialect = this.parseDialect(config2.dialect);
-      if (config2.strict != null)
-        copy.strict = config2.strict;
-      if (config2.wrap)
-        copy.wrappers = copy.wrappers.concat(config2.wrap);
-      if (config2.bufferLength != null)
-        copy.bufferLength = config2.bufferLength;
+      if (config3.contextTracker)
+        copy.context = config3.contextTracker;
+      if (config3.dialect)
+        copy.dialect = this.parseDialect(config3.dialect);
+      if (config3.strict != null)
+        copy.strict = config3.strict;
+      if (config3.wrap)
+        copy.wrappers = copy.wrappers.concat(config3.wrap);
+      if (config3.bufferLength != null)
+        copy.bufferLength = config3.bufferLength;
       return copy;
     }
     /**
@@ -25748,15 +25755,15 @@ var AlfaCodeCodeMirror = (() => {
   function tagNameAfter(input, offset) {
     let pos = input.pos + offset, id2 = getInputID(input);
     if (cachedPos == pos && cachedInput == id2) return cachedName;
-    let next = input.peek(offset), name2 = "";
+    let next2 = input.peek(offset), name2 = "";
     for (; ; ) {
-      if (!nameChar(next)) break;
-      name2 += String.fromCharCode(next);
-      next = input.peek(++offset);
+      if (!nameChar(next2)) break;
+      name2 += String.fromCharCode(next2);
+      next2 = input.peek(++offset);
     }
     cachedInput = id2;
     cachedPos = pos;
-    return cachedName = name2 ? name2.toLowerCase() : next == question || next == bang ? void 0 : null;
+    return cachedName = name2 ? name2.toLowerCase() : next2 == question || next2 == bang ? void 0 : null;
   }
   var lessThan = 60;
   var greaterThan = 62;
@@ -25940,9 +25947,9 @@ var AlfaCodeCodeMirror = (() => {
       if (id2 == StyleText) return maybeNest(node, input, style);
       if (id2 == TextareaText) return maybeNest(node, input, textarea);
       if (id2 == Element && other.length) {
-        let n = node.node, open = n.firstChild, tagName = open && findTagName(open, input), attrs2;
-        if (tagName) for (let tag of other) {
-          if (tag.tag == tagName && (!tag.attrs || tag.attrs(attrs2 || (attrs2 = getAttrs2(open, input))))) {
+        let n = node.node, open = n.firstChild, tagName2 = open && findTagName(open, input), attrs2;
+        if (tagName2) for (let tag of other) {
+          if (tag.tag == tagName2 && (!tag.attrs || tag.attrs(attrs2 || (attrs2 = getAttrs2(open, input))))) {
             let close = n.lastChild;
             let to5 = close.type.id == CloseTag ? close.from : n.to;
             if (to5 > open.to)
@@ -25959,7 +25966,7 @@ var AlfaCodeCodeMirror = (() => {
             let value = n.lastChild;
             if (value.type.id == AttributeValue) {
               let from = value.from + 1;
-              let last2 = value.lastChild, to5 = value.to - (last2 && last2.isError ? 0 : 1);
+              let last3 = value.lastChild, to5 = value.to - (last3 && last3.isError ? 0 : 1);
               if (to5 > from) return { parser: attr.parser, overlay: [{ from, to: to5 }], bracketed: true };
             } else if (value.type.id == UnquotedAttributeValue) {
               return { parser: attr.parser, overlay: [{ from: value.from, to: value.to }] };
@@ -26031,12 +26038,12 @@ var AlfaCodeCodeMirror = (() => {
   }
   var identifierTokens = (id2, varName, callee2) => (input, stack) => {
     for (let inside = false, dashes = 0, i2 = 0; ; i2++) {
-      let { next } = input;
-      if (isAlpha(next) || next == dash2 || next == underscore || inside && isDigit(next)) {
-        if (!inside && (next != dash2 || i2 > 0)) inside = true;
-        if (dashes === i2 && next == dash2) dashes++;
+      let { next: next2 } = input;
+      if (isAlpha(next2) || next2 == dash2 || next2 == underscore || inside && isDigit(next2)) {
+        if (!inside && (next2 != dash2 || i2 > 0)) inside = true;
+        if (dashes === i2 && next2 == dash2) dashes++;
         input.advance();
-      } else if (next == backslash && input.peek(1) != newline) {
+      } else if (next2 == backslash && input.peek(1) != newline) {
         input.advance();
         if (isHex(input.next)) {
           do {
@@ -26049,7 +26056,7 @@ var AlfaCodeCodeMirror = (() => {
         inside = true;
       } else {
         if (inside) input.acceptToken(
-          dashes >= 2 && stack.canShift(VariableName) ? varName : next == parenL ? callee2 : id2
+          dashes >= 2 && stack.canShift(VariableName) ? varName : next2 == parenL ? callee2 : id2
         );
         break;
       }
@@ -26065,19 +26072,19 @@ var AlfaCodeCodeMirror = (() => {
   );
   var descendant = new ExternalTokenizer((input) => {
     if (space.includes(input.peek(-1))) {
-      let { next } = input;
-      if (isAlpha(next) || next == underscore || next == hash || next == period || next == asterisk || next == bracketL || next == colon && isAlpha(input.peek(1)) || next == dash2 || next == ampersand)
+      let { next: next2 } = input;
+      if (isAlpha(next2) || next2 == underscore || next2 == hash || next2 == period || next2 == asterisk || next2 == bracketL || next2 == colon && isAlpha(input.peek(1)) || next2 == dash2 || next2 == ampersand)
         input.acceptToken(descendantOp);
     }
   });
   var unitToken = new ExternalTokenizer((input) => {
     if (!space.includes(input.peek(-1))) {
-      let { next } = input;
-      if (next == percent) {
+      let { next: next2 } = input;
+      if (next2 == percent) {
         input.advance();
         input.acceptToken(Unit);
       }
-      if (isAlpha(next)) {
+      if (isAlpha(next2)) {
         do {
           input.advance();
         } while (isAlpha(input.next) || isDigit(input.next));
@@ -26900,7 +26907,7 @@ var AlfaCodeCodeMirror = (() => {
     "@starting-style",
     "@supports",
     "@view-transition"
-  ].map((label) => ({ type: "keyword", label }));
+  ].map((label2) => ({ type: "keyword", label: label2 }));
   var identifier2 = /^(\w[\w-]*|-\w[\w-]*|)$/;
   var variable = /^-(-[\w-]*)?$/;
   function isVarArg(node, doc2) {
@@ -27071,30 +27078,30 @@ var AlfaCodeCodeMirror = (() => {
     strict: false
   });
   var insertSemicolon = new ExternalTokenizer((input, stack) => {
-    let { next } = input;
-    if (next == braceR || next == -1 || stack.context)
+    let { next: next2 } = input;
+    if (next2 == braceR || next2 == -1 || stack.context)
       input.acceptToken(insertSemi);
   }, { contextual: true, fallback: true });
   var noSemicolon = new ExternalTokenizer((input, stack) => {
-    let { next } = input, after;
-    if (space2.indexOf(next) > -1) return;
-    if (next == slash2 && ((after = input.peek(1)) == slash2 || after == star)) return;
-    if (next != braceR && next != semicolon && next != -1 && !stack.context)
+    let { next: next2 } = input, after;
+    if (space2.indexOf(next2) > -1) return;
+    if (next2 == slash2 && ((after = input.peek(1)) == slash2 || after == star)) return;
+    if (next2 != braceR && next2 != semicolon && next2 != -1 && !stack.context)
       input.acceptToken(noSemi);
   }, { contextual: true });
   var noSemicolonType = new ExternalTokenizer((input, stack) => {
     if (input.next == bracketL2 && !stack.context) input.acceptToken(noSemiType);
   }, { contextual: true });
   var operatorToken = new ExternalTokenizer((input, stack) => {
-    let { next } = input;
-    if (next == plus || next == minus) {
+    let { next: next2 } = input;
+    if (next2 == plus || next2 == minus) {
       input.advance();
-      if (next == input.next) {
+      if (next2 == input.next) {
         input.advance();
         let mayPostfix = !stack.context && stack.canShift(incdec);
         input.acceptToken(mayPostfix ? incdec : incdecPrefix);
       }
-    } else if (next == question2 && input.peek(1) == dot) {
+    } else if (next2 == question2 && input.peek(1) == dot) {
       input.advance();
       input.advance();
       if (input.next < 48 || input.next > 57)
@@ -27472,9 +27479,9 @@ var AlfaCodeCodeMirror = (() => {
   var kwCompletion = (name2) => ({ label: name2, type: "keyword" });
   var keywords = /* @__PURE__ */ "break case const continue default delete export extends false finally in instanceof let new return static super switch this throw true typeof var yield".split(" ").map(kwCompletion);
   var typescriptKeywords = /* @__PURE__ */ keywords.concat(/* @__PURE__ */ ["declare", "implements", "private", "protected", "public"].map(kwCompletion));
-  function javascript(config2 = {}) {
-    let lang = config2.jsx ? config2.typescript ? tsxLanguage : jsxLanguage : config2.typescript ? typescriptLanguage : javascriptLanguage;
-    let completions = config2.typescript ? typescriptSnippets.concat(typescriptKeywords) : snippets.concat(keywords);
+  function javascript(config3 = {}) {
+    let lang = config3.jsx ? config3.typescript ? tsxLanguage : jsxLanguage : config3.typescript ? typescriptLanguage : javascriptLanguage;
+    let completions = config3.typescript ? typescriptSnippets.concat(typescriptKeywords) : snippets.concat(keywords);
     return new LanguageSupport(lang, [
       javascriptLanguage.data.of({
         autocomplete: ifNotIn(dontComplete, completeFromList(completions))
@@ -27482,7 +27489,7 @@ var AlfaCodeCodeMirror = (() => {
       javascriptLanguage.data.of({
         autocomplete: localCompletionSource
       }),
-      config2.jsx ? autoCloseTags : []
+      config3.jsx ? autoCloseTags : []
     ]);
   }
   function findOpenTag(node) {
@@ -27502,8 +27509,8 @@ var AlfaCodeCodeMirror = (() => {
     return "";
   }
   var android2 = typeof navigator == "object" && /* @__PURE__ */ /Android\b/.test(navigator.userAgent);
-  var autoCloseTags = /* @__PURE__ */ EditorView.inputHandler.of((view, from, to5, text, defaultInsert) => {
-    if ((android2 ? view.composing : view.compositionStarted) || view.state.readOnly || from != to5 || text != ">" && text != "/" || !javascriptLanguage.isActiveAt(view.state, from, -1))
+  var autoCloseTags = /* @__PURE__ */ EditorView.inputHandler.of((view, from, to5, text2, defaultInsert) => {
+    if ((android2 ? view.composing : view.compositionStarted) || view.state.readOnly || from != to5 || text2 != ">" && text2 != "/" || !javascriptLanguage.isActiveAt(view.state, from, -1))
       return false;
     let base2 = defaultInsert(), { state } = base2;
     let closeTags = state.changeByRange((range) => {
@@ -27511,16 +27518,16 @@ var AlfaCodeCodeMirror = (() => {
       let { head } = range, around = syntaxTree(state).resolveInner(head - 1, -1), name2;
       if (around.name == "JSXStartTag")
         around = around.parent;
-      if (state.doc.sliceString(head - 1, head) != text || around.name == "JSXAttributeValue" && around.to > head) ;
-      else if (text == ">" && around.name == "JSXFragmentTag") {
+      if (state.doc.sliceString(head - 1, head) != text2 || around.name == "JSXAttributeValue" && around.to > head) ;
+      else if (text2 == ">" && around.name == "JSXFragmentTag") {
         return { range, changes: { from: head, insert: `</>` } };
-      } else if (text == "/" && around.name == "JSXStartCloseTag") {
+      } else if (text2 == "/" && around.name == "JSXStartCloseTag") {
         let empty2 = around.parent, base3 = empty2.parent;
         if (base3 && empty2.from == head - 2 && ((name2 = elementName(state.doc, base3.firstChild, head)) || ((_a4 = base3.firstChild) === null || _a4 === void 0 ? void 0 : _a4.name) == "JSXFragmentTag")) {
           let insert2 = `${name2}>`;
           return { range: EditorSelection.cursor(head + insert2.length, -1), changes: { from: head, insert: insert2 } };
         }
-      } else if (text == ">") {
+      } else if (text2 == ">") {
         let openTag = findOpenTag(around);
         if (openTag && openTag.name == "JSXOpenTag" && !/^\/?>|^<\//.test(state.doc.sliceString(head, head + 2)) && (name2 = elementName(state.doc, openTag, head)))
           return { range, changes: { from: head, insert: `</${name2}>` } };
@@ -27999,11 +28006,11 @@ var AlfaCodeCodeMirror = (() => {
   function openTags(doc2, tree) {
     let open = [];
     for (let parent = findParentElement(tree); parent && !parent.type.isTop; parent = findParentElement(parent.parent)) {
-      let tagName = elementName2(doc2, parent);
-      if (tagName && parent.lastChild.name == "CloseTag")
+      let tagName2 = elementName2(doc2, parent);
+      if (tagName2 && parent.lastChild.name == "CloseTag")
         break;
-      if (tagName && open.indexOf(tagName) < 0 && (tree.name == "EndTag" || tree.from >= parent.firstChild.to))
-        open.push(tagName);
+      if (tagName2 && open.indexOf(tagName2) < 0 && (tree.name == "EndTag" || tree.from >= parent.firstChild.to))
+        open.push(tagName2);
     }
     return open;
   }
@@ -28014,7 +28021,7 @@ var AlfaCodeCodeMirror = (() => {
     return {
       from,
       to: to5,
-      options: allowedChildren(state.doc, parent, schema).map((tagName) => ({ label: tagName, type: "type" })).concat(openTags(state.doc, tree).map((tag, i2) => ({
+      options: allowedChildren(state.doc, parent, schema).map((tagName2) => ({ label: tagName2, type: "type" })).concat(openTags(state.doc, tree).map((tag, i2) => ({
         label: "/" + tag,
         apply: "/" + tag + end,
         type: "type",
@@ -28034,8 +28041,8 @@ var AlfaCodeCodeMirror = (() => {
   }
   function completeStartTag(state, schema, tree, pos) {
     let options = [], level = 0;
-    for (let tagName of allowedChildren(state.doc, tree, schema))
-      options.push({ label: "<" + tagName, type: "type" });
+    for (let tagName2 of allowedChildren(state.doc, tree, schema))
+      options.push({ label: "<" + tagName2, type: "type" });
     for (let open of openTags(state.doc, tree))
       options.push({ label: "</" + open + ">", type: "type", boost: 99 - level++ });
     return { from: pos, to: pos, options, validFor: /^<\/?[:\-\.\w\u00b7-\uffff]*$/ };
@@ -28047,46 +28054,46 @@ var AlfaCodeCodeMirror = (() => {
     return {
       from,
       to: to5,
-      options: names.map((attrName) => ({ label: attrName, type: "property" })),
+      options: names.map((attrName2) => ({ label: attrName2, type: "property" })),
       validFor: identifier3
     };
   }
   function completeAttrValue(state, schema, tree, from, to5) {
     var _a4;
     let nameNode = (_a4 = tree.parent) === null || _a4 === void 0 ? void 0 : _a4.getChild("AttributeName");
-    let options = [], token = void 0;
+    let options = [], token2 = void 0;
     if (nameNode) {
-      let attrName = state.sliceDoc(nameNode.from, nameNode.to);
-      let attrs = schema.globalAttrs[attrName];
+      let attrName2 = state.sliceDoc(nameNode.from, nameNode.to);
+      let attrs = schema.globalAttrs[attrName2];
       if (!attrs) {
         let elt = findParentElement(tree), info = elt ? schema.tags[elementName2(state.doc, elt)] : null;
-        attrs = (info === null || info === void 0 ? void 0 : info.attrs) && info.attrs[attrName];
+        attrs = (info === null || info === void 0 ? void 0 : info.attrs) && info.attrs[attrName2];
       }
       if (attrs) {
         let base2 = state.sliceDoc(from, to5).toLowerCase(), quoteStart = '"', quoteEnd = '"';
         if (/^['"]/.test(base2)) {
-          token = base2[0] == '"' ? /^[^"]*$/ : /^[^']*$/;
+          token2 = base2[0] == '"' ? /^[^"]*$/ : /^[^']*$/;
           quoteStart = "";
           quoteEnd = state.sliceDoc(to5, to5 + 1) == base2[0] ? "" : base2[0];
           base2 = base2.slice(1);
           from++;
         } else {
-          token = /^[^\s<>='"]*$/;
+          token2 = /^[^\s<>='"]*$/;
         }
         for (let value of attrs)
           options.push({ label: value, apply: quoteStart + value + quoteEnd, type: "constant" });
       }
     }
-    return { from, to: to5, options, validFor: token };
+    return { from, to: to5, options, validFor: token2 };
   }
   function htmlCompletionFor(schema, context) {
     let { state, pos } = context, tree = syntaxTree(state).resolveInner(pos, -1), around = tree.resolve(pos);
     for (let scan = pos, before; around == tree && (before = tree.childBefore(scan)); ) {
-      let last2 = before.lastChild;
-      if (!last2 || !last2.type.isError || last2.from < last2.to)
+      let last3 = before.lastChild;
+      if (!last3 || !last3.type.isError || last3.from < last3.to)
         break;
       around = tree = before;
-      scan = last2.from;
+      scan = last3.from;
     }
     if (tree.name == "TagName") {
       return tree.parent && /CloseTag$/.test(tree.parent.name) ? completeCloseTag(state, tree, tree.from, pos) : completeTag(state, schema, tree, tree.from, pos);
@@ -28104,8 +28111,8 @@ var AlfaCodeCodeMirror = (() => {
       return null;
     }
   }
-  function htmlCompletionSourceWith(config2) {
-    let { extraTags, extraGlobalAttributes: extraAttrs } = config2;
+  function htmlCompletionSourceWith(config3) {
+    let { extraTags, extraGlobalAttributes: extraAttrs } = config3;
     let schema = extraAttrs || extraTags ? new Schema(extraTags, extraAttrs) : Schema.default;
     return (context) => htmlCompletionFor(schema, context);
   }
@@ -28173,10 +28180,10 @@ var AlfaCodeCodeMirror = (() => {
               return context.continue();
             let endElt = null, close;
             for (let cur2 = context.node; ; ) {
-              let last2 = cur2.lastChild;
-              if (!last2 || last2.name != "Element" || last2.to != cur2.to)
+              let last3 = cur2.lastChild;
+              if (!last3 || last3.name != "Element" || last3.to != cur2.to)
                 break;
-              endElt = cur2 = last2;
+              endElt = cur2 = last3;
             }
             if (endElt && !((close = endElt.lastChild) && (close.name == "CloseTag" || close.name == "SelfClosingTag")))
               return context.lineIndent(endElt.from) + context.unit;
@@ -28185,10 +28192,10 @@ var AlfaCodeCodeMirror = (() => {
         }),
         /* @__PURE__ */ foldNodeProp.add({
           Element(node) {
-            let first = node.firstChild, last2 = node.lastChild;
+            let first = node.firstChild, last3 = node.lastChild;
             if (!first || first.name != "OpenTag")
               return null;
-            return { from: first.to, to: last2.name == "CloseTag" ? last2.from : node.to };
+            return { from: first.to, to: last3.name == "CloseTag" ? last3.from : node.to };
           }
         }),
         /* @__PURE__ */ bracketMatchingHandle.add({
@@ -28205,18 +28212,18 @@ var AlfaCodeCodeMirror = (() => {
   var htmlLanguage = /* @__PURE__ */ htmlPlain.configure({
     wrap: /* @__PURE__ */ configureNesting(defaultNesting, defaultAttrs)
   });
-  function html(config2 = {}) {
+  function html(config3 = {}) {
     let dialect = "", wrap;
-    if (config2.matchClosingTags === false)
+    if (config3.matchClosingTags === false)
       dialect = "noMatch";
-    if (config2.selfClosingTags === true)
+    if (config3.selfClosingTags === true)
       dialect = (dialect ? dialect + " " : "") + "selfClosing";
-    if (config2.nestedLanguages && config2.nestedLanguages.length || config2.nestedAttributes && config2.nestedAttributes.length)
-      wrap = configureNesting((config2.nestedLanguages || []).concat(defaultNesting), (config2.nestedAttributes || []).concat(defaultAttrs));
+    if (config3.nestedLanguages && config3.nestedLanguages.length || config3.nestedAttributes && config3.nestedAttributes.length)
+      wrap = configureNesting((config3.nestedLanguages || []).concat(defaultNesting), (config3.nestedAttributes || []).concat(defaultAttrs));
     let lang = wrap ? htmlPlain.configure({ wrap, dialect }) : dialect ? htmlLanguage.configure({ dialect }) : htmlLanguage;
     return new LanguageSupport(lang, [
-      htmlLanguage.data.of({ autocomplete: htmlCompletionSourceWith(config2) }),
-      config2.autoCloseTags !== false ? autoCloseTags2 : [],
+      htmlLanguage.data.of({ autocomplete: htmlCompletionSourceWith(config3) }),
+      config3.autoCloseTags !== false ? autoCloseTags2 : [],
       javascript().support,
       css().support
     ]);
@@ -28227,28 +28234,28 @@ var AlfaCodeCodeMirror = (() => {
     for (; ; ) {
       if (((_a4 = elt.lastChild) === null || _a4 === void 0 ? void 0 : _a4.name) != "CloseTag")
         return false;
-      let next = elt.parent;
-      if (!next || elementName2(doc2, next) != name2)
+      let next2 = elt.parent;
+      if (!next2 || elementName2(doc2, next2) != name2)
         return true;
-      elt = next;
+      elt = next2;
     }
   }
-  var autoCloseTags2 = /* @__PURE__ */ EditorView.inputHandler.of((view, from, to5, text, insertTransaction) => {
-    if (view.composing || view.state.readOnly || from != to5 || text != ">" && text != "/" || !htmlLanguage.isActiveAt(view.state, from, -1))
+  var autoCloseTags2 = /* @__PURE__ */ EditorView.inputHandler.of((view, from, to5, text2, insertTransaction) => {
+    if (view.composing || view.state.readOnly || from != to5 || text2 != ">" && text2 != "/" || !htmlLanguage.isActiveAt(view.state, from, -1))
       return false;
     let base2 = insertTransaction(), { state } = base2;
     let closeTags = state.changeByRange((range) => {
       var _a4;
-      let didType = state.doc.sliceString(range.from - 1, range.to) == text;
+      let didType = state.doc.sliceString(range.from - 1, range.to) == text2;
       let { head } = range, after = syntaxTree(state).resolveInner(head, -1), name2;
-      if (didType && text == ">" && after.name == "EndTag") {
+      if (didType && text2 == ">" && after.name == "EndTag") {
         let tag = after.parent;
         if ((name2 = elementName2(state.doc, tag.parent, head)) && !selfClosers2.has(name2) && !isClosed(state.doc, tag.parent, name2)) {
           let to6 = head + (state.doc.sliceString(head, head + 1) === ">" ? 1 : 0);
           let insert2 = `</${name2}>`;
           return { range, changes: { from: head, to: to6, insert: insert2 } };
         }
-      } else if (didType && text == "/" && after.name == "IncompleteCloseTag") {
+      } else if (didType && text2 == "/" && after.name == "IncompleteCloseTag") {
         let tag = after.parent;
         if (after.from == head - 2 && ((_a4 = tag.lastChild) === null || _a4 === void 0 ? void 0 : _a4.name) != "CloseTag" && (name2 = elementName2(state.doc, tag, head)) && !selfClosers2.has(name2)) {
           let to6 = head + (state.doc.sliceString(head, head + 1) === ">" ? 1 : 0);
@@ -28425,7 +28432,7 @@ var AlfaCodeCodeMirror = (() => {
   };
   function collectParserDiagnostics(tree, documentLength, language2) {
     if (!tree || !Number.isInteger(documentLength) || documentLength <= 0) return [];
-    const label = languageNames[language2] || String(language2 || "Code");
+    const label2 = languageNames[language2] || String(language2 || "Code");
     const diagnostics = [];
     const seen = /* @__PURE__ */ new Set();
     tree.iterate({
@@ -28449,7 +28456,7 @@ var AlfaCodeCodeMirror = (() => {
           to: to5,
           severity: "error",
           source: "AlfaCode syntax parser",
-          message: label + " syntax error reported by the language parser."
+          message: label2 + " syntax error reported by the language parser."
         });
       }
     });
@@ -28488,20 +28495,20 @@ var AlfaCodeCodeMirror = (() => {
       message
     });
   }
-  function hasUnescapedQuote(value, quote) {
-    let escaped = false;
+  function hasUnescapedQuote(value, quote2) {
+    let escaped2 = false;
     for (const character of value) {
-      if (escaped) {
-        escaped = false;
+      if (escaped2) {
+        escaped2 = false;
       } else if (character === "\\") {
-        escaped = true;
-      } else if (character === quote) {
+        escaped2 = true;
+      } else if (character === quote2) {
         return true;
       }
     }
     return false;
   }
-  function quoteWarning(node, source, document2, label) {
+  function quoteWarning(node, source, document2, label2) {
     const raw = document2.slice(node.from, node.to);
     if (!raw.startsWith("'") || !raw.endsWith("'")) return null;
     const content2 = raw.slice(1, -1);
@@ -28510,7 +28517,7 @@ var AlfaCodeCodeMirror = (() => {
       from: node.from,
       to: Math.min(node.to, node.from + 1),
       source,
-      message: label + " uses single quotes; use double quotes for consistency."
+      message: label2 + " uses single quotes; use double quotes for consistency."
     };
   }
   function collectJavaScriptWarnings(tree, document2, result) {
@@ -28590,27 +28597,27 @@ var AlfaCodeCodeMirror = (() => {
       if (node.name !== "Declaration") return;
       const rule = [...ancestors].reverse().find((parent) => parent.name === "RuleSet");
       if (!rule) return;
-      const property = node.firstChild;
-      if (!property || property.name !== "PropertyName" && property.name !== "VariableName") return;
-      const name2 = document2.slice(property.from, property.to).toLowerCase();
+      const property2 = node.firstChild;
+      if (!property2 || property2.name !== "PropertyName" && property2.name !== "VariableName") return;
+      const name2 = document2.slice(property2.from, property2.to).toLowerCase();
       if (!declarationsByRule.has(rule)) declarationsByRule.set(rule, /* @__PURE__ */ new Map());
       const properties2 = declarationsByRule.get(rule);
       if (properties2.has(name2)) {
         addWarning(
           result,
           source,
-          property.from,
-          property.to,
+          property2.from,
+          property2.to,
           "Duplicate CSS property '" + name2 + "' in this rule.",
           document2.length
         );
       } else {
-        properties2.set(name2, property);
+        properties2.set(name2, property2);
       }
-      const next = skipCSSWhitespaceAndComments(document2, node.to);
+      const next2 = skipCSSWhitespaceAndComments(document2, node.to);
       const rawDeclaration = document2.slice(node.from, node.to).trimEnd();
       const terminated = rawDeclaration.endsWith(";") || rawDeclaration.endsWith("}") && rawDeclaration.slice(0, -1).trimEnd().endsWith(";");
-      if (!terminated && (next < document2.length && document2[next] === "}" || rawDeclaration.endsWith("}"))) {
+      if (!terminated && (next2 < document2.length && document2[next2] === "}" || rawDeclaration.endsWith("}"))) {
         addWarning(
           result,
           source,
@@ -35801,7 +35808,7 @@ If '${e}' is a directive input, make sure the directive is imported by the curre
   });
   var ua2 = x2((jb, aa4) => {
     "use strict";
-    var Xf3 = sr3(), Zf3 = Ye3(), ep3 = xt3(), tp3 = ze3(), rp3 = Rs2(), sp2 = He3(), np3 = nr3();
+    var Xf3 = sr3(), Zf3 = Ye3(), ep3 = xt3(), tp3 = ze3(), rp3 = Rs2(), sp3 = He3(), np3 = nr3();
     function oa4(t2, e) {
       return t2.inputs ? t2.inputs.map((s) => {
         let r = { ...s, __proto__: tp3.prototype };
@@ -35815,7 +35822,7 @@ If '${e}' is a directive input, make sure the directive is imported by the curre
         r.source = o, i2 != null && (r.source.input = e[i2]);
       }
       let n;
-      if (r.type === "root") n = new sp2(r);
+      if (r.type === "root") n = new sp3(r);
       else if (r.type === "decl") n = new ep3(r);
       else if (r.type === "rule") n = new np3(r);
       else if (r.type === "comment") n = new Zf3(r);
@@ -52592,13 +52599,13 @@ $1 $2
     if (typeof source !== "string") {
       throw new TypeError("Document source must be a string.");
     }
-    const parser4 = PARSERS[language2];
-    if (!parser4) {
+    const parser5 = PARSERS[language2];
+    if (!parser5) {
       throw new TypeError("Unsupported document language: " + language2);
     }
     if (!source.trim()) return source;
     const formatted = await ku(source, {
-      parser: parser4,
+      parser: parser5,
       plugins: PLUGINS,
       tabWidth: 2,
       useTabs: false,
@@ -52857,21 +52864,21 @@ $1 $2
       "groupEnd",
       "time",
       "timeEnd"
-    ].map((label) => ({ label, detail: "Console method", type: "function" })),
+    ].map((label2) => ({ label: label2, detail: "Console method", type: "function" })),
     localStorage: [
       "getItem",
       "setItem",
       "removeItem",
       "clear",
       "key"
-    ].map((label) => ({ label, detail: "Web Storage method", type: "function" })),
+    ].map((label2) => ({ label: label2, detail: "Web Storage method", type: "function" })),
     sessionStorage: [
       "getItem",
       "setItem",
       "removeItem",
       "clear",
       "key"
-    ].map((label) => ({ label, detail: "Web Storage method", type: "function" })),
+    ].map((label2) => ({ label: label2, detail: "Web Storage method", type: "function" })),
     location: [
       "href",
       "pathname",
@@ -52880,7 +52887,7 @@ $1 $2
       "assign",
       "replace",
       "reload"
-    ].map((label) => ({ label, detail: "Location property or method", type: "property" })),
+    ].map((label2) => ({ label: label2, detail: "Location property or method", type: "property" })),
     history: [
       "back",
       "forward",
@@ -52889,13 +52896,13 @@ $1 $2
       "replaceState",
       "state",
       "length"
-    ].map((label) => ({ label, detail: "History API member", type: "function" })),
+    ].map((label2) => ({ label: label2, detail: "History API member", type: "function" })),
     performance: [
       "now",
       "mark",
       "measure",
       "getEntriesByType"
-    ].map((label) => ({ label, detail: "Performance API method", type: "function" }))
+    ].map((label2) => ({ label: label2, detail: "Performance API method", type: "function" }))
   });
   function browserApiCompletionSource(context) {
     if (context.tokenBefore(["String", "BlockComment", "LineComment"])) return null;
@@ -52922,6 +52929,6112 @@ $1 $2
   var javascriptCompletionExtension = javascriptLanguage.data.of({
     autocomplete: javascriptCompletionSource
   });
+
+  // node_modules/@emmetio/codemirror6-plugin/dist/plugin.js
+  var __defProp2 = Object.defineProperty;
+  var __defProps = Object.defineProperties;
+  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+  var __hasOwnProp2 = Object.prototype.hasOwnProperty;
+  var __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp2(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __spreadValues = (a2, b5) => {
+    for (var prop in b5 || (b5 = {}))
+      if (__hasOwnProp2.call(b5, prop))
+        __defNormalProp(a2, prop, b5[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b5)) {
+        if (__propIsEnum.call(b5, prop))
+          __defNormalProp(a2, prop, b5[prop]);
+      }
+    return a2;
+  };
+  var __spreadProps = (a2, b5) => __defProps(a2, __getOwnPropDescs(b5));
+  var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+  function isNumber$1$1(code22) {
+    return code22 > 47 && code22 < 58;
+  }
+  function isAlpha$1(code22, from, to5) {
+    from = from || 65;
+    to5 = to5 || 90;
+    code22 &= ~32;
+    return code22 >= from && code22 <= to5;
+  }
+  function isAlphaNumericWord(code22) {
+    return isNumber$1$1(code22) || isAlphaWord(code22);
+  }
+  function isAlphaWord(code22) {
+    return code22 === 95 || isAlpha$1(code22);
+  }
+  function isUmlaut(code22) {
+    return code22 === 196 || code22 == 214 || code22 === 220 || code22 === 228 || code22 === 246 || code22 === 252;
+  }
+  function isWhiteSpace$3(code22) {
+    return code22 === 32 || code22 === 9 || code22 === 160;
+  }
+  function isSpace$2(code22) {
+    return isWhiteSpace$3(code22) || code22 === 10 || code22 === 13;
+  }
+  function isQuote$2(code22) {
+    return code22 === 39 || code22 === 34;
+  }
+  var Scanner$1 = class Scanner {
+    constructor(str, start, end) {
+      if (end == null && typeof str === "string") {
+        end = str.length;
+      }
+      this.string = str;
+      this.pos = this.start = start || 0;
+      this.end = end || 0;
+    }
+    /**
+     * Returns true only if the stream is at the end of the file.
+     */
+    eof() {
+      return this.pos >= this.end;
+    }
+    /**
+     * Creates a new stream instance which is limited to given `start` and `end`
+     * range. E.g. its `eof()` method will look at `end` property, not actual
+     * stream end
+     */
+    limit(start, end) {
+      return new Scanner(this.string, start, end);
+    }
+    /**
+     * Returns the next character code in the stream without advancing it.
+     * Will return NaN at the end of the file.
+     */
+    peek() {
+      return this.string.charCodeAt(this.pos);
+    }
+    /**
+     * Returns the next character in the stream and advances it.
+     * Also returns <code>undefined</code> when no more characters are available.
+     */
+    next() {
+      if (this.pos < this.string.length) {
+        return this.string.charCodeAt(this.pos++);
+      }
+    }
+    /**
+     * `match` can be a character code or a function that takes a character code
+     * and returns a boolean. If the next character in the stream 'matches'
+     * the given argument, it is consumed and returned.
+     * Otherwise, `false` is returned.
+     */
+    eat(match) {
+      const ch = this.peek();
+      const ok = typeof match === "function" ? match(ch) : ch === match;
+      if (ok) {
+        this.next();
+      }
+      return ok;
+    }
+    /**
+     * Repeatedly calls <code>eat</code> with the given argument, until it
+     * fails. Returns <code>true</code> if any characters were eaten.
+     */
+    eatWhile(match) {
+      const start = this.pos;
+      while (!this.eof() && this.eat(match)) {
+      }
+      return this.pos !== start;
+    }
+    /**
+     * Backs up the stream n characters. Backing it up further than the
+     * start of the current token will cause things to break, so be careful.
+     */
+    backUp(n) {
+      this.pos -= n || 1;
+    }
+    /**
+     * Get the string between the start of the current token and the
+     * current stream position.
+     */
+    current() {
+      return this.substring(this.start, this.pos);
+    }
+    /**
+     * Returns substring for given range
+     */
+    substring(start, end) {
+      return this.string.slice(start, end);
+    }
+    /**
+     * Creates error object with current stream state
+     */
+    error(message, pos = this.pos) {
+      return new ScannerError$1(`${message} at ${pos + 1}`, pos, this.string);
+    }
+  };
+  var ScannerError$1 = class ScannerError extends Error {
+    constructor(message, pos, str) {
+      super(message);
+      this.pos = pos;
+      this.string = str;
+    }
+  };
+  function tokenScanner$1(tokens) {
+    return {
+      tokens,
+      start: 0,
+      pos: 0,
+      size: tokens.length
+    };
+  }
+  function peek$3(scanner) {
+    return scanner.tokens[scanner.pos];
+  }
+  function next(scanner) {
+    return scanner.tokens[scanner.pos++];
+  }
+  function slice(scanner, from = scanner.start, to5 = scanner.pos) {
+    return scanner.tokens.slice(from, to5);
+  }
+  function readable$1(scanner) {
+    return scanner.pos < scanner.size;
+  }
+  function consume$2(scanner, test) {
+    const token2 = peek$3(scanner);
+    if (token2 && test(token2)) {
+      scanner.pos++;
+      return true;
+    }
+    return false;
+  }
+  function error$1(scanner, message, token2 = peek$3(scanner)) {
+    if (token2 && token2.start != null) {
+      message += ` at ${token2.start}`;
+    }
+    const err = new Error(message);
+    err["pos"] = token2 && token2.start;
+    return err;
+  }
+  function abbreviation(abbr, options = {}) {
+    const scanner = tokenScanner$1(abbr);
+    const result = statements(scanner, options);
+    if (readable$1(scanner)) {
+      throw error$1(scanner, "Unexpected character");
+    }
+    return result;
+  }
+  function statements(scanner, options) {
+    const result = {
+      type: "TokenGroup",
+      elements: []
+    };
+    let ctx = result;
+    let node;
+    const stack = [];
+    while (readable$1(scanner)) {
+      if (node = element$2(scanner, options) || group(scanner, options)) {
+        ctx.elements.push(node);
+        if (consume$2(scanner, isChildOperator)) {
+          stack.push(ctx);
+          ctx = node;
+        } else if (consume$2(scanner, isSiblingOperator$1)) {
+          continue;
+        } else if (consume$2(scanner, isClimbOperator)) {
+          do {
+            if (stack.length) {
+              ctx = stack.pop();
+            }
+          } while (consume$2(scanner, isClimbOperator));
+        }
+      } else {
+        break;
+      }
+    }
+    return result;
+  }
+  function group(scanner, options) {
+    if (consume$2(scanner, isGroupStart)) {
+      const result = statements(scanner, options);
+      const token2 = next(scanner);
+      if (isBracket$2(token2, "group", false)) {
+        result.repeat = repeater$1(scanner);
+      }
+      return result;
+    }
+  }
+  function element$2(scanner, options) {
+    let attr;
+    const elem = {
+      type: "TokenElement",
+      name: void 0,
+      attributes: void 0,
+      value: void 0,
+      repeat: void 0,
+      selfClose: false,
+      elements: []
+    };
+    if (elementName3(scanner, options)) {
+      elem.name = slice(scanner);
+    }
+    while (readable$1(scanner)) {
+      scanner.start = scanner.pos;
+      if (!elem.repeat && !isEmpty(elem) && consume$2(scanner, isRepeater)) {
+        elem.repeat = scanner.tokens[scanner.pos - 1];
+      } else if (!elem.value && text(scanner)) {
+        elem.value = getText(scanner);
+      } else if (attr = shortAttribute(scanner, "id", options) || shortAttribute(scanner, "class", options) || attributeSet(scanner)) {
+        if (!elem.attributes) {
+          elem.attributes = Array.isArray(attr) ? attr.slice() : [attr];
+        } else {
+          elem.attributes = elem.attributes.concat(attr);
+        }
+      } else {
+        if (!isEmpty(elem) && consume$2(scanner, isCloseOperator)) {
+          elem.selfClose = true;
+          if (!elem.repeat && consume$2(scanner, isRepeater)) {
+            elem.repeat = scanner.tokens[scanner.pos - 1];
+          }
+        }
+        break;
+      }
+    }
+    return !isEmpty(elem) ? elem : void 0;
+  }
+  function attributeSet(scanner) {
+    if (consume$2(scanner, isAttributeSetStart)) {
+      const attributes = [];
+      let attr;
+      while (readable$1(scanner)) {
+        if (attr = attribute(scanner)) {
+          attributes.push(attr);
+        } else if (consume$2(scanner, isAttributeSetEnd)) {
+          break;
+        } else if (!consume$2(scanner, isWhiteSpace$2)) {
+          throw error$1(scanner, `Unexpected "${peek$3(scanner).type}" token`);
+        }
+      }
+      return attributes;
+    }
+  }
+  function shortAttribute(scanner, type, options) {
+    if (isOperator$1(peek$3(scanner), type)) {
+      scanner.pos++;
+      let count = 1;
+      while (isOperator$1(peek$3(scanner), type)) {
+        scanner.pos++;
+        count++;
+      }
+      const attr = {
+        name: [createLiteral$1(type)]
+      };
+      if (count > 1) {
+        attr.multiple = true;
+      }
+      if (options.jsx && text(scanner)) {
+        attr.value = getText(scanner);
+        attr.expression = true;
+      } else {
+        attr.value = literal$1$1(scanner) ? slice(scanner) : void 0;
+      }
+      return attr;
+    }
+  }
+  function attribute(scanner) {
+    if (quoted(scanner)) {
+      return {
+        value: slice(scanner)
+      };
+    }
+    if (literal$1$1(scanner, true)) {
+      const name2 = slice(scanner);
+      let value;
+      if (consume$2(scanner, isEquals)) {
+        if (quoted(scanner) || literal$1$1(scanner, true)) {
+          value = slice(scanner);
+        }
+      }
+      return { name: name2, value };
+    }
+  }
+  function repeater$1(scanner) {
+    return isRepeater(peek$3(scanner)) ? scanner.tokens[scanner.pos++] : void 0;
+  }
+  function quoted(scanner) {
+    const start = scanner.pos;
+    const quote2 = peek$3(scanner);
+    if (isQuote$1(quote2)) {
+      scanner.pos++;
+      while (readable$1(scanner)) {
+        if (isQuote$1(next(scanner), quote2.single)) {
+          scanner.start = start;
+          return true;
+        }
+      }
+      throw error$1(scanner, "Unclosed quote", quote2);
+    }
+    return false;
+  }
+  function literal$1$1(scanner, allowBrackets) {
+    const start = scanner.pos;
+    const brackets = {
+      attribute: 0,
+      expression: 0,
+      group: 0
+    };
+    while (readable$1(scanner)) {
+      const token2 = peek$3(scanner);
+      if (brackets.expression) {
+        if (isBracket$2(token2, "expression")) {
+          brackets[token2.context] += token2.open ? 1 : -1;
+        }
+      } else if (isQuote$1(token2) || isOperator$1(token2) || isWhiteSpace$2(token2) || isRepeater(token2)) {
+        break;
+      } else if (isBracket$2(token2)) {
+        if (!allowBrackets) {
+          break;
+        }
+        if (token2.open) {
+          brackets[token2.context]++;
+        } else if (!brackets[token2.context]) {
+          break;
+        } else {
+          brackets[token2.context]--;
+        }
+      }
+      scanner.pos++;
+    }
+    if (start !== scanner.pos) {
+      scanner.start = start;
+      return true;
+    }
+    return false;
+  }
+  function elementName3(scanner, options) {
+    const start = scanner.pos;
+    if (options.jsx && consume$2(scanner, isCapitalizedLiteral)) {
+      while (readable$1(scanner)) {
+        const { pos } = scanner;
+        if (!consume$2(scanner, isClassNameOperator) || !consume$2(scanner, isCapitalizedLiteral)) {
+          scanner.pos = pos;
+          break;
+        }
+      }
+    }
+    while (readable$1(scanner) && consume$2(scanner, isElementName$1)) {
+    }
+    if (scanner.pos !== start) {
+      scanner.start = start;
+      return true;
+    }
+    return false;
+  }
+  function text(scanner) {
+    const start = scanner.pos;
+    if (consume$2(scanner, isTextStart)) {
+      let brackets = 0;
+      while (readable$1(scanner)) {
+        const token2 = next(scanner);
+        if (isBracket$2(token2, "expression")) {
+          if (token2.open) {
+            brackets++;
+          } else if (!brackets) {
+            break;
+          } else {
+            brackets--;
+          }
+        }
+      }
+      scanner.start = start;
+      return true;
+    }
+    return false;
+  }
+  function getText(scanner) {
+    let from = scanner.start;
+    let to5 = scanner.pos;
+    if (isBracket$2(scanner.tokens[from], "expression", true)) {
+      from++;
+    }
+    if (isBracket$2(scanner.tokens[to5 - 1], "expression", false)) {
+      to5--;
+    }
+    return slice(scanner, from, to5);
+  }
+  function isBracket$2(token2, context, isOpen) {
+    return Boolean(token2 && token2.type === "Bracket" && (!context || token2.context === context) && (isOpen == null || token2.open === isOpen));
+  }
+  function isOperator$1(token2, type) {
+    return Boolean(token2 && token2.type === "Operator" && (!type || token2.operator === type));
+  }
+  function isQuote$1(token2, isSingle) {
+    return Boolean(token2 && token2.type === "Quote" && (isSingle == null || token2.single === isSingle));
+  }
+  function isWhiteSpace$2(token2) {
+    return Boolean(token2 && token2.type === "WhiteSpace");
+  }
+  function isEquals(token2) {
+    return isOperator$1(token2, "equal");
+  }
+  function isRepeater(token2) {
+    return Boolean(token2 && token2.type === "Repeater");
+  }
+  function isLiteral$2(token2) {
+    return token2.type === "Literal";
+  }
+  function isCapitalizedLiteral(token2) {
+    if (isLiteral$2(token2)) {
+      const ch = token2.value.charCodeAt(0);
+      return ch >= 65 && ch <= 90;
+    }
+    return false;
+  }
+  function isElementName$1(token2) {
+    return token2.type === "Literal" || token2.type === "RepeaterNumber" || token2.type === "RepeaterPlaceholder";
+  }
+  function isClassNameOperator(token2) {
+    return isOperator$1(token2, "class");
+  }
+  function isAttributeSetStart(token2) {
+    return isBracket$2(token2, "attribute", true);
+  }
+  function isAttributeSetEnd(token2) {
+    return isBracket$2(token2, "attribute", false);
+  }
+  function isTextStart(token2) {
+    return isBracket$2(token2, "expression", true);
+  }
+  function isGroupStart(token2) {
+    return isBracket$2(token2, "group", true);
+  }
+  function createLiteral$1(value) {
+    return { type: "Literal", value };
+  }
+  function isEmpty(elem) {
+    return !elem.name && !elem.value && !elem.attributes;
+  }
+  function isChildOperator(token2) {
+    return isOperator$1(token2, "child");
+  }
+  function isSiblingOperator$1(token2) {
+    return isOperator$1(token2, "sibling");
+  }
+  function isClimbOperator(token2) {
+    return isOperator$1(token2, "climb");
+  }
+  function isCloseOperator(token2) {
+    return isOperator$1(token2, "close");
+  }
+  var Chars$3;
+  (function(Chars2) {
+    Chars2[Chars2["CurlyBracketOpen"] = 123] = "CurlyBracketOpen";
+    Chars2[Chars2["CurlyBracketClose"] = 125] = "CurlyBracketClose";
+    Chars2[Chars2["Escape"] = 92] = "Escape";
+    Chars2[Chars2["Equals"] = 61] = "Equals";
+    Chars2[Chars2["SquareBracketOpen"] = 91] = "SquareBracketOpen";
+    Chars2[Chars2["SquareBracketClose"] = 93] = "SquareBracketClose";
+    Chars2[Chars2["Asterisk"] = 42] = "Asterisk";
+    Chars2[Chars2["Hash"] = 35] = "Hash";
+    Chars2[Chars2["Dollar"] = 36] = "Dollar";
+    Chars2[Chars2["Dash"] = 45] = "Dash";
+    Chars2[Chars2["Dot"] = 46] = "Dot";
+    Chars2[Chars2["Slash"] = 47] = "Slash";
+    Chars2[Chars2["Colon"] = 58] = "Colon";
+    Chars2[Chars2["Excl"] = 33] = "Excl";
+    Chars2[Chars2["At"] = 64] = "At";
+    Chars2[Chars2["Underscore"] = 95] = "Underscore";
+    Chars2[Chars2["RoundBracketOpen"] = 40] = "RoundBracketOpen";
+    Chars2[Chars2["RoundBracketClose"] = 41] = "RoundBracketClose";
+    Chars2[Chars2["Sibling"] = 43] = "Sibling";
+    Chars2[Chars2["Child"] = 62] = "Child";
+    Chars2[Chars2["Climb"] = 94] = "Climb";
+    Chars2[Chars2["SingleQuote"] = 39] = "SingleQuote";
+    Chars2[Chars2["DoubleQuote"] = 34] = "DoubleQuote";
+  })(Chars$3 || (Chars$3 = {}));
+  function escaped(scanner) {
+    if (scanner.eat(Chars$3.Escape)) {
+      scanner.start = scanner.pos;
+      if (!scanner.eof()) {
+        scanner.pos++;
+      }
+      return true;
+    }
+    return false;
+  }
+  function tokenize$1(source) {
+    const scanner = new Scanner$1(source);
+    const result = [];
+    const ctx = {
+      group: 0,
+      attribute: 0,
+      expression: 0,
+      quote: 0
+    };
+    let ch = 0;
+    let token2;
+    while (!scanner.eof()) {
+      ch = scanner.peek();
+      token2 = getToken$1(scanner, ctx);
+      if (token2) {
+        result.push(token2);
+        if (token2.type === "Quote") {
+          ctx.quote = ch === ctx.quote ? 0 : ch;
+        } else if (token2.type === "Bracket") {
+          ctx[token2.context] += token2.open ? 1 : -1;
+        }
+      } else {
+        throw scanner.error("Unexpected character");
+      }
+    }
+    return result;
+  }
+  function getToken$1(scanner, ctx) {
+    return field$2(scanner, ctx) || repeaterPlaceholder(scanner) || repeaterNumber(scanner) || repeater(scanner) || whiteSpace$1(scanner) || literal$2(scanner, ctx) || operator$1(scanner) || quote(scanner) || bracket$1(scanner);
+  }
+  function literal$2(scanner, ctx) {
+    const start = scanner.pos;
+    const expressionStart2 = ctx.expression;
+    let value = "";
+    while (!scanner.eof()) {
+      if (escaped(scanner)) {
+        value += scanner.current();
+        continue;
+      }
+      const ch = scanner.peek();
+      if (ch === Chars$3.Slash && !ctx.quote && !ctx.expression && !ctx.attribute) {
+        const prev2 = scanner.string.charCodeAt(scanner.pos - 1);
+        const next2 = scanner.string.charCodeAt(scanner.pos + 1);
+        if (isNumber$1$1(prev2) && isNumber$1$1(next2)) {
+          value += scanner.string[scanner.pos++];
+          continue;
+        }
+      }
+      if (ch === ctx.quote || ch === Chars$3.Dollar || isAllowedOperator(ch, ctx)) {
+        break;
+      }
+      if (expressionStart2) {
+        if (ch === Chars$3.CurlyBracketOpen) {
+          ctx.expression++;
+        } else if (ch === Chars$3.CurlyBracketClose) {
+          if (ctx.expression > expressionStart2) {
+            ctx.expression--;
+          } else {
+            break;
+          }
+        }
+      } else if (!ctx.quote) {
+        if (!ctx.attribute && !isElementName(ch)) {
+          break;
+        }
+        if (isAllowedSpace(ch, ctx) || isAllowedRepeater(ch, ctx) || isQuote$2(ch) || bracketType(ch)) {
+          break;
+        }
+      }
+      value += scanner.string[scanner.pos++];
+    }
+    if (start !== scanner.pos) {
+      scanner.start = start;
+      return {
+        type: "Literal",
+        value,
+        start,
+        end: scanner.pos
+      };
+    }
+  }
+  function whiteSpace$1(scanner) {
+    const start = scanner.pos;
+    if (scanner.eatWhile(isSpace$2)) {
+      return {
+        type: "WhiteSpace",
+        start,
+        end: scanner.pos,
+        value: scanner.substring(start, scanner.pos)
+      };
+    }
+  }
+  function quote(scanner) {
+    const ch = scanner.peek();
+    if (isQuote$2(ch)) {
+      return {
+        type: "Quote",
+        single: ch === Chars$3.SingleQuote,
+        start: scanner.pos++,
+        end: scanner.pos
+      };
+    }
+  }
+  function bracket$1(scanner) {
+    const ch = scanner.peek();
+    const context = bracketType(ch);
+    if (context) {
+      return {
+        type: "Bracket",
+        open: isOpenBracket$2(ch),
+        context,
+        start: scanner.pos++,
+        end: scanner.pos
+      };
+    }
+  }
+  function operator$1(scanner) {
+    const op2 = operatorType$1(scanner.peek());
+    if (op2) {
+      return {
+        type: "Operator",
+        operator: op2,
+        start: scanner.pos++,
+        end: scanner.pos
+      };
+    }
+  }
+  function repeater(scanner) {
+    const start = scanner.pos;
+    if (scanner.eat(Chars$3.Asterisk)) {
+      scanner.start = scanner.pos;
+      let count = 1;
+      let implicit = false;
+      if (scanner.eatWhile(isNumber$1$1)) {
+        count = Number(scanner.current());
+      } else {
+        implicit = true;
+      }
+      return {
+        type: "Repeater",
+        count,
+        value: 0,
+        implicit,
+        start,
+        end: scanner.pos
+      };
+    }
+  }
+  function repeaterPlaceholder(scanner) {
+    const start = scanner.pos;
+    if (scanner.eat(Chars$3.Dollar) && scanner.eat(Chars$3.Hash)) {
+      return {
+        type: "RepeaterPlaceholder",
+        value: void 0,
+        start,
+        end: scanner.pos
+      };
+    }
+    scanner.pos = start;
+  }
+  function repeaterNumber(scanner) {
+    const start = scanner.pos;
+    if (scanner.eatWhile(Chars$3.Dollar)) {
+      const size = scanner.pos - start;
+      let reverse = false;
+      let base2 = 1;
+      let parent = 0;
+      if (scanner.eat(Chars$3.At)) {
+        while (scanner.eat(Chars$3.Climb)) {
+          parent++;
+        }
+        reverse = scanner.eat(Chars$3.Dash);
+        scanner.start = scanner.pos;
+        if (scanner.eatWhile(isNumber$1$1)) {
+          base2 = Number(scanner.current());
+        }
+      }
+      scanner.start = start;
+      return {
+        type: "RepeaterNumber",
+        size,
+        reverse,
+        base: base2,
+        parent,
+        start,
+        end: scanner.pos
+      };
+    }
+  }
+  function field$2(scanner, ctx) {
+    const start = scanner.pos;
+    if ((ctx.expression || ctx.attribute) && scanner.eat(Chars$3.Dollar) && scanner.eat(Chars$3.CurlyBracketOpen)) {
+      scanner.start = scanner.pos;
+      let index;
+      let name2 = "";
+      if (scanner.eatWhile(isNumber$1$1)) {
+        index = Number(scanner.current());
+        name2 = scanner.eat(Chars$3.Colon) ? consumePlaceholder$2(scanner) : "";
+      } else if (isAlpha$1(scanner.peek())) {
+        name2 = consumePlaceholder$2(scanner);
+      }
+      if (scanner.eat(Chars$3.CurlyBracketClose)) {
+        return {
+          type: "Field",
+          index,
+          name: name2,
+          start,
+          end: scanner.pos
+        };
+      }
+      throw scanner.error("Expecting }");
+    }
+    scanner.pos = start;
+  }
+  function consumePlaceholder$2(stream) {
+    const stack = [];
+    stream.start = stream.pos;
+    while (!stream.eof()) {
+      if (stream.eat(Chars$3.CurlyBracketOpen)) {
+        stack.push(stream.pos);
+      } else if (stream.eat(Chars$3.CurlyBracketClose)) {
+        if (!stack.length) {
+          stream.pos--;
+          break;
+        }
+        stack.pop();
+      } else {
+        stream.pos++;
+      }
+    }
+    if (stack.length) {
+      stream.pos = stack.pop();
+      throw stream.error(`Expecting }`);
+    }
+    return stream.current();
+  }
+  function isAllowedOperator(ch, ctx) {
+    const op2 = operatorType$1(ch);
+    if (!op2 || ctx.quote || ctx.expression) {
+      return false;
+    }
+    return !ctx.attribute || op2 === "equal";
+  }
+  function isAllowedSpace(ch, ctx) {
+    return isSpace$2(ch) && !ctx.expression;
+  }
+  function isAllowedRepeater(ch, ctx) {
+    return ch === Chars$3.Asterisk && !ctx.attribute && !ctx.expression;
+  }
+  function bracketType(ch) {
+    if (ch === Chars$3.RoundBracketOpen || ch === Chars$3.RoundBracketClose) {
+      return "group";
+    }
+    if (ch === Chars$3.SquareBracketOpen || ch === Chars$3.SquareBracketClose) {
+      return "attribute";
+    }
+    if (ch === Chars$3.CurlyBracketOpen || ch === Chars$3.CurlyBracketClose) {
+      return "expression";
+    }
+  }
+  function operatorType$1(ch) {
+    return ch === Chars$3.Child && "child" || ch === Chars$3.Sibling && "sibling" || ch === Chars$3.Climb && "climb" || ch === Chars$3.Dot && "class" || ch === Chars$3.Hash && "id" || ch === Chars$3.Slash && "close" || ch === Chars$3.Equals && "equal" || void 0;
+  }
+  function isOpenBracket$2(ch) {
+    return ch === Chars$3.CurlyBracketOpen || ch === Chars$3.SquareBracketOpen || ch === Chars$3.RoundBracketOpen;
+  }
+  function isElementName(ch) {
+    return isAlphaNumericWord(ch) || isUmlaut(ch) || ch === Chars$3.Dash || ch === Chars$3.Colon || ch === Chars$3.Excl;
+  }
+  var operators = {
+    child: ">",
+    class: ".",
+    climb: "^",
+    id: "#",
+    equal: "=",
+    close: "/",
+    sibling: "+"
+  };
+  var tokenVisitor = {
+    Literal(token2) {
+      return token2.value;
+    },
+    Quote(token2) {
+      return token2.single ? "'" : '"';
+    },
+    Bracket(token2) {
+      if (token2.context === "attribute") {
+        return token2.open ? "[" : "]";
+      } else if (token2.context === "expression") {
+        return token2.open ? "{" : "}";
+      } else {
+        return token2.open ? "(" : "}";
+      }
+    },
+    Operator(token2) {
+      return operators[token2.operator];
+    },
+    Field(token2, state) {
+      if (token2.index != null) {
+        return token2.name ? `\${${token2.index}:${token2.name}}` : `\${${token2.index}`;
+      } else if (token2.name) {
+        return state.getVariable(token2.name);
+      }
+      return "";
+    },
+    RepeaterPlaceholder(token2, state) {
+      let repeater2;
+      for (let i2 = state.repeaters.length - 1; i2 >= 0; i2--) {
+        if (state.repeaters[i2].implicit) {
+          repeater2 = state.repeaters[i2];
+          break;
+        }
+      }
+      state.inserted = true;
+      return state.getText(repeater2 && repeater2.value);
+    },
+    RepeaterNumber(token2, state) {
+      let value = 1;
+      const lastIx = state.repeaters.length - 1;
+      const repeater2 = state.repeaters[lastIx];
+      if (repeater2) {
+        value = token2.reverse ? token2.base + repeater2.count - repeater2.value - 1 : token2.base + repeater2.value;
+        if (token2.parent) {
+          const parentIx = Math.max(0, lastIx - token2.parent);
+          if (parentIx !== lastIx) {
+            const parentRepeater = state.repeaters[parentIx];
+            value += repeater2.count * parentRepeater.value;
+          }
+        }
+      }
+      let result = String(value);
+      while (result.length < token2.size) {
+        result = "0" + result;
+      }
+      return result;
+    },
+    WhiteSpace(token2) {
+      return token2.value;
+    }
+  };
+  function stringify$1(token2, state) {
+    if (!tokenVisitor[token2.type]) {
+      throw new Error(`Unknown token ${token2.type}`);
+    }
+    return tokenVisitor[token2.type](token2, state);
+  }
+  var urlRegex = /^((https?:|ftp:|file:)?\/\/|(www|ftp)\.)[^ ]*$/;
+  var emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,5}$/;
+  function convert(abbr, options = {}) {
+    let textInserted = false;
+    let cleanText;
+    if (options.text) {
+      if (Array.isArray(options.text)) {
+        cleanText = options.text.filter((s) => s.trim());
+      } else {
+        cleanText = options.text;
+      }
+    }
+    const result = {
+      type: "Abbreviation",
+      children: convertGroup(abbr, {
+        inserted: false,
+        repeaters: [],
+        text: options.text,
+        cleanText,
+        repeatGuard: options.maxRepeat || Number.POSITIVE_INFINITY,
+        getText(pos) {
+          var _a4;
+          textInserted = true;
+          let value;
+          if (Array.isArray(options.text)) {
+            if (pos !== void 0 && pos >= 0 && pos < cleanText.length) {
+              return cleanText[pos];
+            }
+            value = pos !== void 0 ? options.text[pos] : options.text.join("\n");
+          } else {
+            value = (_a4 = options.text) !== null && _a4 !== void 0 ? _a4 : "";
+          }
+          return value;
+        },
+        getVariable(name2) {
+          const varValue = options.variables && options.variables[name2];
+          return varValue != null ? varValue : name2;
+        }
+      })
+    };
+    if (options.text != null && !textInserted) {
+      const deepest = deepestNode(last$1(result.children));
+      if (deepest) {
+        const text2 = Array.isArray(options.text) ? options.text.join("\n") : options.text;
+        insertText(deepest, text2);
+        if (deepest.name === "a" && options.href) {
+          insertHref(deepest, text2);
+        }
+      }
+    }
+    return result;
+  }
+  function convertStatement(node, state) {
+    let result = [];
+    if (node.repeat) {
+      const original = node.repeat;
+      const repeat = Object.assign({}, original);
+      repeat.count = repeat.implicit && Array.isArray(state.text) ? state.cleanText.length : repeat.count || 1;
+      let items;
+      state.repeaters.push(repeat);
+      for (let i2 = 0; i2 < repeat.count; i2++) {
+        repeat.value = i2;
+        node.repeat = repeat;
+        items = isGroup(node) ? convertGroup(node, state) : convertElement(node, state);
+        if (repeat.implicit && !state.inserted) {
+          const target = last$1(items);
+          const deepest = target && deepestNode(target);
+          if (deepest) {
+            insertText(deepest, state.getText(repeat.value));
+          }
+        }
+        result = result.concat(items);
+        if (--state.repeatGuard <= 0) {
+          break;
+        }
+      }
+      state.repeaters.pop();
+      node.repeat = original;
+      if (repeat.implicit) {
+        state.inserted = true;
+      }
+    } else {
+      result = result.concat(isGroup(node) ? convertGroup(node, state) : convertElement(node, state));
+    }
+    return result;
+  }
+  function convertElement(node, state) {
+    let children = [];
+    const elem = {
+      type: "AbbreviationNode",
+      name: node.name && stringifyName(node.name, state),
+      value: node.value && stringifyValue$1(node.value, state),
+      attributes: void 0,
+      children,
+      repeat: node.repeat && Object.assign({}, node.repeat),
+      selfClosing: node.selfClose
+    };
+    let result = [elem];
+    for (const child of node.elements) {
+      children = children.concat(convertStatement(child, state));
+    }
+    if (node.attributes) {
+      elem.attributes = [];
+      for (const attr of node.attributes) {
+        elem.attributes.push(convertAttribute(attr, state));
+      }
+    }
+    if (!elem.name && !elem.attributes && elem.value && !elem.value.some(isField$1)) {
+      result = result.concat(children);
+    } else {
+      elem.children = children;
+    }
+    return result;
+  }
+  function convertGroup(node, state) {
+    let result = [];
+    for (const child of node.elements) {
+      result = result.concat(convertStatement(child, state));
+    }
+    if (node.repeat) {
+      result = attachRepeater(result, node.repeat);
+    }
+    return result;
+  }
+  function convertAttribute(node, state) {
+    let implied = false;
+    let isBoolean = false;
+    let valueType = node.expression ? "expression" : "raw";
+    let value;
+    const name2 = node.name && stringifyName(node.name, state);
+    if (name2 && name2[0] === "!") {
+      implied = true;
+    }
+    if (name2 && name2[name2.length - 1] === ".") {
+      isBoolean = true;
+    }
+    if (node.value) {
+      const tokens = node.value.slice();
+      if (isQuote$1(tokens[0])) {
+        const quote2 = tokens.shift();
+        if (tokens.length && last$1(tokens).type === quote2.type) {
+          tokens.pop();
+        }
+        valueType = quote2.single ? "singleQuote" : "doubleQuote";
+      } else if (isBracket$2(tokens[0], "expression", true)) {
+        valueType = "expression";
+        tokens.shift();
+        if (isBracket$2(last$1(tokens), "expression", false)) {
+          tokens.pop();
+        }
+      }
+      value = stringifyValue$1(tokens, state);
+    }
+    return {
+      name: isBoolean || implied ? name2.slice(implied ? 1 : 0, isBoolean ? -1 : void 0) : name2,
+      value,
+      boolean: isBoolean,
+      implied,
+      valueType,
+      multiple: node.multiple
+    };
+  }
+  function stringifyName(tokens, state) {
+    let str = "";
+    for (let i2 = 0; i2 < tokens.length; i2++) {
+      str += stringify$1(tokens[i2], state);
+    }
+    return str;
+  }
+  function stringifyValue$1(tokens, state) {
+    const result = [];
+    let str = "";
+    for (let i2 = 0, token2; i2 < tokens.length; i2++) {
+      token2 = tokens[i2];
+      if (isField$1(token2)) {
+        if (str) {
+          result.push(str);
+          str = "";
+        }
+        result.push(token2);
+      } else {
+        str += stringify$1(token2, state);
+      }
+    }
+    if (str) {
+      result.push(str);
+    }
+    return result;
+  }
+  function isGroup(node) {
+    return node.type === "TokenGroup";
+  }
+  function isField$1(token2) {
+    return typeof token2 === "object" && token2.type === "Field" && token2.index != null;
+  }
+  function last$1(arr) {
+    return arr[arr.length - 1];
+  }
+  function deepestNode(node) {
+    return node.children.length ? deepestNode(last$1(node.children)) : node;
+  }
+  function insertText(node, text2) {
+    if (node.value) {
+      const lastToken = last$1(node.value);
+      if (typeof lastToken === "string") {
+        node.value[node.value.length - 1] += text2;
+      } else {
+        node.value.push(text2);
+      }
+    } else {
+      node.value = [text2];
+    }
+  }
+  function insertHref(node, text2) {
+    var _a4;
+    let href = "";
+    if (urlRegex.test(text2)) {
+      href = text2;
+      if (!/\w+:/.test(href) && !href.startsWith("//")) {
+        href = `http://${href}`;
+      }
+    } else if (emailRegex.test(text2)) {
+      href = `mailto:${text2}`;
+    }
+    const hrefAttribute = (_a4 = node.attributes) === null || _a4 === void 0 ? void 0 : _a4.find((attr) => attr.name === "href");
+    if (!hrefAttribute) {
+      if (!node.attributes) {
+        node.attributes = [];
+      }
+      node.attributes.push({ name: "href", value: [href], valueType: "doubleQuote" });
+    } else if (!hrefAttribute.value) {
+      hrefAttribute.value = [href];
+    }
+  }
+  function attachRepeater(items, repeater2) {
+    for (const item of items) {
+      if (!item.repeat) {
+        item.repeat = Object.assign({}, repeater2);
+      }
+    }
+    return items;
+  }
+  function parseAbbreviation(abbr, options) {
+    try {
+      const tokens = typeof abbr === "string" ? tokenize$1(abbr) : abbr;
+      return convert(abbreviation(tokens, options), options);
+    } catch (err) {
+      if (err instanceof ScannerError$1 && typeof abbr === "string") {
+        err.message += `
+${abbr}
+${"-".repeat(err.pos)}^`;
+      }
+      throw err;
+    }
+  }
+  var OperatorType;
+  (function(OperatorType2) {
+    OperatorType2["Sibling"] = "+";
+    OperatorType2["Important"] = "!";
+    OperatorType2["ArgumentDelimiter"] = ",";
+    OperatorType2["ValueDelimiter"] = "-";
+    OperatorType2["PropertyDelimiter"] = ":";
+  })(OperatorType || (OperatorType = {}));
+  var Chars$2;
+  (function(Chars2) {
+    Chars2[Chars2["Hash"] = 35] = "Hash";
+    Chars2[Chars2["Dollar"] = 36] = "Dollar";
+    Chars2[Chars2["Dash"] = 45] = "Dash";
+    Chars2[Chars2["Dot"] = 46] = "Dot";
+    Chars2[Chars2["Colon"] = 58] = "Colon";
+    Chars2[Chars2["Comma"] = 44] = "Comma";
+    Chars2[Chars2["Excl"] = 33] = "Excl";
+    Chars2[Chars2["At"] = 64] = "At";
+    Chars2[Chars2["Percent"] = 37] = "Percent";
+    Chars2[Chars2["Underscore"] = 95] = "Underscore";
+    Chars2[Chars2["RoundBracketOpen"] = 40] = "RoundBracketOpen";
+    Chars2[Chars2["RoundBracketClose"] = 41] = "RoundBracketClose";
+    Chars2[Chars2["CurlyBracketOpen"] = 123] = "CurlyBracketOpen";
+    Chars2[Chars2["CurlyBracketClose"] = 125] = "CurlyBracketClose";
+    Chars2[Chars2["Sibling"] = 43] = "Sibling";
+    Chars2[Chars2["SingleQuote"] = 39] = "SingleQuote";
+    Chars2[Chars2["DoubleQuote"] = 34] = "DoubleQuote";
+    Chars2[Chars2["Transparent"] = 116] = "Transparent";
+    Chars2[Chars2["Slash"] = 47] = "Slash";
+  })(Chars$2 || (Chars$2 = {}));
+  function tokenize(abbr, isValue2) {
+    let brackets = 0;
+    let token2;
+    const scanner = new Scanner$1(abbr);
+    const tokens = [];
+    while (!scanner.eof()) {
+      token2 = getToken(scanner, brackets === 0 && !isValue2);
+      if (!token2) {
+        throw scanner.error("Unexpected character");
+      }
+      if (token2.type === "Bracket") {
+        if (!brackets && token2.open) {
+          mergeTokens(scanner, tokens);
+        }
+        brackets += token2.open ? 1 : -1;
+        if (brackets < 0) {
+          throw scanner.error("Unexpected bracket", token2.start);
+        }
+      }
+      tokens.push(token2);
+      if (shouldConsumeDashAfter(token2) && (token2 = operator2(scanner))) {
+        tokens.push(token2);
+      }
+    }
+    return tokens;
+  }
+  function getToken(scanner, short) {
+    return field$1(scanner) || customProperty(scanner) || numberValue(scanner) || colorValue(scanner) || stringValue(scanner) || bracket2(scanner) || operator2(scanner) || whiteSpace(scanner) || literal$1(scanner, short);
+  }
+  function field$1(scanner) {
+    const start = scanner.pos;
+    if (scanner.eat(Chars$2.Dollar) && scanner.eat(Chars$2.CurlyBracketOpen)) {
+      scanner.start = scanner.pos;
+      let index;
+      let name2 = "";
+      if (scanner.eatWhile(isNumber$1$1)) {
+        index = Number(scanner.current());
+        name2 = scanner.eat(Chars$2.Colon) ? consumePlaceholder$1(scanner) : "";
+      } else if (isAlpha$1(scanner.peek())) {
+        name2 = consumePlaceholder$1(scanner);
+      }
+      if (scanner.eat(Chars$2.CurlyBracketClose)) {
+        return {
+          type: "Field",
+          index,
+          name: name2,
+          start,
+          end: scanner.pos
+        };
+      }
+      throw scanner.error("Expecting }");
+    }
+    scanner.pos = start;
+  }
+  function consumePlaceholder$1(stream) {
+    const stack = [];
+    stream.start = stream.pos;
+    while (!stream.eof()) {
+      if (stream.eat(Chars$2.CurlyBracketOpen)) {
+        stack.push(stream.pos);
+      } else if (stream.eat(Chars$2.CurlyBracketClose)) {
+        if (!stack.length) {
+          stream.pos--;
+          break;
+        }
+        stack.pop();
+      } else {
+        stream.pos++;
+      }
+    }
+    if (stack.length) {
+      stream.pos = stack.pop();
+      throw stream.error(`Expecting }`);
+    }
+    return stream.current();
+  }
+  function literal$1(scanner, short) {
+    const start = scanner.pos;
+    if (scanner.eat(isIdentPrefix)) {
+      scanner.eatWhile(start ? isKeyword : isLiteral$1);
+    } else if (scanner.eat(isAlphaWord)) {
+      scanner.eatWhile(short ? isLiteral$1 : isKeyword);
+    } else {
+      scanner.eat(Chars$2.Dot);
+      scanner.eatWhile(isLiteral$1);
+    }
+    if (start !== scanner.pos) {
+      scanner.start = start;
+      return createLiteral(scanner, scanner.start = start);
+    }
+  }
+  function createLiteral(scanner, start = scanner.start, end = scanner.pos) {
+    return {
+      type: "Literal",
+      value: scanner.substring(start, end),
+      start,
+      end
+    };
+  }
+  function numberValue(scanner) {
+    const start = scanner.pos;
+    if (consumeNumber$1(scanner)) {
+      scanner.start = start;
+      const rawValue = scanner.current();
+      scanner.start = scanner.pos;
+      scanner.eat(Chars$2.Percent) || scanner.eatWhile(isAlphaWord);
+      return {
+        type: "NumberValue",
+        value: Number(rawValue),
+        rawValue,
+        unit: scanner.current(),
+        start,
+        end: scanner.pos
+      };
+    }
+  }
+  function stringValue(scanner) {
+    const ch = scanner.peek();
+    const start = scanner.pos;
+    let finished = false;
+    if (isQuote$2(ch)) {
+      scanner.pos++;
+      while (!scanner.eof()) {
+        if (scanner.eat(ch)) {
+          finished = true;
+          break;
+        } else {
+          scanner.pos++;
+        }
+      }
+      scanner.start = start;
+      return {
+        type: "StringValue",
+        value: scanner.substring(start + 1, scanner.pos - (finished ? 1 : 0)),
+        quote: ch === Chars$2.SingleQuote ? "single" : "double",
+        start,
+        end: scanner.pos
+      };
+    }
+  }
+  function colorValue(scanner) {
+    const start = scanner.pos;
+    if (scanner.eat(Chars$2.Hash)) {
+      const valueStart = scanner.pos;
+      let color2 = "";
+      let alpha = "";
+      if (scanner.eatWhile(isHex2)) {
+        color2 = scanner.substring(valueStart, scanner.pos);
+        alpha = colorAlpha(scanner);
+      } else if (scanner.eat(Chars$2.Transparent)) {
+        color2 = "0";
+        alpha = colorAlpha(scanner) || "0";
+      } else {
+        alpha = colorAlpha(scanner);
+      }
+      if (color2 || alpha || scanner.eof()) {
+        const { r, g: g2, b: b5, a: a2 } = parseColor(color2, alpha);
+        return {
+          type: "ColorValue",
+          r,
+          g: g2,
+          b: b5,
+          a: a2,
+          raw: scanner.substring(start + 1, scanner.pos),
+          start,
+          end: scanner.pos
+        };
+      } else {
+        return createLiteral(scanner, start);
+      }
+    }
+    scanner.pos = start;
+  }
+  function colorAlpha(scanner) {
+    const start = scanner.pos;
+    if (scanner.eat(Chars$2.Dot)) {
+      scanner.start = start;
+      if (scanner.eatWhile(isNumber$1$1)) {
+        return scanner.current();
+      }
+      return "1";
+    }
+    return "";
+  }
+  function whiteSpace(scanner) {
+    const start = scanner.pos;
+    if (scanner.eatWhile(isSpace$2)) {
+      return {
+        type: "WhiteSpace",
+        start,
+        end: scanner.pos
+      };
+    }
+  }
+  function customProperty(scanner) {
+    const start = scanner.pos;
+    if (scanner.eat(Chars$2.Dash) && scanner.eat(Chars$2.Dash)) {
+      scanner.start = start;
+      scanner.eatWhile(isKeyword);
+      return {
+        type: "CustomProperty",
+        value: scanner.current(),
+        start,
+        end: scanner.pos
+      };
+    }
+    scanner.pos = start;
+  }
+  function bracket2(scanner) {
+    const ch = scanner.peek();
+    if (isBracket$1(ch)) {
+      return {
+        type: "Bracket",
+        open: ch === Chars$2.RoundBracketOpen,
+        start: scanner.pos++,
+        end: scanner.pos
+      };
+    }
+  }
+  function operator2(scanner) {
+    const op2 = operatorType(scanner.peek());
+    if (op2) {
+      return {
+        type: "Operator",
+        operator: op2,
+        start: scanner.pos++,
+        end: scanner.pos
+      };
+    }
+  }
+  function consumeNumber$1(stream) {
+    const start = stream.pos;
+    stream.eat(Chars$2.Dash);
+    const afterNegative = stream.pos;
+    const hasDecimal = stream.eatWhile(isNumber$1$1);
+    const prevPos = stream.pos;
+    if (stream.eat(Chars$2.Dot)) {
+      const hasFloat = stream.eatWhile(isNumber$1$1);
+      if (!hasDecimal && !hasFloat) {
+        stream.pos = prevPos;
+      }
+    }
+    if (stream.pos === afterNegative) {
+      stream.pos = start;
+    }
+    return stream.pos !== start;
+  }
+  function isIdentPrefix(code22) {
+    return code22 === Chars$2.At || code22 === Chars$2.Dollar;
+  }
+  function operatorType(ch) {
+    return ch === Chars$2.Sibling && OperatorType.Sibling || ch === Chars$2.Excl && OperatorType.Important || ch === Chars$2.Comma && OperatorType.ArgumentDelimiter || ch === Chars$2.Colon && OperatorType.PropertyDelimiter || ch === Chars$2.Dash && OperatorType.ValueDelimiter || void 0;
+  }
+  function isHex2(code22) {
+    return isNumber$1$1(code22) || isAlpha$1(code22, 65, 70);
+  }
+  function isKeyword(code22) {
+    return isAlphaNumericWord(code22) || code22 === Chars$2.Dash;
+  }
+  function isBracket$1(code22) {
+    return code22 === Chars$2.RoundBracketOpen || code22 === Chars$2.RoundBracketClose;
+  }
+  function isLiteral$1(code22) {
+    return isAlphaWord(code22) || code22 === Chars$2.Percent || code22 === Chars$2.Slash;
+  }
+  function parseColor(value, alpha) {
+    let r = "0";
+    let g2 = "0";
+    let b5 = "0";
+    let a2 = Number(alpha != null && alpha !== "" ? alpha : 1);
+    if (value === "t") {
+      a2 = 0;
+    } else {
+      switch (value.length) {
+        case 0:
+          break;
+        case 1:
+          r = g2 = b5 = value + value;
+          break;
+        case 2:
+          r = g2 = b5 = value;
+          break;
+        case 3:
+          r = value[0] + value[0];
+          g2 = value[1] + value[1];
+          b5 = value[2] + value[2];
+          break;
+        default:
+          value += value;
+          r = value.slice(0, 2);
+          g2 = value.slice(2, 4);
+          b5 = value.slice(4, 6);
+      }
+    }
+    return {
+      r: parseInt(r, 16),
+      g: parseInt(g2, 16),
+      b: parseInt(b5, 16),
+      a: a2
+    };
+  }
+  function shouldConsumeDashAfter(token2) {
+    return token2.type === "ColorValue" || token2.type === "NumberValue" && !token2.unit;
+  }
+  function mergeTokens(scanner, tokens) {
+    let start = 0;
+    let end = 0;
+    while (tokens.length) {
+      const token2 = last$2(tokens);
+      if (token2.type === "Literal" || token2.type === "NumberValue") {
+        start = token2.start;
+        if (!end) {
+          end = token2.end;
+        }
+        tokens.pop();
+      } else {
+        break;
+      }
+    }
+    if (start !== end) {
+      tokens.push(createLiteral(scanner, start, end));
+    }
+  }
+  function last$2(arr) {
+    return arr[arr.length - 1];
+  }
+  function tokenScanner(tokens) {
+    return {
+      tokens,
+      start: 0,
+      pos: 0,
+      size: tokens.length
+    };
+  }
+  function peek$2(scanner) {
+    return scanner.tokens[scanner.pos];
+  }
+  function readable(scanner) {
+    return scanner.pos < scanner.size;
+  }
+  function consume$1(scanner, test) {
+    if (test(peek$2(scanner))) {
+      scanner.pos++;
+      return true;
+    }
+    return false;
+  }
+  function error$2(scanner, message, token2 = peek$2(scanner)) {
+    if (token2 && token2.start != null) {
+      message += ` at ${token2.start}`;
+    }
+    const err = new Error(message);
+    err["pos"] = token2 && token2.start;
+    return err;
+  }
+  function parser4(tokens, options = {}) {
+    const scanner = tokenScanner(tokens);
+    const result = [];
+    let property2;
+    while (readable(scanner)) {
+      if (property2 = consumeProperty(scanner, options)) {
+        result.push(property2);
+      } else if (!consume$1(scanner, isSiblingOperator)) {
+        throw error$2(scanner, "Unexpected token");
+      }
+    }
+    return result;
+  }
+  function consumeProperty(scanner, options) {
+    let name2;
+    let important = false;
+    let valueFragment;
+    const value = [];
+    const token2 = peek$2(scanner);
+    const valueMode = !!options.value;
+    if (!valueMode && isLiteral(token2) && !isFunctionStart(scanner)) {
+      scanner.pos++;
+      name2 = token2.value;
+      consume$1(scanner, isValueDelimiter);
+    }
+    if (valueMode) {
+      consume$1(scanner, isWhiteSpace$1);
+    }
+    while (readable(scanner)) {
+      if (consume$1(scanner, isImportant)) {
+        important = true;
+      } else if (valueFragment = consumeValue(scanner, valueMode)) {
+        value.push(valueFragment);
+      } else if (!consume$1(scanner, isFragmentDelimiter)) {
+        break;
+      }
+    }
+    if (name2 || value.length || important) {
+      return { name: name2, value, important };
+    }
+  }
+  function consumeValue(scanner, inArgument) {
+    const result = [];
+    let token2;
+    let args;
+    while (readable(scanner)) {
+      token2 = peek$2(scanner);
+      if (isValue(token2)) {
+        scanner.pos++;
+        if (isLiteral(token2) && (args = consumeArguments(scanner))) {
+          result.push({
+            type: "FunctionCall",
+            name: token2.value,
+            arguments: args
+          });
+        } else {
+          result.push(token2);
+        }
+      } else if (isValueDelimiter(token2) || inArgument && isWhiteSpace$1(token2)) {
+        scanner.pos++;
+      } else {
+        break;
+      }
+    }
+    return result.length ? { type: "CSSValue", value: result } : void 0;
+  }
+  function consumeArguments(scanner) {
+    const start = scanner.pos;
+    if (consume$1(scanner, isOpenBracket$1)) {
+      const args = [];
+      let value;
+      while (readable(scanner) && !consume$1(scanner, isCloseBracket$1)) {
+        if (value = consumeValue(scanner, true)) {
+          args.push(value);
+        } else if (!consume$1(scanner, isWhiteSpace$1) && !consume$1(scanner, isArgumentDelimiter)) {
+          throw error$2(scanner, "Unexpected token");
+        }
+      }
+      scanner.start = start;
+      return args;
+    }
+  }
+  function isLiteral(token2) {
+    return token2 && token2.type === "Literal";
+  }
+  function isBracket(token2, open) {
+    return token2 && token2.type === "Bracket" && (open == null || token2.open === open);
+  }
+  function isOpenBracket$1(token2) {
+    return isBracket(token2, true);
+  }
+  function isCloseBracket$1(token2) {
+    return isBracket(token2, false);
+  }
+  function isWhiteSpace$1(token2) {
+    return token2 && token2.type === "WhiteSpace";
+  }
+  function isOperator$2(token2, operator22) {
+    return token2 && token2.type === "Operator" && (!operator22 || token2.operator === operator22);
+  }
+  function isSiblingOperator(token2) {
+    return isOperator$2(token2, OperatorType.Sibling);
+  }
+  function isArgumentDelimiter(token2) {
+    return isOperator$2(token2, OperatorType.ArgumentDelimiter);
+  }
+  function isFragmentDelimiter(token2) {
+    return isArgumentDelimiter(token2);
+  }
+  function isImportant(token2) {
+    return isOperator$2(token2, OperatorType.Important);
+  }
+  function isValue(token2) {
+    return token2.type === "StringValue" || token2.type === "ColorValue" || token2.type === "NumberValue" || token2.type === "Literal" || token2.type === "Field" || token2.type === "CustomProperty";
+  }
+  function isValueDelimiter(token2) {
+    return isOperator$2(token2, OperatorType.PropertyDelimiter) || isOperator$2(token2, OperatorType.ValueDelimiter);
+  }
+  function isFunctionStart(scanner) {
+    const t1 = scanner.tokens[scanner.pos];
+    const t2 = scanner.tokens[scanner.pos + 1];
+    return t1 && t2 && isLiteral(t1) && t2.type === "Bracket";
+  }
+  function parse$2(abbr, options) {
+    try {
+      const tokens = typeof abbr === "string" ? tokenize(abbr, options && options.value) : abbr;
+      return parser4(tokens, options);
+    } catch (err) {
+      if (err instanceof ScannerError$1 && typeof abbr === "string") {
+        err.message += `
+${abbr}
+${"-".repeat(err.pos)}^`;
+      }
+      throw err;
+    }
+  }
+  function mergeAttributes(node, config22) {
+    if (!node.attributes) {
+      return;
+    }
+    const attributes = [];
+    const lookup = {};
+    for (const attr of node.attributes) {
+      if (attr.name) {
+        const attrName2 = attr.name;
+        if (attrName2 in lookup) {
+          const prev2 = lookup[attrName2];
+          if (attrName2 === "class") {
+            prev2.value = mergeValue(prev2.value, attr.value, " ");
+          } else {
+            mergeDeclarations(prev2, attr, config22);
+          }
+        } else {
+          attributes.push(lookup[attrName2] = Object.assign({}, attr));
+        }
+      } else {
+        attributes.push(attr);
+      }
+    }
+    node.attributes = attributes;
+  }
+  function mergeValue(prev2, next2, glue) {
+    if (prev2 && next2) {
+      if (prev2.length && glue) {
+        append(prev2, glue);
+      }
+      for (const t2 of next2) {
+        append(prev2, t2);
+      }
+      return prev2;
+    }
+    const result = prev2 || next2;
+    return result && result.slice();
+  }
+  function mergeDeclarations(dest, src, config22) {
+    dest.name = src.name;
+    if (!config22.options["output.reverseAttributes"]) {
+      dest.value = src.value;
+    }
+    if (!dest.implied) {
+      dest.implied = src.implied;
+    }
+    if (!dest.boolean) {
+      dest.boolean = src.boolean;
+    }
+    if (dest.valueType !== "expression") {
+      dest.valueType = src.valueType;
+    }
+    return dest;
+  }
+  function append(tokens, value) {
+    const lastIx = tokens.length - 1;
+    if (typeof tokens[lastIx] === "string" && typeof value === "string") {
+      tokens[lastIx] += value;
+    } else {
+      tokens.push(value);
+    }
+  }
+  function walk$1(node, fn4, state) {
+    const ancestors = [node];
+    const callback = (ctx) => {
+      fn4(ctx, ancestors, state);
+      ancestors.push(ctx);
+      ctx.children.forEach(callback);
+      ancestors.pop();
+    };
+    node.children.forEach(callback);
+  }
+  function find$1(node, callback) {
+    for (let i2 = 0; i2 < node.children.length; i2++) {
+      const child = node.children[i2];
+      if (callback(child)) {
+        return child;
+      }
+      const result = find$1(child, callback);
+      if (result) {
+        return result;
+      }
+    }
+  }
+  function findDeepest(node) {
+    let parent;
+    while (node.children.length) {
+      parent = node;
+      node = node.children[node.children.length - 1];
+    }
+    return { parent, node };
+  }
+  function isNode(node) {
+    return node.type === "AbbreviationNode";
+  }
+  function resolveSnippets(abbr, config22) {
+    const stack = [];
+    const reversed = config22.options["output.reverseAttributes"];
+    const { warn } = config22;
+    const resolve = (child) => {
+      const snippet2 = child.name && config22.snippets[child.name];
+      if (!snippet2 || stack.includes(snippet2)) {
+        return null;
+      }
+      let snippetAbbr;
+      try {
+        snippetAbbr = parseAbbreviation(snippet2, config22);
+      } catch (err) {
+        warn === null || warn === void 0 ? void 0 : warn(`Unable to parse "${snippet2}" snippet`, err);
+        return null;
+      }
+      stack.push(snippet2);
+      walkResolve(snippetAbbr, resolve);
+      stack.pop();
+      for (const topNode of snippetAbbr.children) {
+        if (child.attributes) {
+          const from = topNode.attributes || [];
+          const to5 = child.attributes || [];
+          topNode.attributes = reversed ? to5.concat(from) : from.concat(to5);
+        }
+        mergeNodes(child, topNode);
+      }
+      return snippetAbbr;
+    };
+    walkResolve(abbr, resolve);
+    return abbr;
+  }
+  function walkResolve(node, resolve, config22) {
+    let children = [];
+    for (const child of node.children) {
+      const resolved = resolve(child);
+      if (resolved) {
+        children = children.concat(resolved.children);
+        const deepest = findDeepest(resolved);
+        if (isNode(deepest.node)) {
+          deepest.node.children = deepest.node.children.concat(walkResolve(child, resolve));
+        }
+      } else {
+        children.push(child);
+        child.children = walkResolve(child, resolve);
+      }
+    }
+    return node.children = children;
+  }
+  function mergeNodes(from, to5) {
+    if (from.selfClosing) {
+      to5.selfClosing = true;
+    }
+    if (from.value != null) {
+      to5.value = from.value;
+    }
+    if (from.repeat) {
+      to5.repeat = from.repeat;
+    }
+  }
+  var expressionStart = "{";
+  var expressionEnd = "}";
+  function createOutputStream(options, level = 0) {
+    return {
+      options,
+      value: "",
+      level,
+      offset: 0,
+      line: 0,
+      column: 0
+    };
+  }
+  function push(stream, text2) {
+    const processText = stream.options["output.text"];
+    _push(stream, processText(text2, stream.offset, stream.line, stream.column));
+  }
+  function pushString(stream, value) {
+    const lines = splitByLines$1(value);
+    for (let i2 = 0, il3 = lines.length - 1; i2 <= il3; i2++) {
+      push(stream, lines[i2]);
+      if (i2 !== il3) {
+        pushNewline(stream, true);
+      }
+    }
+  }
+  function pushNewline(stream, indent) {
+    const baseIndent = stream.options["output.baseIndent"];
+    const newline3 = stream.options["output.newline"];
+    push(stream, newline3 + baseIndent);
+    stream.line++;
+    stream.column = baseIndent.length;
+    if (indent) {
+      pushIndent(stream, indent === true ? stream.level : indent);
+    }
+  }
+  function pushIndent(stream, size = stream.level) {
+    const indent = stream.options["output.indent"];
+    push(stream, indent.repeat(Math.max(size, 0)));
+  }
+  function pushField(stream, index, placeholder) {
+    const field2 = stream.options["output.field"];
+    _push(stream, field2(index, placeholder, stream.offset, stream.line, stream.column));
+  }
+  function tagName(name2, config22) {
+    return strCase(name2, config22.options["output.tagCase"]);
+  }
+  function attrName(name2, config22) {
+    return strCase(name2, config22.options["output.attributeCase"]);
+  }
+  function attrQuote(attr, config22, isOpen) {
+    if (attr.valueType === "expression") {
+      return isOpen ? expressionStart : expressionEnd;
+    }
+    return config22.options["output.attributeQuotes"] === "single" ? "'" : '"';
+  }
+  function isBooleanAttribute(attr, config22) {
+    return attr.boolean || config22.options["output.booleanAttributes"].includes((attr.name || "").toLowerCase());
+  }
+  function selfClose(config22) {
+    switch (config22.options["output.selfClosingStyle"]) {
+      case "xhtml":
+        return " /";
+      case "xml":
+        return "/";
+      default:
+        return "";
+    }
+  }
+  function isInline(node, config22) {
+    if (typeof node === "string") {
+      return config22.options.inlineElements.includes(node.toLowerCase());
+    }
+    return node.name ? isInline(node.name, config22) : Boolean(node.value && !node.attributes);
+  }
+  function splitByLines$1(text2) {
+    return text2.split(/\r\n|\r|\n/g);
+  }
+  function _push(stream, text2) {
+    stream.value += text2;
+    stream.offset += text2.length;
+    stream.column += text2.length;
+  }
+  function strCase(str, type) {
+    if (type) {
+      return type === "upper" ? str.toUpperCase() : str.toLowerCase();
+    }
+    return str;
+  }
+  var elementMap = {
+    p: "span",
+    ul: "li",
+    ol: "li",
+    table: "tr",
+    tr: "td",
+    tbody: "tr",
+    thead: "tr",
+    tfoot: "tr",
+    colgroup: "col",
+    select: "option",
+    optgroup: "option",
+    audio: "source",
+    video: "source",
+    object: "param",
+    map: "area"
+  };
+  function implicitTag(node, ancestors, config22) {
+    if (!node.name && node.attributes) {
+      resolveImplicitTag(node, ancestors, config22);
+    }
+  }
+  function resolveImplicitTag(node, ancestors, config22) {
+    const parent = getParentElement(ancestors);
+    const contextName = config22.context ? config22.context.name : "";
+    const parentName = lowercase(parent ? parent.name : contextName);
+    node.name = elementMap[parentName] || (isInline(parentName, config22) ? "span" : "div");
+  }
+  function lowercase(str) {
+    return (str || "").toLowerCase();
+  }
+  function getParentElement(ancestors) {
+    for (let i2 = ancestors.length - 1; i2 >= 0; i2--) {
+      const elem = ancestors[i2];
+      if (isNode(elem)) {
+        return elem;
+      }
+    }
+  }
+  var latin = {
+    "common": ["lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipisicing", "elit"],
+    "words": [
+      "exercitationem",
+      "perferendis",
+      "perspiciatis",
+      "laborum",
+      "eveniet",
+      "sunt",
+      "iure",
+      "nam",
+      "nobis",
+      "eum",
+      "cum",
+      "officiis",
+      "excepturi",
+      "odio",
+      "consectetur",
+      "quasi",
+      "aut",
+      "quisquam",
+      "vel",
+      "eligendi",
+      "itaque",
+      "non",
+      "odit",
+      "tempore",
+      "quaerat",
+      "dignissimos",
+      "facilis",
+      "neque",
+      "nihil",
+      "expedita",
+      "vitae",
+      "vero",
+      "ipsum",
+      "nisi",
+      "animi",
+      "cumque",
+      "pariatur",
+      "velit",
+      "modi",
+      "natus",
+      "iusto",
+      "eaque",
+      "sequi",
+      "illo",
+      "sed",
+      "ex",
+      "et",
+      "voluptatibus",
+      "tempora",
+      "veritatis",
+      "ratione",
+      "assumenda",
+      "incidunt",
+      "nostrum",
+      "placeat",
+      "aliquid",
+      "fuga",
+      "provident",
+      "praesentium",
+      "rem",
+      "necessitatibus",
+      "suscipit",
+      "adipisci",
+      "quidem",
+      "possimus",
+      "voluptas",
+      "debitis",
+      "sint",
+      "accusantium",
+      "unde",
+      "sapiente",
+      "voluptate",
+      "qui",
+      "aspernatur",
+      "laudantium",
+      "soluta",
+      "amet",
+      "quo",
+      "aliquam",
+      "saepe",
+      "culpa",
+      "libero",
+      "ipsa",
+      "dicta",
+      "reiciendis",
+      "nesciunt",
+      "doloribus",
+      "autem",
+      "impedit",
+      "minima",
+      "maiores",
+      "repudiandae",
+      "ipsam",
+      "obcaecati",
+      "ullam",
+      "enim",
+      "totam",
+      "delectus",
+      "ducimus",
+      "quis",
+      "voluptates",
+      "dolores",
+      "molestiae",
+      "harum",
+      "dolorem",
+      "quia",
+      "voluptatem",
+      "molestias",
+      "magni",
+      "distinctio",
+      "omnis",
+      "illum",
+      "dolorum",
+      "voluptatum",
+      "ea",
+      "quas",
+      "quam",
+      "corporis",
+      "quae",
+      "blanditiis",
+      "atque",
+      "deserunt",
+      "laboriosam",
+      "earum",
+      "consequuntur",
+      "hic",
+      "cupiditate",
+      "quibusdam",
+      "accusamus",
+      "ut",
+      "rerum",
+      "error",
+      "minus",
+      "eius",
+      "ab",
+      "ad",
+      "nemo",
+      "fugit",
+      "officia",
+      "at",
+      "in",
+      "id",
+      "quos",
+      "reprehenderit",
+      "numquam",
+      "iste",
+      "fugiat",
+      "sit",
+      "inventore",
+      "beatae",
+      "repellendus",
+      "magnam",
+      "recusandae",
+      "quod",
+      "explicabo",
+      "doloremque",
+      "aperiam",
+      "consequatur",
+      "asperiores",
+      "commodi",
+      "optio",
+      "dolor",
+      "labore",
+      "temporibus",
+      "repellat",
+      "veniam",
+      "architecto",
+      "est",
+      "esse",
+      "mollitia",
+      "nulla",
+      "a",
+      "similique",
+      "eos",
+      "alias",
+      "dolore",
+      "tenetur",
+      "deleniti",
+      "porro",
+      "facere",
+      "maxime",
+      "corrupti"
+    ]
+  };
+  var ru4 = {
+    "common": ["\u0434\u0430\u043B\u0435\u043A\u043E-\u0434\u0430\u043B\u0435\u043A\u043E", "\u0437\u0430", "\u0441\u043B\u043E\u0432\u0435\u0441\u043D\u044B\u043C\u0438", "\u0433\u043E\u0440\u0430\u043C\u0438", "\u0432 \u0441\u0442\u0440\u0430\u043D\u0435", "\u0433\u043B\u0430\u0441\u043D\u044B\u0445", "\u0438 \u0441\u043E\u0433\u043B\u0430\u0441\u043D\u044B\u0445", "\u0436\u0438\u0432\u0443\u0442", "\u0440\u044B\u0431\u043D\u044B\u0435", "\u0442\u0435\u043A\u0441\u0442\u044B"],
+    "words": [
+      "\u0432\u0434\u0430\u043B\u0438",
+      "\u043E\u0442 \u0432\u0441\u0435\u0445",
+      "\u043E\u043D\u0438",
+      "\u0431\u0443\u043A\u0432\u0435\u043D\u043D\u044B\u0445",
+      "\u0434\u043E\u043C\u0430\u0445",
+      "\u043D\u0430 \u0431\u0435\u0440\u0435\u0433\u0443",
+      "\u0441\u0435\u043C\u0430\u043D\u0442\u0438\u043A\u0430",
+      "\u0431\u043E\u043B\u044C\u0448\u043E\u0433\u043E",
+      "\u044F\u0437\u044B\u043A\u043E\u0432\u043E\u0433\u043E",
+      "\u043E\u043A\u0435\u0430\u043D\u0430",
+      "\u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439",
+      "\u0440\u0443\u0447\u0435\u0435\u043A",
+      "\u0434\u0430\u043B\u044C",
+      "\u0436\u0443\u0440\u0447\u0438\u0442",
+      "\u043F\u043E \u0432\u0441\u0435\u0439",
+      "\u043E\u0431\u0435\u0441\u043F\u0435\u0447\u0438\u0432\u0430\u0435\u0442",
+      "\u0435\u0435",
+      "\u0432\u0441\u0435\u043C\u0438",
+      "\u043D\u0435\u043E\u0431\u0445\u043E\u0434\u0438\u043C\u044B\u043C\u0438",
+      "\u043F\u0440\u0430\u0432\u0438\u043B\u0430\u043C\u0438",
+      "\u044D\u0442\u0430",
+      "\u043F\u0430\u0440\u0430\u0434\u0438\u0433\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0430\u044F",
+      "\u0441\u0442\u0440\u0430\u043D\u0430",
+      "\u043A\u043E\u0442\u043E\u0440\u043E\u0439",
+      "\u0436\u0430\u0440\u0435\u043D\u043D\u044B\u0435",
+      "\u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F",
+      "\u0437\u0430\u043B\u0435\u0442\u0430\u044E\u0442",
+      "\u043F\u0440\u044F\u043C\u043E",
+      "\u0440\u043E\u0442",
+      "\u0434\u0430\u0436\u0435",
+      "\u0432\u0441\u0435\u043C\u043E\u0433\u0443\u0449\u0430\u044F",
+      "\u043F\u0443\u043D\u043A\u0442\u0443\u0430\u0446\u0438\u044F",
+      "\u043D\u0435",
+      "\u0438\u043C\u0435\u0435\u0442",
+      "\u0432\u043B\u0430\u0441\u0442\u0438",
+      "\u043D\u0430\u0434",
+      "\u0440\u044B\u0431\u043D\u044B\u043C\u0438",
+      "\u0442\u0435\u043A\u0441\u0442\u0430\u043C\u0438",
+      "\u0432\u0435\u0434\u0443\u0449\u0438\u043C\u0438",
+      "\u0431\u0435\u0437\u043E\u0440\u0444\u043E\u0433\u0440\u0430\u0444\u0438\u0447\u043D\u044B\u0439",
+      "\u043E\u0431\u0440\u0430\u0437",
+      "\u0436\u0438\u0437\u043D\u0438",
+      "\u043E\u0434\u043D\u0430\u0436\u0434\u044B",
+      "\u043E\u0434\u043D\u0430",
+      "\u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0430\u044F",
+      "\u0441\u0442\u0440\u043E\u0447\u043A\u0430",
+      "\u0440\u044B\u0431\u043D\u043E\u0433\u043E",
+      "\u0442\u0435\u043A\u0441\u0442\u0430",
+      "\u0438\u043C\u0435\u043D\u0438",
+      "lorem",
+      "ipsum",
+      "\u0440\u0435\u0448\u0438\u043B\u0430",
+      "\u0432\u044B\u0439\u0442\u0438",
+      "\u0431\u043E\u043B\u044C\u0448\u043E\u0439",
+      "\u043C\u0438\u0440",
+      "\u0433\u0440\u0430\u043C\u043C\u0430\u0442\u0438\u043A\u0438",
+      "\u0432\u0435\u043B\u0438\u043A\u0438\u0439",
+      "\u043E\u043A\u0441\u043C\u043E\u043A\u0441",
+      "\u043F\u0440\u0435\u0434\u0443\u043F\u0440\u0435\u0436\u0434\u0430\u043B",
+      "\u043E",
+      "\u0437\u043B\u044B\u0445",
+      "\u0437\u0430\u043F\u044F\u0442\u044B\u0445",
+      "\u0434\u0438\u043A\u0438\u0445",
+      "\u0437\u043D\u0430\u043A\u0430\u0445",
+      "\u0432\u043E\u043F\u0440\u043E\u0441\u0430",
+      "\u043A\u043E\u0432\u0430\u0440\u043D\u044B\u0445",
+      "\u0442\u043E\u0447\u043A\u0430\u0445",
+      "\u0437\u0430\u043F\u044F\u0442\u043E\u0439",
+      "\u043D\u043E",
+      "\u0442\u0435\u043A\u0441\u0442",
+      "\u0434\u0430\u043B",
+      "\u0441\u0431\u0438\u0442\u044C",
+      "\u0441\u0435\u0431\u044F",
+      "\u0442\u043E\u043B\u043A\u0443",
+      "\u043E\u043D",
+      "\u0441\u043E\u0431\u0440\u0430\u043B",
+      "\u0441\u0435\u043C\u044C",
+      "\u0441\u0432\u043E\u0438\u0445",
+      "\u0437\u0430\u0433\u043B\u0430\u0432\u043D\u044B\u0445",
+      "\u0431\u0443\u043A\u0432",
+      "\u043F\u043E\u0434\u043F\u043E\u044F\u0441\u0430\u043B",
+      "\u0438\u043D\u0438\u0446\u0438\u0430\u043B",
+      "\u0437\u0430",
+      "\u043F\u043E\u044F\u0441",
+      "\u043F\u0443\u0441\u0442\u0438\u043B\u0441\u044F",
+      "\u0434\u043E\u0440\u043E\u0433\u0443",
+      "\u0432\u0437\u043E\u0431\u0440\u0430\u0432\u0448\u0438\u0441\u044C",
+      "\u043F\u0435\u0440\u0432\u0443\u044E",
+      "\u0432\u0435\u0440\u0448\u0438\u043D\u0443",
+      "\u043A\u0443\u0440\u0441\u0438\u0432\u043D\u044B\u0445",
+      "\u0433\u043E\u0440",
+      "\u0431\u0440\u043E\u0441\u0438\u043B",
+      "\u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439",
+      "\u0432\u0437\u0433\u043B\u044F\u0434",
+      "\u043D\u0430\u0437\u0430\u0434",
+      "\u0441\u0438\u043B\u0443\u044D\u0442",
+      "\u0441\u0432\u043E\u0435\u0433\u043E",
+      "\u0440\u043E\u0434\u043D\u043E\u0433\u043E",
+      "\u0433\u043E\u0440\u043E\u0434\u0430",
+      "\u0431\u0443\u043A\u0432\u043E\u0433\u0440\u0430\u0434",
+      "\u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A",
+      "\u0434\u0435\u0440\u0435\u0432\u043D\u0438",
+      "\u0430\u043B\u0444\u0430\u0432\u0438\u0442",
+      "\u043F\u043E\u0434\u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A",
+      "\u0441\u0432\u043E\u0435\u0433\u043E",
+      "\u043F\u0435\u0440\u0435\u0443\u043B\u043A\u0430",
+      "\u0433\u0440\u0443\u0441\u0442\u043D\u044B\u0439",
+      "\u0440\u0435\u0442\u043E\u0440\u0438\u0447\u0435\u0441\u043A\u0438\u0439",
+      "\u0432\u043E\u043F\u0440\u043E\u0441",
+      "\u0441\u043A\u0430\u0442\u0438\u043B\u0441\u044F",
+      "\u0435\u0433\u043E",
+      "\u0449\u0435\u043A\u0435",
+      "\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u043B",
+      "\u0441\u0432\u043E\u0439",
+      "\u043F\u0443\u0442\u044C",
+      "\u0434\u043E\u0440\u043E\u0433\u0435",
+      "\u0432\u0441\u0442\u0440\u0435\u0442\u0438\u043B",
+      "\u0440\u0443\u043A\u043E\u043F\u0438\u0441\u044C",
+      "\u043E\u043D\u0430",
+      "\u043F\u0440\u0435\u0434\u0443\u043F\u0440\u0435\u0434\u0438\u043B\u0430",
+      "\u043C\u043E\u0435\u0439",
+      "\u0432\u0441\u0435",
+      "\u043F\u0435\u0440\u0435\u043F\u0438\u0441\u044B\u0432\u0430\u0435\u0442\u0441\u044F",
+      "\u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u043E",
+      "\u0440\u0430\u0437",
+      "\u0435\u0434\u0438\u043D\u0441\u0442\u0432\u0435\u043D\u043D\u043E\u0435",
+      "\u0447\u0442\u043E",
+      "\u043C\u0435\u043D\u044F",
+      "\u043E\u0441\u0442\u0430\u043B\u043E\u0441\u044C",
+      "\u044D\u0442\u043E",
+      "\u043F\u0440\u0438\u0441\u0442\u0430\u0432\u043A\u0430",
+      "\u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0439\u0441\u044F",
+      "\u0442\u044B",
+      "\u043B\u0443\u0447\u0448\u0435",
+      "\u0441\u0432\u043E\u044E",
+      "\u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u0443\u044E",
+      "\u0441\u0442\u0440\u0430\u043D\u0443",
+      "\u043F\u043E\u0441\u043B\u0443\u0448\u0430\u0432\u0448\u0438\u0441\u044C",
+      "\u0440\u0443\u043A\u043E\u043F\u0438\u0441\u0438",
+      "\u043D\u0430\u0448",
+      "\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u043B",
+      "\u0441\u0432\u043E\u0439",
+      "\u043F\u0443\u0442\u044C",
+      "\u0432\u0441\u043A\u043E\u0440\u0435",
+      "\u0435\u043C\u0443",
+      "\u043F\u043E\u0432\u0441\u0442\u0440\u0435\u0447\u0430\u043B\u0441\u044F",
+      "\u043A\u043E\u0432\u0430\u0440\u043D\u044B\u0439",
+      "\u0441\u043E\u0441\u0442\u0430\u0432\u0438\u0442\u0435\u043B\u044C",
+      "\u0440\u0435\u043A\u043B\u0430\u043C\u043D\u044B\u0445",
+      "\u0442\u0435\u043A\u0441\u0442\u043E\u0432",
+      "\u043D\u0430\u043F\u043E\u0438\u0432\u0448\u0438\u0439",
+      "\u044F\u0437\u044B\u043A\u043E\u043C",
+      "\u0440\u0435\u0447\u044C\u044E",
+      "\u0437\u0430\u043C\u0430\u043D\u0438\u0432\u0448\u0438\u0439",
+      "\u0441\u0432\u043E\u0435",
+      "\u0430\u0433\u0435\u043D\u0442\u0441\u0442\u0432\u043E",
+      "\u043A\u043E\u0442\u043E\u0440\u043E\u0435",
+      "\u0438\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u043B\u043E",
+      "\u0441\u043D\u043E\u0432\u0430",
+      "\u0441\u043D\u043E\u0432\u0430",
+      "\u0441\u0432\u043E\u0438\u0445",
+      "\u043F\u0440\u043E\u0435\u043A\u0442\u0430\u0445",
+      "\u0435\u0441\u043B\u0438",
+      "\u043F\u0435\u0440\u0435\u043F\u0438\u0441\u0430\u043B\u0438",
+      "\u0442\u043E",
+      "\u0436\u0438\u0432\u0435\u0442",
+      "\u0442\u0430\u043C",
+      "\u0434\u043E",
+      "\u0441\u0438\u0445",
+      "\u043F\u043E\u0440"
+    ]
+  };
+  var sp2 = {
+    "common": ["mujer", "uno", "dolor", "m\xE1s", "de", "poder", "mismo", "si"],
+    "words": [
+      "ejercicio",
+      "preferencia",
+      "perspicacia",
+      "laboral",
+      "pa\xF1o",
+      "suntuoso",
+      "molde",
+      "namibia",
+      "planeador",
+      "mirar",
+      "dem\xE1s",
+      "oficinista",
+      "excepci\xF3n",
+      "odio",
+      "consecuencia",
+      "casi",
+      "auto",
+      "chicharra",
+      "velo",
+      "elixir",
+      "ataque",
+      "no",
+      "odio",
+      "temporal",
+      "cu\xF3rum",
+      "dign\xEDsimo",
+      "facilismo",
+      "letra",
+      "nihilista",
+      "expedici\xF3n",
+      "alma",
+      "alveolar",
+      "aparte",
+      "le\xF3n",
+      "animal",
+      "como",
+      "paria",
+      "belleza",
+      "modo",
+      "natividad",
+      "justo",
+      "ataque",
+      "s\xE9quito",
+      "pillo",
+      "sed",
+      "ex",
+      "y",
+      "voluminoso",
+      "temporalidad",
+      "verdades",
+      "racional",
+      "asunci\xF3n",
+      "incidente",
+      "marejada",
+      "placenta",
+      "amanecer",
+      "fuga",
+      "previsor",
+      "presentaci\xF3n",
+      "lejos",
+      "necesariamente",
+      "sospechoso",
+      "adiposidad",
+      "quind\xEDo",
+      "p\xF3cima",
+      "voluble",
+      "d\xE9bito",
+      "sinti\xF3",
+      "accesorio",
+      "falda",
+      "sapiencia",
+      "volutas",
+      "queso",
+      "permacultura",
+      "laudo",
+      "soluciones",
+      "entero",
+      "pan",
+      "litro",
+      "tonelada",
+      "culpa",
+      "libertario",
+      "mosca",
+      "dictado",
+      "reincidente",
+      "nascimiento",
+      "dolor",
+      "escolar",
+      "impedimento",
+      "m\xEDnima",
+      "mayores",
+      "repugnante",
+      "dulce",
+      "obcecado",
+      "monta\xF1a",
+      "enigma",
+      "total",
+      "delet\xE9reo",
+      "d\xE9cima",
+      "c\xE1bala",
+      "fotograf\xEDa",
+      "dolores",
+      "molesto",
+      "olvido",
+      "paciencia",
+      "resiliencia",
+      "voluntad",
+      "molestias",
+      "magn\xEDfico",
+      "distinci\xF3n",
+      "ovni",
+      "marejada",
+      "cerro",
+      "torre",
+      "y",
+      "abogada",
+      "manantial",
+      "corporal",
+      "agua",
+      "crep\xFAsculo",
+      "ataque",
+      "desierto",
+      "laboriosamente",
+      "angustia",
+      "afortunado",
+      "alma",
+      "encefalograma",
+      "materialidad",
+      "cosas",
+      "o",
+      "renuncia",
+      "error",
+      "menos",
+      "conejo",
+      "abad\xEDa",
+      "analfabeto",
+      "remo",
+      "fugacidad",
+      "oficio",
+      "en",
+      "alm\xE1cigo",
+      "vos",
+      "pan",
+      "represi\xF3n",
+      "n\xFAmeros",
+      "triste",
+      "refugiado",
+      "trote",
+      "inventor",
+      "corchea",
+      "repelente",
+      "magma",
+      "recusado",
+      "patr\xF3n",
+      "expl\xEDcito",
+      "paloma",
+      "s\xEDndrome",
+      "inmune",
+      "autoinmune",
+      "comodidad",
+      "ley",
+      "vietnamita",
+      "demonio",
+      "tasmania",
+      "repeler",
+      "ap\xE9ndice",
+      "arquitecto",
+      "columna",
+      "yugo",
+      "computador",
+      "mula",
+      "a",
+      "prop\xF3sito",
+      "fantas\xEDa",
+      "alias",
+      "rayo",
+      "tenedor",
+      "deleznable",
+      "ventana",
+      "cara",
+      "anemia",
+      "corrupto"
+    ]
+  };
+  var vocabularies = { ru: ru4, sp: sp2, latin };
+  var reLorem = /^lorem([a-z]*)(\d*)(-\d*)?$/i;
+  function lorem(node, ancestors, config22) {
+    let m2;
+    if (node.name && (m2 = node.name.match(reLorem))) {
+      const db = vocabularies[m2[1]] || vocabularies.latin;
+      const minWordCount = m2[2] ? Math.max(1, Number(m2[2])) : 30;
+      const maxWordCount = m2[3] ? Math.max(minWordCount, Number(m2[3].slice(1))) : minWordCount;
+      const wordCount = rand(minWordCount, maxWordCount);
+      const repeat = node.repeat || findRepeater(ancestors);
+      node.name = node.attributes = void 0;
+      node.value = [paragraph(db, wordCount, !repeat || repeat.value === 0)];
+      if (node.repeat && ancestors.length > 1) {
+        resolveImplicitTag(node, ancestors, config22);
+      }
+    }
+  }
+  function rand(from, to5) {
+    return Math.floor(Math.random() * (to5 - from) + from);
+  }
+  function sample(arr, count) {
+    const len = arr.length;
+    const iterations = Math.min(len, count);
+    const result = [];
+    while (result.length < iterations) {
+      const str = arr[rand(0, len)];
+      if (!result.includes(str)) {
+        result.push(str);
+      }
+    }
+    return result;
+  }
+  function choice(val) {
+    return val[rand(0, val.length - 1)];
+  }
+  function sentence(words, end) {
+    if (words.length) {
+      words = [capitalize(words[0])].concat(words.slice(1));
+    }
+    return words.join(" ") + (end || choice("?!..."));
+  }
+  function capitalize(word) {
+    return word[0].toUpperCase() + word.slice(1);
+  }
+  function insertCommas(words) {
+    if (words.length < 2) {
+      return words;
+    }
+    words = words.slice();
+    const len = words.length;
+    const hasComma = /,$/;
+    let totalCommas = 0;
+    if (len > 3 && len <= 6) {
+      totalCommas = rand(0, 1);
+    } else if (len > 6 && len <= 12) {
+      totalCommas = rand(0, 2);
+    } else {
+      totalCommas = rand(1, 4);
+    }
+    for (let i2 = 0, pos; i2 < totalCommas; i2++) {
+      pos = rand(0, len - 2);
+      if (!hasComma.test(words[pos])) {
+        words[pos] += ",";
+      }
+    }
+    return words;
+  }
+  function paragraph(dict, wordCount, startWithCommon) {
+    const result = [];
+    let totalWords = 0;
+    let words;
+    if (startWithCommon && dict.common) {
+      words = dict.common.slice(0, wordCount);
+      totalWords += words.length;
+      result.push(sentence(insertCommas(words), "."));
+    }
+    while (totalWords < wordCount) {
+      words = sample(dict.words, Math.min(rand(2, 30), wordCount - totalWords));
+      totalWords += words.length;
+      result.push(sentence(insertCommas(words)));
+    }
+    return result.join(" ");
+  }
+  function findRepeater(ancestors) {
+    for (let i2 = ancestors.length - 1; i2 >= 0; i2--) {
+      const element2 = ancestors[i2];
+      if (element2.type === "AbbreviationNode" && element2.repeat) {
+        return element2.repeat;
+      }
+    }
+  }
+  function xsl(node) {
+    if (matchesName(node.name) && node.attributes && (node.children.length || node.value)) {
+      node.attributes = node.attributes.filter(isAllowed);
+    }
+  }
+  function isAllowed(attr) {
+    return attr.name !== "select";
+  }
+  function matchesName(name2) {
+    return name2 === "xsl:variable" || name2 === "xsl:with-param";
+  }
+  var reElement = /^(-+)([a-z0-9]+[a-z0-9-]*)/i;
+  var reModifier = /^(_+)([a-z0-9]+[a-z0-9-_]*)/i;
+  var blockCandidates1 = (className) => /^[a-z]\-/i.test(className);
+  var blockCandidates2 = (className) => /^[a-z]/i.test(className);
+  function bem(node, ancestors, config22) {
+    expandClassNames(node);
+    expandShortNotation(node, ancestors, config22);
+  }
+  function expandClassNames(node) {
+    const data = getBEMData(node);
+    const classNames = [];
+    for (const cl3 of data.classNames) {
+      const ix = cl3.indexOf("_");
+      if (ix > 0 && !cl3.startsWith("-")) {
+        classNames.push(cl3.slice(0, ix));
+        classNames.push(cl3.slice(ix));
+      } else {
+        classNames.push(cl3);
+      }
+    }
+    if (classNames.length) {
+      data.classNames = classNames.filter(uniqueClass);
+      data.block = findBlockName(data.classNames);
+      updateClass(node, data.classNames.join(" "));
+    }
+  }
+  function expandShortNotation(node, ancestors, config22) {
+    const data = getBEMData(node);
+    const classNames = [];
+    const { options } = config22;
+    const path = ancestors.slice(1).concat(node);
+    for (let cl3 of data.classNames) {
+      let prefix = "";
+      let m2;
+      const originalClass = cl3;
+      if (m2 = cl3.match(reElement)) {
+        prefix = getBlockName(path, m2[1].length, config22.context) + options["bem.element"] + m2[2];
+        classNames.push(prefix);
+        cl3 = cl3.slice(m2[0].length);
+      }
+      if (m2 = cl3.match(reModifier)) {
+        if (!prefix) {
+          prefix = getBlockName(path, m2[1].length);
+          classNames.push(prefix);
+        }
+        classNames.push(`${prefix}${options["bem.modifier"]}${m2[2]}`);
+        cl3 = cl3.slice(m2[0].length);
+      }
+      if (cl3 === originalClass) {
+        classNames.push(originalClass);
+      }
+    }
+    const arrClassNames = classNames.filter(uniqueClass);
+    if (arrClassNames.length) {
+      updateClass(node, arrClassNames.join(" "));
+    }
+  }
+  function getBEMData(node) {
+    if (!node._bem) {
+      let classValue = "";
+      if (node.attributes) {
+        for (const attr of node.attributes) {
+          if (attr.name === "class" && attr.value) {
+            classValue = stringifyValue(attr.value);
+            break;
+          }
+        }
+      }
+      node._bem = parseBEM(classValue);
+    }
+    return node._bem;
+  }
+  function getBEMDataFromContext(context) {
+    if (!context._bem) {
+      context._bem = parseBEM(context.attributes && context.attributes.class || "");
+    }
+    return context._bem;
+  }
+  function parseBEM(classValue) {
+    const classNames = classValue ? classValue.split(/\s+/) : [];
+    return {
+      classNames,
+      block: findBlockName(classNames)
+    };
+  }
+  function getBlockName(ancestors, depth2 = 0, context) {
+    const maxParentIx = 0;
+    let parentIx = Math.max(ancestors.length - depth2, maxParentIx);
+    do {
+      const parent = ancestors[parentIx];
+      if (parent) {
+        const data = getBEMData(parent);
+        if (data.block) {
+          return data.block;
+        }
+      }
+    } while (maxParentIx < parentIx--);
+    if (context) {
+      const data = getBEMDataFromContext(context);
+      if (data.block) {
+        return data.block;
+      }
+    }
+    return "";
+  }
+  function findBlockName(classNames) {
+    return find2(classNames, blockCandidates1) || find2(classNames, blockCandidates2) || void 0;
+  }
+  function find2(classNames, filter) {
+    for (const cl3 of classNames) {
+      if (reElement.test(cl3) || reModifier.test(cl3)) {
+        break;
+      }
+      if (filter(cl3)) {
+        return cl3;
+      }
+    }
+  }
+  function updateClass(node, value) {
+    for (const attr of node.attributes) {
+      if (attr.name === "class") {
+        attr.value = [value];
+        break;
+      }
+    }
+  }
+  function stringifyValue(value) {
+    let result = "";
+    for (const t2 of value) {
+      result += typeof t2 === "string" ? t2 : t2.name;
+    }
+    return result;
+  }
+  function uniqueClass(item, ix, arr) {
+    return !!item && arr.indexOf(item) === ix;
+  }
+  function label(node) {
+    if (node.name === "label") {
+      const input = find$1(node, (n) => n.name === "input" || n.name === "textarea");
+      if (input) {
+        if (node.attributes) {
+          node.attributes = node.attributes.filter((attr) => {
+            return !(attr.name === "for" && isEmptyAttribute(attr));
+          });
+        }
+        if (input.attributes) {
+          input.attributes = input.attributes.filter((attr) => {
+            return !(attr.name === "id" && isEmptyAttribute(attr));
+          });
+        }
+      }
+    }
+  }
+  function isEmptyAttribute(attr) {
+    if (!attr.value) {
+      return true;
+    }
+    if (attr.value.length === 1) {
+      const token2 = attr.value[0];
+      if (token2 && typeof token2 !== "string" && !token2.name) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function walk(abbr, visitor, state) {
+    const callback = (ctx, index, items) => {
+      const { parent, current } = state;
+      state.parent = current;
+      state.current = ctx;
+      visitor(ctx, index, items, state, next2);
+      state.current = current;
+      state.parent = parent;
+    };
+    const next2 = (node, index, items) => {
+      state.ancestors.push(state.current);
+      callback(node, index, items);
+      state.ancestors.pop();
+    };
+    abbr.children.forEach(callback);
+  }
+  function createWalkState(config22) {
+    return {
+      // @ts-ignore: Will set value in iterator
+      current: null,
+      parent: void 0,
+      ancestors: [],
+      config: config22,
+      field: 1,
+      out: createOutputStream(config22.options)
+    };
+  }
+  var caret = [{ type: "Field", index: 0, name: "" }];
+  function isSnippet(node) {
+    return node ? !node.name && !node.attributes : false;
+  }
+  function isInlineElement(node, config22) {
+    return node ? isInline(node, config22) : false;
+  }
+  function isField(token2) {
+    return typeof token2 === "object" && token2.type === "Field";
+  }
+  function pushTokens(tokens, state) {
+    const { out } = state;
+    let largestIndex = -1;
+    for (const t2 of tokens) {
+      if (typeof t2 === "string") {
+        pushString(out, t2);
+      } else {
+        pushField(out, state.field + t2.index, t2.name);
+        if (t2.index > largestIndex) {
+          largestIndex = t2.index;
+        }
+      }
+    }
+    if (largestIndex !== -1) {
+      state.field += largestIndex + 1;
+    }
+  }
+  function splitByLines(tokens) {
+    const result = [];
+    let line = [];
+    for (const t2 of tokens) {
+      if (typeof t2 === "string") {
+        const lines = t2.split(/\r\n?|\n/g);
+        line.push(lines.shift() || "");
+        while (lines.length) {
+          result.push(line);
+          line = [lines.shift() || ""];
+        }
+      } else {
+        line.push(t2);
+      }
+    }
+    line.length && result.push(line);
+    return result;
+  }
+  function shouldOutputAttribute(attr) {
+    return !attr.implied || attr.valueType !== "raw" || !!attr.value && attr.value.length > 0;
+  }
+  var TemplateChars;
+  (function(TemplateChars2) {
+    TemplateChars2[TemplateChars2["Start"] = 91] = "Start";
+    TemplateChars2[TemplateChars2["End"] = 93] = "End";
+    TemplateChars2[TemplateChars2["Underscore"] = 95] = "Underscore";
+    TemplateChars2[TemplateChars2["Dash"] = 45] = "Dash";
+  })(TemplateChars || (TemplateChars = {}));
+  function template(text2) {
+    const tokens = [];
+    const scanner = { pos: 0, text: text2 };
+    let placeholder;
+    let offset = scanner.pos;
+    let pos = scanner.pos;
+    while (scanner.pos < scanner.text.length) {
+      pos = scanner.pos;
+      if (placeholder = consumePlaceholder(scanner)) {
+        if (offset !== scanner.pos) {
+          tokens.push(text2.slice(offset, pos));
+        }
+        tokens.push(placeholder);
+        offset = scanner.pos;
+      } else {
+        scanner.pos++;
+      }
+    }
+    if (offset !== scanner.pos) {
+      tokens.push(text2.slice(offset));
+    }
+    return tokens;
+  }
+  function consumePlaceholder(scanner) {
+    if (peek$1(scanner) === TemplateChars.Start) {
+      const start = ++scanner.pos;
+      let namePos = start;
+      let afterPos = start;
+      let stack = 1;
+      while (scanner.pos < scanner.text.length) {
+        const code22 = peek$1(scanner);
+        if (isTokenStart(code22)) {
+          namePos = scanner.pos;
+          while (isToken(peek$1(scanner))) {
+            scanner.pos++;
+          }
+          afterPos = scanner.pos;
+        } else {
+          if (code22 === TemplateChars.Start) {
+            stack++;
+          } else if (code22 === TemplateChars.End) {
+            if (--stack === 0) {
+              return {
+                before: scanner.text.slice(start, namePos),
+                after: scanner.text.slice(afterPos, scanner.pos++),
+                name: scanner.text.slice(namePos, afterPos)
+              };
+            }
+          }
+          scanner.pos++;
+        }
+      }
+    }
+  }
+  function peek$1(scanner, pos = scanner.pos) {
+    return scanner.text.charCodeAt(pos);
+  }
+  function isTokenStart(code22) {
+    return code22 >= 65 && code22 <= 90;
+  }
+  function isToken(code22) {
+    return isTokenStart(code22) || code22 > 47 && code22 < 58 || code22 === TemplateChars.Underscore || code22 === TemplateChars.Dash;
+  }
+  function createCommentState(config22) {
+    const { options } = config22;
+    return {
+      enabled: options["comment.enabled"],
+      trigger: options["comment.trigger"],
+      before: options["comment.before"] ? template(options["comment.before"]) : void 0,
+      after: options["comment.after"] ? template(options["comment.after"]) : void 0
+    };
+  }
+  function commentNodeBefore(node, state) {
+    if (shouldComment(node, state) && state.comment.before) {
+      output(node, state.comment.before, state);
+    }
+  }
+  function commentNodeAfter(node, state) {
+    if (shouldComment(node, state) && state.comment.after) {
+      output(node, state.comment.after, state);
+    }
+  }
+  function shouldComment(node, state) {
+    const { comment: comment2 } = state;
+    if (!comment2.enabled || !comment2.trigger || !node.name || !node.attributes) {
+      return false;
+    }
+    for (const attr of node.attributes) {
+      if (attr.name && comment2.trigger.includes(attr.name)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function output(node, tokens, state) {
+    const attrs = {};
+    const { out } = state;
+    for (const attr of node.attributes) {
+      if (attr.name && attr.value) {
+        attrs[attr.name.toUpperCase()] = attr.value;
+      }
+    }
+    for (const token2 of tokens) {
+      if (typeof token2 === "string") {
+        pushString(out, token2);
+      } else if (attrs[token2.name]) {
+        pushString(out, token2.before);
+        pushTokens(attrs[token2.name], state);
+        pushString(out, token2.after);
+      }
+    }
+  }
+  var htmlTagRegex = /^<([\w\-:]+)[\s>]/;
+  var reservedKeywords = /* @__PURE__ */ new Set([
+    "for",
+    "while",
+    "of",
+    "async",
+    "await",
+    "const",
+    "let",
+    "var",
+    "continue",
+    "break",
+    "debugger",
+    "do",
+    "export",
+    "import",
+    "in",
+    "instanceof",
+    "new",
+    "return",
+    "switch",
+    "this",
+    "throw",
+    "try",
+    "catch",
+    "typeof",
+    "void",
+    "with",
+    "yield"
+  ]);
+  function html2(abbr, config22) {
+    const state = createWalkState(config22);
+    state.comment = createCommentState(config22);
+    walk(abbr, element$1, state);
+    return state.out.value;
+  }
+  function element$1(node, index, items, state, next2) {
+    const { out, config: config22 } = state;
+    const format = shouldFormat$1(node, index, items, state);
+    const level = getIndent(state);
+    out.level += level;
+    format && pushNewline(out, true);
+    if (node.name) {
+      const name2 = tagName(node.name, config22);
+      commentNodeBefore(node, state);
+      pushString(out, `<${name2}`);
+      if (node.attributes) {
+        for (const attr of node.attributes) {
+          if (shouldOutputAttribute(attr)) {
+            pushAttribute(attr, state);
+          }
+        }
+      }
+      if (node.selfClosing && !node.children.length && !node.value) {
+        pushString(out, `${selfClose(config22)}>`);
+      } else {
+        pushString(out, ">");
+        if (!pushSnippet(node, state, next2)) {
+          if (node.value) {
+            const innerFormat = node.value.some(hasNewline) || startsWithBlockTag(node.value, config22);
+            innerFormat && pushNewline(state.out, ++out.level);
+            pushTokens(node.value, state);
+            innerFormat && pushNewline(state.out, --out.level);
+          }
+          node.children.forEach(next2);
+          if (!node.value && !node.children.length) {
+            const innerFormat = config22.options["output.formatLeafNode"] || config22.options["output.formatForce"].includes(node.name);
+            innerFormat && pushNewline(state.out, ++out.level);
+            pushTokens(caret, state);
+            innerFormat && pushNewline(state.out, --out.level);
+          }
+        }
+        pushString(out, `</${name2}>`);
+        commentNodeAfter(node, state);
+      }
+    } else if (!pushSnippet(node, state, next2) && node.value) {
+      pushTokens(node.value, state);
+      node.children.forEach(next2);
+    }
+    if (format && index === items.length - 1 && state.parent) {
+      const offset = isSnippet(state.parent) ? 0 : 1;
+      pushNewline(out, out.level - offset);
+    }
+    out.level -= level;
+  }
+  function pushAttribute(attr, state) {
+    const { out, config: config22 } = state;
+    if (attr.name) {
+      const attributes = config22.options["markup.attributes"];
+      const valuePrefix = config22.options["markup.valuePrefix"];
+      let { name: name2, value } = attr;
+      let lQuote = attrQuote(attr, config22, true);
+      let rQuote = attrQuote(attr, config22);
+      if (attributes) {
+        name2 = getMultiValue(name2, attributes, attr.multiple) || name2;
+      }
+      name2 = attrName(name2, config22);
+      if (config22.options["jsx.enabled"] && attr.multiple) {
+        lQuote = expressionStart;
+        rQuote = expressionEnd;
+      }
+      const prefix = valuePrefix ? getMultiValue(attr.name, valuePrefix, attr.multiple) : null;
+      if (prefix && (value === null || value === void 0 ? void 0 : value.length) === 1 && typeof value[0] === "string") {
+        const val = value[0];
+        value = [isPropKey(val) ? `${prefix}.${val}` : `${prefix}['${val}']`];
+        if (config22.options["jsx.enabled"]) {
+          lQuote = expressionStart;
+          rQuote = expressionEnd;
+        }
+      }
+      if (isBooleanAttribute(attr, config22) && !value) {
+        if (!config22.options["output.compactBoolean"]) {
+          value = [name2];
+        }
+      } else if (!value) {
+        value = caret;
+      }
+      pushString(out, " " + name2);
+      if (value) {
+        pushString(out, "=" + lQuote);
+        pushTokens(value, state);
+        pushString(out, rQuote);
+      } else if (config22.options["output.selfClosingStyle"] !== "html") {
+        pushString(out, "=" + lQuote + rQuote);
+      }
+    }
+  }
+  function pushSnippet(node, state, next2) {
+    if (node.value && node.children.length) {
+      const fieldIx = node.value.findIndex(isField);
+      if (fieldIx !== -1) {
+        pushTokens(node.value.slice(0, fieldIx), state);
+        const line = state.out.line;
+        let pos = fieldIx + 1;
+        node.children.forEach(next2);
+        if (state.out.line !== line && typeof node.value[pos] === "string") {
+          pushString(state.out, node.value[pos++].trimLeft());
+        }
+        pushTokens(node.value.slice(pos), state);
+        return true;
+      }
+    }
+    return false;
+  }
+  function shouldFormat$1(node, index, items, state) {
+    const { config: config22, parent } = state;
+    if (!config22.options["output.format"]) {
+      return false;
+    }
+    if (index === 0 && !parent) {
+      return false;
+    }
+    if (parent && isSnippet(parent) && items.length === 1) {
+      return false;
+    }
+    if (isSnippet(node)) {
+      const format = isSnippet(items[index - 1]) || isSnippet(items[index + 1]) || node.value.some(hasNewline) || node.value.some(isField) && node.children.length;
+      if (format) {
+        return true;
+      }
+    }
+    if (isInline(node, config22)) {
+      if (index === 0) {
+        for (let i2 = 0; i2 < items.length; i2++) {
+          if (!isInline(items[i2], config22)) {
+            return true;
+          }
+        }
+      } else if (!isInline(items[index - 1], config22)) {
+        return true;
+      }
+      if (config22.options["output.inlineBreak"]) {
+        let adjacentInline = 1;
+        let before = index;
+        let after = index;
+        while (isInlineElement(items[--before], config22)) {
+          adjacentInline++;
+        }
+        while (isInlineElement(items[++after], config22)) {
+          adjacentInline++;
+        }
+        if (adjacentInline >= config22.options["output.inlineBreak"]) {
+          return true;
+        }
+      }
+      for (let i2 = 0, il3 = node.children.length; i2 < il3; i2++) {
+        if (shouldFormat$1(node.children[i2], i2, node.children, state)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    return true;
+  }
+  function getIndent(state) {
+    const { config: config22, parent } = state;
+    if (!parent || isSnippet(parent) || parent.name && config22.options["output.formatSkip"].includes(parent.name)) {
+      return 0;
+    }
+    return 1;
+  }
+  function hasNewline(value) {
+    return typeof value === "string" && /\r|\n/.test(value);
+  }
+  function startsWithBlockTag(value, config22) {
+    if (value.length && typeof value[0] === "string") {
+      const matches = htmlTagRegex.exec(value[0]);
+      if ((matches === null || matches === void 0 ? void 0 : matches.length) && !config22.options["inlineElements"].includes(matches[1].toLowerCase())) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function getMultiValue(key, data, multiple) {
+    return multiple && data[`${key}*`] || data[key];
+  }
+  function isPropKey(name2) {
+    return !reservedKeywords.has(name2) && /^[a-zA-Z_$][\w_$]*$/.test(name2);
+  }
+  function indentFormat(abbr, config22, options) {
+    const state = createWalkState(config22);
+    state.options = options || {};
+    walk(abbr, element, state);
+    return state.out.value;
+  }
+  function element(node, index, items, state, next2) {
+    const { out, options } = state;
+    const { primary, secondary } = collectAttributes(node);
+    const level = state.parent ? 1 : 0;
+    out.level += level;
+    if (shouldFormat(node, index, items, state)) {
+      pushNewline(out, true);
+    }
+    if (node.name && (node.name !== "div" || !primary.length)) {
+      pushString(out, (options.beforeName || "") + node.name + (options.afterName || ""));
+    }
+    pushPrimaryAttributes(primary, state);
+    pushSecondaryAttributes(secondary.filter(shouldOutputAttribute), state);
+    if (node.selfClosing && !node.value && !node.children.length) {
+      if (state.options.selfClose) {
+        pushString(out, state.options.selfClose);
+      }
+    } else {
+      pushValue(node, state);
+      node.children.forEach(next2);
+    }
+    out.level -= level;
+  }
+  function collectAttributes(node) {
+    const primary = [];
+    const secondary = [];
+    if (node.attributes) {
+      for (const attr of node.attributes) {
+        if (isPrimaryAttribute(attr)) {
+          primary.push(attr);
+        } else {
+          secondary.push(attr);
+        }
+      }
+    }
+    return { primary, secondary };
+  }
+  function pushPrimaryAttributes(attrs, state) {
+    for (const attr of attrs) {
+      if (attr.value) {
+        if (attr.name === "class") {
+          pushString(state.out, ".");
+          const tokens = attr.value.map((t2) => typeof t2 === "string" ? t2.replace(/\s+/g, ".") : t2);
+          pushTokens(tokens, state);
+        } else {
+          pushString(state.out, "#");
+          pushTokens(attr.value, state);
+        }
+      }
+    }
+  }
+  function pushSecondaryAttributes(attrs, state) {
+    if (attrs.length) {
+      const { out, config: config22, options } = state;
+      options.beforeAttribute && pushString(out, options.beforeAttribute);
+      for (let i2 = 0; i2 < attrs.length; i2++) {
+        const attr = attrs[i2];
+        pushString(out, attrName(attr.name || "", config22));
+        if (isBooleanAttribute(attr, config22) && !attr.value) {
+          if (!config22.options["output.compactBoolean"] && options.booleanValue) {
+            pushString(out, "=" + options.booleanValue);
+          }
+        } else {
+          pushString(out, "=" + attrQuote(attr, config22, true));
+          pushTokens(attr.value || caret, state);
+          pushString(out, attrQuote(attr, config22));
+        }
+        if (i2 !== attrs.length - 1 && options.glueAttribute) {
+          pushString(out, options.glueAttribute);
+        }
+      }
+      options.afterAttribute && pushString(out, options.afterAttribute);
+    }
+  }
+  function pushValue(node, state) {
+    if (!node.value && node.children.length) {
+      return;
+    }
+    const value = node.value || caret;
+    const lines = splitByLines(value);
+    const { out, options } = state;
+    if (lines.length === 1) {
+      if (node.name || node.attributes) {
+        push(out, " ");
+      }
+      pushTokens(value, state);
+    } else {
+      const lineLengths = [];
+      let maxLength = 0;
+      for (const line of lines) {
+        const len = valueLength(line);
+        lineLengths.push(len);
+        if (len > maxLength) {
+          maxLength = len;
+        }
+      }
+      out.level++;
+      for (let i2 = 0; i2 < lines.length; i2++) {
+        pushNewline(out, true);
+        options.beforeTextLine && push(out, options.beforeTextLine);
+        pushTokens(lines[i2], state);
+        if (options.afterTextLine) {
+          push(out, " ".repeat(maxLength - lineLengths[i2]));
+          push(out, options.afterTextLine);
+        }
+      }
+      out.level--;
+    }
+  }
+  function isPrimaryAttribute(attr) {
+    return attr.name === "class" || attr.name === "id";
+  }
+  function valueLength(tokens) {
+    let len = 0;
+    for (const token2 of tokens) {
+      len += typeof token2 === "string" ? token2.length : token2.name.length;
+    }
+    return len;
+  }
+  function shouldFormat(node, index, items, state) {
+    if (!state.parent && index === 0) {
+      return false;
+    }
+    return !isSnippet(node);
+  }
+  function haml(abbr, config22) {
+    return indentFormat(abbr, config22, {
+      beforeName: "%",
+      beforeAttribute: "(",
+      afterAttribute: ")",
+      glueAttribute: " ",
+      afterTextLine: " |",
+      booleanValue: "true",
+      selfClose: "/"
+    });
+  }
+  function slim(abbr, config22) {
+    return indentFormat(abbr, config22, {
+      beforeAttribute: " ",
+      glueAttribute: " ",
+      beforeTextLine: "| ",
+      selfClose: "/"
+    });
+  }
+  function pug(abbr, config22) {
+    return indentFormat(abbr, config22, {
+      beforeAttribute: "(",
+      afterAttribute: ")",
+      glueAttribute: ", ",
+      beforeTextLine: "| ",
+      selfClose: config22.options["output.selfClosingStyle"] === "xml" ? "/" : ""
+    });
+  }
+  var formatters = { html: html2, haml, slim, pug };
+  function parse$1(abbr, config22) {
+    let oldTextValue;
+    if (typeof abbr === "string") {
+      const parseOpt = Object.assign({}, config22);
+      if (config22.options["jsx.enabled"]) {
+        parseOpt.jsx = true;
+      }
+      if (config22.options["markup.href"]) {
+        parseOpt.href = true;
+      }
+      abbr = parseAbbreviation(abbr, parseOpt);
+      oldTextValue = config22.text;
+      config22.text = void 0;
+    }
+    abbr = resolveSnippets(abbr, config22);
+    walk$1(abbr, transform, config22);
+    config22.text = oldTextValue !== null && oldTextValue !== void 0 ? oldTextValue : config22.text;
+    return abbr;
+  }
+  function stringify(abbr, config22) {
+    const formatter = formatters[config22.syntax] || html2;
+    return formatter(abbr, config22);
+  }
+  function transform(node, ancestors, config22) {
+    implicitTag(node, ancestors, config22);
+    mergeAttributes(node, config22);
+    lorem(node, ancestors, config22);
+    if (config22.syntax === "xsl") {
+      xsl(node);
+    }
+    if (config22.type === "markup") {
+      label(node);
+    }
+    if (config22.options["bem.enabled"]) {
+      bem(node, ancestors, config22);
+    }
+  }
+  var CSSSnippetType;
+  (function(CSSSnippetType2) {
+    CSSSnippetType2["Raw"] = "Raw";
+    CSSSnippetType2["Property"] = "Property";
+  })(CSSSnippetType || (CSSSnippetType = {}));
+  var reProperty = /^([a-z-]+)(?:\s*:\s*([^\n\r;]+?);*)?$/;
+  var opt = { value: true };
+  function createSnippet(key, value) {
+    const m2 = value.match(reProperty);
+    if (m2) {
+      const keywords2 = {};
+      const parsed = m2[2] ? m2[2].split("|").map(parseValue) : [];
+      for (const item of parsed) {
+        for (const cssVal of item) {
+          collectKeywords(cssVal, keywords2);
+        }
+      }
+      return {
+        type: CSSSnippetType.Property,
+        key,
+        property: m2[1],
+        value: parsed,
+        keywords: keywords2,
+        dependencies: []
+      };
+    }
+    return { type: CSSSnippetType.Raw, key, value };
+  }
+  function nest(snippets2) {
+    snippets2 = snippets2.slice().sort(snippetsSort);
+    const stack = [];
+    let prev2;
+    for (const cur2 of snippets2.filter(isProperty)) {
+      while (stack.length) {
+        prev2 = stack[stack.length - 1];
+        if (cur2.property.startsWith(prev2.property) && cur2.property.charCodeAt(prev2.property.length) === 45) {
+          prev2.dependencies.push(cur2);
+          stack.push(cur2);
+          break;
+        }
+        stack.pop();
+      }
+      if (!stack.length) {
+        stack.push(cur2);
+      }
+    }
+    return snippets2;
+  }
+  function snippetsSort(a2, b5) {
+    if (a2.key === b5.key) {
+      return 0;
+    }
+    return a2.key < b5.key ? -1 : 1;
+  }
+  function parseValue(value) {
+    return parse$2(value.trim(), opt)[0].value;
+  }
+  function isProperty(snippet2) {
+    return snippet2.type === CSSSnippetType.Property;
+  }
+  function collectKeywords(cssVal, dest) {
+    for (const v4 of cssVal.value) {
+      if (v4.type === "Literal") {
+        dest[v4.value] = v4;
+      } else if (v4.type === "FunctionCall") {
+        dest[v4.name] = v4;
+      } else if (v4.type === "Field") {
+        const value = v4.name.trim();
+        if (value) {
+          dest[value] = { type: "Literal", value };
+        }
+      }
+    }
+  }
+  function scoreMatch(str1, str2, partialMatch = false) {
+    str1 = str1.toLowerCase();
+    str2 = str2.toLowerCase();
+    if (str1 === str2) {
+      return 1;
+    }
+    if (!str1 || !str2 || str1.charCodeAt(0) !== str2.charCodeAt(0)) {
+      return 0;
+    }
+    const str1Len = str1.length;
+    const str2Len = str2.length;
+    if (!partialMatch && str1Len > str2Len) {
+      return 0;
+    }
+    const minLength = Math.min(str1Len, str2Len);
+    const maxLength = Math.max(str1Len, str2Len);
+    let i2 = 1;
+    let j6 = 1;
+    let score2 = maxLength;
+    let ch1 = 0;
+    let ch2 = 0;
+    let found = false;
+    let acronym = false;
+    while (i2 < str1Len) {
+      ch1 = str1.charCodeAt(i2);
+      found = false;
+      acronym = false;
+      while (j6 < str2Len) {
+        ch2 = str2.charCodeAt(j6);
+        if (ch1 === ch2) {
+          found = true;
+          score2 += maxLength - (acronym ? i2 : j6);
+          break;
+        }
+        acronym = ch2 === 45;
+        j6++;
+      }
+      if (!found) {
+        if (!partialMatch) {
+          return 0;
+        }
+        break;
+      }
+      i2++;
+    }
+    const matchRatio = i2 / maxLength;
+    const delta = maxLength - minLength;
+    const maxScore = sum(maxLength) - sum(delta);
+    return score2 * matchRatio / maxScore;
+  }
+  function sum(n) {
+    return n * (n + 1) / 2;
+  }
+  function color(token2, shortHex) {
+    if (!token2.r && !token2.g && !token2.b && !token2.a) {
+      return "transparent";
+    } else if (token2.a === 1) {
+      return asHex(token2, shortHex);
+    }
+    return asRGB(token2);
+  }
+  function asHex(token2, short) {
+    const fn4 = short && isShortHex(token2.r) && isShortHex(token2.g) && isShortHex(token2.b) ? toShortHex : toHex;
+    return "#" + fn4(token2.r) + fn4(token2.g) + fn4(token2.b);
+  }
+  function asRGB(token2) {
+    const values2 = [token2.r, token2.g, token2.b];
+    if (token2.a !== 1) {
+      values2.push(frac(token2.a, 8));
+    }
+    return `${values2.length === 3 ? "rgb" : "rgba"}(${values2.join(", ")})`;
+  }
+  function frac(num, digits = 4) {
+    return num.toFixed(digits).replace(/\.?0+$/, "");
+  }
+  function isShortHex(hex) {
+    return !(hex % 17);
+  }
+  function toShortHex(num) {
+    return (num >> 4).toString(16);
+  }
+  function toHex(num) {
+    return pad(num.toString(16), 2);
+  }
+  function pad(value, len) {
+    while (value.length < len) {
+      value = "0" + value;
+    }
+    return value;
+  }
+  var CSSAbbreviationScope = {
+    /** Include all possible snippets in match */
+    Global: "@@global",
+    /** Include raw snippets only (e.g. no properties) in abbreviation match */
+    Section: "@@section",
+    /** Include properties only in abbreviation match */
+    Property: "@@property",
+    /** Resolve abbreviation in context of CSS property value */
+    Value: "@@value"
+  };
+  function css2(abbr, config22) {
+    var _a4;
+    const out = createOutputStream(config22.options);
+    const format = config22.options["output.format"];
+    if (((_a4 = config22.context) === null || _a4 === void 0 ? void 0 : _a4.name) === CSSAbbreviationScope.Section) {
+      abbr = abbr.filter((node) => node.snippet);
+    }
+    for (let i2 = 0; i2 < abbr.length; i2++) {
+      if (format && i2 !== 0) {
+        pushNewline(out, true);
+      }
+      property(abbr[i2], out, config22);
+    }
+    return out.value;
+  }
+  function property(node, out, config22) {
+    const isJSON = config22.options["stylesheet.json"];
+    if (node.name) {
+      const name2 = isJSON ? toCamelCase(node.name) : node.name;
+      pushString(out, name2 + config22.options["stylesheet.between"]);
+      if (node.value.length) {
+        propertyValue(node, out, config22);
+      } else {
+        pushField(out, 0, "");
+      }
+      if (isJSON) {
+        push(out, ",");
+      } else {
+        outputImportant(node, out, true);
+        push(out, config22.options["stylesheet.after"]);
+      }
+    } else {
+      for (const cssVal of node.value) {
+        for (const v4 of cssVal.value) {
+          outputToken(v4, out, config22);
+        }
+      }
+      outputImportant(node, out, node.value.length > 0);
+    }
+  }
+  function propertyValue(node, out, config22) {
+    const isJSON = config22.options["stylesheet.json"];
+    const num = isJSON ? getSingleNumeric(node) : null;
+    if (num && (!num.unit || num.unit === "px")) {
+      push(out, String(num.value));
+    } else {
+      const quote2 = getQuote(config22);
+      isJSON && push(out, quote2);
+      for (let i2 = 0; i2 < node.value.length; i2++) {
+        if (i2 !== 0) {
+          push(out, ", ");
+        }
+        outputValue(node.value[i2], out, config22);
+      }
+      isJSON && push(out, quote2);
+    }
+  }
+  function outputImportant(node, out, separator) {
+    if (node.important) {
+      if (separator) {
+        push(out, " ");
+      }
+      push(out, "!important");
+    }
+  }
+  function outputValue(value, out, config22) {
+    for (let i2 = 0, prevEnd = -1; i2 < value.value.length; i2++) {
+      const token2 = value.value[i2];
+      if (i2 !== 0 && (token2.type !== "Field" || token2.start !== prevEnd)) {
+        push(out, " ");
+      }
+      outputToken(token2, out, config22);
+      prevEnd = token2["end"];
+    }
+  }
+  function outputToken(token2, out, config22) {
+    if (token2.type === "ColorValue") {
+      push(out, color(token2, config22.options["stylesheet.shortHex"]));
+    } else if (token2.type === "Literal" || token2.type === "CustomProperty") {
+      pushString(out, token2.value);
+    } else if (token2.type === "NumberValue") {
+      pushString(out, frac(token2.value, 4) + token2.unit);
+    } else if (token2.type === "StringValue") {
+      const quote2 = token2.quote === "double" ? '"' : "'";
+      pushString(out, quote2 + token2.value + quote2);
+    } else if (token2.type === "Field") {
+      pushField(out, token2.index, token2.name);
+    } else if (token2.type === "FunctionCall") {
+      push(out, token2.name + "(");
+      for (let i2 = 0; i2 < token2.arguments.length; i2++) {
+        if (i2) {
+          push(out, ", ");
+        }
+        outputValue(token2.arguments[i2], out, config22);
+      }
+      push(out, ")");
+    }
+  }
+  function getSingleNumeric(node) {
+    if (node.value.length === 1) {
+      const cssVal = node.value[0];
+      if (cssVal.value.length === 1 && cssVal.value[0].type === "NumberValue") {
+        return cssVal.value[0];
+      }
+    }
+  }
+  function toCamelCase(str) {
+    return str.replace(/\-(\w)/g, (_3, letter) => letter.toUpperCase());
+  }
+  function getQuote(config22) {
+    return config22.options["stylesheet.jsonDoubleQuotes"] ? '"' : "'";
+  }
+  var gradientName = "lg";
+  function parse$3(abbr, config22) {
+    var _a4;
+    const snippets2 = ((_a4 = config22.cache) === null || _a4 === void 0 ? void 0 : _a4.stylesheetSnippets) || convertSnippets(config22.snippets);
+    const result = [];
+    if (config22.cache) {
+      config22.cache.stylesheetSnippets = snippets2;
+    }
+    if (typeof abbr === "string") {
+      abbr = parse$2(abbr, { value: isValueScope(config22) });
+    }
+    const filteredSnippets = getSnippetsForScope(snippets2, config22);
+    for (const node of abbr) {
+      const resolved = resolveNode2(node, filteredSnippets, config22);
+      if (resolved) {
+        result.push(resolved);
+      }
+    }
+    return result;
+  }
+  function convertSnippets(snippets2) {
+    const result = [];
+    for (const key of Object.keys(snippets2)) {
+      result.push(createSnippet(key, snippets2[key]));
+    }
+    return nest(result);
+  }
+  function resolveNode2(node, snippets2, config22) {
+    if (!resolveGradient(node, config22)) {
+      const score2 = config22.options["stylesheet.fuzzySearchMinScore"];
+      if (isValueScope(config22)) {
+        const propName = config22.context.name;
+        const snippet2 = snippets2.find((s) => s.type === CSSSnippetType.Property && s.property === propName);
+        resolveValueKeywords(node, config22, snippet2, score2);
+        node.snippet = snippet2;
+      } else if (node.name) {
+        const snippet2 = findBestMatch(node.name, snippets2, score2, true);
+        node.snippet = snippet2;
+        if (snippet2) {
+          const resolved = snippet2.type === CSSSnippetType.Property ? resolveAsProperty(node, snippet2, config22) : resolveAsSnippet(node, snippet2);
+          if (resolved) {
+            node = resolved;
+          } else if (config22.options["stylesheet.strictMatch"]) {
+            return null;
+          }
+        }
+      }
+    }
+    if (node.name || config22.context) {
+      resolveNumericValue(node, config22);
+    }
+    return node;
+  }
+  function resolveGradient(node, config22) {
+    let gradientFn = null;
+    const cssVal = node.value.length === 1 ? node.value[0] : null;
+    if (cssVal && cssVal.value.length === 1) {
+      const v4 = cssVal.value[0];
+      if (v4.type === "FunctionCall" && v4.name === gradientName) {
+        gradientFn = v4;
+      }
+    }
+    if (gradientFn || node.name === gradientName) {
+      if (!gradientFn) {
+        gradientFn = {
+          type: "FunctionCall",
+          name: "linear-gradient",
+          arguments: [cssValue(field$3(0, ""))]
+        };
+      } else {
+        gradientFn = Object.assign(Object.assign({}, gradientFn), { name: "linear-gradient" });
+      }
+      if (!config22.context) {
+        node.name = "background-image";
+      }
+      node.value = [cssValue(gradientFn)];
+      return true;
+    }
+    return false;
+  }
+  function resolveAsProperty(node, snippet2, config22) {
+    const abbr = node.name;
+    const inlineValue = getUnmatchedPart(abbr, snippet2.key);
+    if (inlineValue) {
+      if (node.value.length) {
+        return null;
+      }
+      const kw = resolveKeyword(inlineValue, config22, snippet2);
+      if (!kw) {
+        return null;
+      }
+      node.value.push(cssValue(kw));
+    }
+    node.name = snippet2.property;
+    if (node.value.length) {
+      resolveValueKeywords(node, config22, snippet2);
+    } else if (snippet2.value.length) {
+      const defaultValue = snippet2.value[0];
+      node.value = snippet2.value.length === 1 || defaultValue.some(hasField) ? defaultValue : defaultValue.map((n) => wrapWithField(n, config22));
+    }
+    return node;
+  }
+  function resolveValueKeywords(node, config22, snippet2, minScore) {
+    for (const cssVal of node.value) {
+      const value = [];
+      for (const token2 of cssVal.value) {
+        if (token2.type === "Literal") {
+          value.push(resolveKeyword(token2.value, config22, snippet2, minScore) || token2);
+        } else if (token2.type === "FunctionCall") {
+          const match = resolveKeyword(token2.name, config22, snippet2, minScore);
+          if (match && match.type === "FunctionCall") {
+            value.push(Object.assign(Object.assign({}, match), { arguments: token2.arguments.concat(match.arguments.slice(token2.arguments.length)) }));
+          } else {
+            value.push(token2);
+          }
+        } else {
+          value.push(token2);
+        }
+      }
+      cssVal.value = value;
+    }
+  }
+  function resolveAsSnippet(node, snippet2) {
+    let offset = 0;
+    let m2;
+    const reField = /\$\{(\d+)(:[^}]+)?\}/g;
+    const inputValue = node.value[0];
+    const outputValue2 = [];
+    while (m2 = reField.exec(snippet2.value)) {
+      if (offset !== m2.index) {
+        outputValue2.push(literal2(snippet2.value.slice(offset, m2.index)));
+      }
+      offset = m2.index + m2[0].length;
+      if (inputValue && inputValue.value.length) {
+        outputValue2.push(inputValue.value.shift());
+      } else {
+        outputValue2.push(field$3(Number(m2[1]), m2[2] ? m2[2].slice(1) : ""));
+      }
+    }
+    const tail = snippet2.value.slice(offset);
+    if (tail) {
+      outputValue2.push(literal2(tail));
+    }
+    node.name = void 0;
+    node.value = [cssValue(...outputValue2)];
+    return node;
+  }
+  function findBestMatch(abbr, items, minScore = 0, partialMatch = false) {
+    let matchedItem = null;
+    let maxScore = 0;
+    for (const item of items) {
+      const score2 = scoreMatch(abbr, getScoringPart(item), partialMatch);
+      if (score2 === 1) {
+        return item;
+      }
+      if (score2 && score2 >= maxScore) {
+        maxScore = score2;
+        matchedItem = item;
+      }
+    }
+    return maxScore >= minScore ? matchedItem : null;
+  }
+  function getScoringPart(item) {
+    return typeof item === "string" ? item : item.key;
+  }
+  function getUnmatchedPart(abbr, str) {
+    for (let i2 = 0, lastPos = 0; i2 < abbr.length; i2++) {
+      lastPos = str.indexOf(abbr[i2], lastPos);
+      if (lastPos === -1) {
+        return abbr.slice(i2);
+      }
+      lastPos++;
+    }
+    return "";
+  }
+  function resolveKeyword(kw, config22, snippet2, minScore) {
+    let ref;
+    if (snippet2) {
+      if (ref = findBestMatch(kw, Object.keys(snippet2.keywords), minScore)) {
+        return snippet2.keywords[ref];
+      }
+      for (const dep of snippet2.dependencies) {
+        if (ref = findBestMatch(kw, Object.keys(dep.keywords), minScore)) {
+          return dep.keywords[ref];
+        }
+      }
+    }
+    if (ref = findBestMatch(kw, config22.options["stylesheet.keywords"], minScore)) {
+      return literal2(ref);
+    }
+    return null;
+  }
+  function resolveNumericValue(node, config22) {
+    const aliases = config22.options["stylesheet.unitAliases"];
+    const unitless = config22.options["stylesheet.unitless"];
+    for (const v4 of node.value) {
+      for (const t2 of v4.value) {
+        if (t2.type === "NumberValue") {
+          if (t2.unit) {
+            t2.unit = aliases[t2.unit] || t2.unit;
+          } else if (t2.value !== 0 && !unitless.includes(node.name)) {
+            t2.unit = t2.rawValue.includes(".") ? config22.options["stylesheet.floatUnit"] : config22.options["stylesheet.intUnit"];
+          }
+        }
+      }
+    }
+  }
+  function cssValue(...args) {
+    return {
+      type: "CSSValue",
+      value: args
+    };
+  }
+  function literal2(value) {
+    return { type: "Literal", value };
+  }
+  function field$3(index, name2) {
+    return { type: "Field", index, name: name2 };
+  }
+  function hasField(value) {
+    for (const v4 of value.value) {
+      if (v4.type === "Field" || v4.type === "FunctionCall" && v4.arguments.some(hasField)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function wrapWithField(node, config22, state = { index: 1 }) {
+    let value = [];
+    for (const v4 of node.value) {
+      switch (v4.type) {
+        case "ColorValue":
+          value.push(field$3(state.index++, color(v4, config22.options["stylesheet.shortHex"])));
+          break;
+        case "Literal":
+          value.push(field$3(state.index++, v4.value));
+          break;
+        case "NumberValue":
+          value.push(field$3(state.index++, `${v4.value}${v4.unit}`));
+          break;
+        case "StringValue":
+          const q4 = v4.quote === "single" ? "'" : '"';
+          value.push(field$3(state.index++, q4 + v4.value + q4));
+          break;
+        case "FunctionCall":
+          value.push(field$3(state.index++, v4.name), literal2("("));
+          for (let i2 = 0, il3 = v4.arguments.length; i2 < il3; i2++) {
+            value = value.concat(wrapWithField(v4.arguments[i2], config22, state).value);
+            if (i2 !== il3 - 1) {
+              value.push(literal2(", "));
+            }
+          }
+          value.push(literal2(")"));
+          break;
+        default:
+          value.push(v4);
+      }
+    }
+    return Object.assign(Object.assign({}, node), { value });
+  }
+  function isValueScope(config22) {
+    if (config22.context) {
+      return config22.context.name === CSSAbbreviationScope.Value || !config22.context.name.startsWith("@@");
+    }
+    return false;
+  }
+  function getSnippetsForScope(snippets2, config22) {
+    if (config22.context) {
+      if (config22.context.name === CSSAbbreviationScope.Section) {
+        return snippets2.filter((s) => s.type === CSSSnippetType.Raw);
+      }
+      if (config22.context.name === CSSAbbreviationScope.Property) {
+        return snippets2.filter((s) => s.type === CSSSnippetType.Property);
+      }
+    }
+    return snippets2;
+  }
+  var markupSnippets = {
+    "a": "a[href]",
+    "a:blank": "a[href='http://${0}' target='_blank' rel='noopener noreferrer']",
+    "a:link": "a[href='http://${0}']",
+    "a:mail": "a[href='mailto:${0}']",
+    "a:tel": "a[href='tel:+${0}']",
+    "abbr": "abbr[title]",
+    "acr|acronym": "acronym[title]",
+    "base": "base[href]/",
+    "basefont": "basefont/",
+    "br": "br/",
+    "frame": "frame/",
+    "hr": "hr/",
+    "bdo": "bdo[dir]",
+    "bdo:r": "bdo[dir=rtl]",
+    "bdo:l": "bdo[dir=ltr]",
+    "col": "col/",
+    "link": "link[rel=stylesheet href]/",
+    "link:css": "link[href='${1:style}.css']",
+    "link:print": "link[href='${1:print}.css' media=print]",
+    "link:favicon": "link[rel='shortcut icon' type=image/x-icon href='${1:favicon.ico}']",
+    "link:mf|link:manifest": "link[rel='manifest' href='${1:manifest.json}']",
+    "link:touch": "link[rel=apple-touch-icon href='${1:favicon.png}']",
+    "link:rss": "link[rel=alternate type=application/rss+xml title=RSS href='${1:rss.xml}']",
+    "link:atom": "link[rel=alternate type=application/atom+xml title=Atom href='${1:atom.xml}']",
+    "link:im|link:import": "link[rel=import href='${1:component}.html']",
+    "meta": "meta/",
+    "meta:utf": "meta[http-equiv=Content-Type content='text/html;charset=UTF-8']",
+    "meta:vp": "meta[name=viewport content='width=${1:device-width}, initial-scale=${2:1.0}']",
+    "meta:compat": "meta[http-equiv=X-UA-Compatible content='${1:IE=7}']",
+    "meta:edge": "meta:compat[content='${1:ie=edge}']",
+    "meta:redirect": "meta[http-equiv=refresh content='0; url=${1:http://example.com}']",
+    "meta:refresh": "meta[http-equiv=refresh content='${1:5}']",
+    "meta:kw": "meta[name=keywords content]",
+    "meta:desc": "meta[name=description content]",
+    "style": "style",
+    "script": "script",
+    "script:src": "script[src]",
+    "script:module": "script[type=module src]",
+    "img": "img[src alt]/",
+    "img:s|img:srcset": "img[srcset src alt]",
+    "img:z|img:sizes": "img[sizes srcset src alt]",
+    "picture": "picture",
+    "src|source": "source/",
+    "src:sc|source:src": "source[src type]",
+    "src:s|source:srcset": "source[srcset]",
+    "src:t|source:type": "source[srcset type='${1:image/}']",
+    "src:z|source:sizes": "source[sizes srcset]",
+    "src:m|source:media": "source[media='(${1:min-width: })' srcset]",
+    "src:mt|source:media:type": "source:media[type='${2:image/}']",
+    "src:mz|source:media:sizes": "source:media[sizes srcset]",
+    "src:zt|source:sizes:type": "source[sizes srcset type='${1:image/}']",
+    "iframe": "iframe[src frameborder=0]",
+    "embed": "embed[src type]/",
+    "object": "object[data type]",
+    "param": "param[name value]/",
+    "map": "map[name]",
+    "area": "area[shape coords href alt]/",
+    "area:d": "area[shape=default]",
+    "area:c": "area[shape=circle]",
+    "area:r": "area[shape=rect]",
+    "area:p": "area[shape=poly]",
+    "form": "form[action]",
+    "form:get": "form[method=get]",
+    "form:post": "form[method=post]",
+    "label": "label[for]",
+    "input": "input[type=${1:text}]/",
+    "inp": "input[name=${1} id=${1}]",
+    "input:h|input:hidden": "input[type=hidden name]",
+    "input:t|input:text": "inp[type=text]",
+    "input:search": "inp[type=search]",
+    "input:email": "inp[type=email]",
+    "input:url": "inp[type=url]",
+    "input:p|input:password": "inp[type=password]",
+    "input:datetime": "inp[type=datetime]",
+    "input:date": "inp[type=date]",
+    "input:datetime-local": "inp[type=datetime-local]",
+    "input:month": "inp[type=month]",
+    "input:week": "inp[type=week]",
+    "input:time": "inp[type=time]",
+    "input:tel": "inp[type=tel]",
+    "input:number": "inp[type=number]",
+    "input:color": "inp[type=color]",
+    "input:c|input:checkbox": "inp[type=checkbox]",
+    "input:r|input:radio": "inp[type=radio]",
+    "input:range": "inp[type=range]",
+    "input:f|input:file": "inp[type=file]",
+    "input:s|input:submit": "input[type=submit value]",
+    "input:i|input:image": "input[type=image src alt]",
+    "input:b|input:btn|input:button": "input[type=button value]",
+    "input:reset": "input:button[type=reset]",
+    "isindex": "isindex/",
+    "select": "select[name=${1} id=${1}]",
+    "select:d|select:disabled": "select[disabled.]",
+    "opt|option": "option[value]",
+    "textarea": "textarea[name=${1} id=${1}]",
+    "tarea:c|textarea:cols": "textarea[name=${1} id=${1} cols=${2:30}]",
+    "tarea:r|textarea:rows": "textarea[name=${1} id=${1} rows=${3:10}]",
+    "tarea:cr|textarea:cols:rows": "textarea[name=${1} id=${1} cols=${2:30} rows=${3:10}]",
+    "marquee": "marquee[behavior direction]",
+    "menu:c|menu:context": "menu[type=context]",
+    "menu:t|menu:toolbar": "menu[type=toolbar]",
+    "video": "video[src]",
+    "audio": "audio[src]",
+    "html:xml": "html[xmlns=http://www.w3.org/1999/xhtml]",
+    "keygen": "keygen/",
+    "command": "command/",
+    "btn:s|button:s|button:submit": "button[type=submit]",
+    "btn:r|button:r|button:reset": "button[type=reset]",
+    "btn:b|button:b|button:button": "button[type=button]",
+    "btn:d|button:d|button:disabled": "button[disabled.]",
+    "fst:d|fset:d|fieldset:d|fieldset:disabled": "fieldset[disabled.]",
+    "bq": "blockquote",
+    "fig": "figure",
+    "figc": "figcaption",
+    "pic": "picture",
+    "ifr": "iframe",
+    "emb": "embed",
+    "obj": "object",
+    "cap": "caption",
+    "colg": "colgroup",
+    "fst": "fieldset",
+    "btn": "button",
+    "optg": "optgroup",
+    "tarea": "textarea",
+    "leg": "legend",
+    "sect": "section",
+    "art": "article",
+    "hdr": "header",
+    "ftr": "footer",
+    "adr": "address",
+    "dlg": "dialog",
+    "str": "strong",
+    "prog": "progress",
+    "mn": "main",
+    "tem": "template",
+    "fset": "fieldset",
+    "datal": "datalist",
+    "kg": "keygen",
+    "out": "output",
+    "det": "details",
+    "sum": "summary",
+    "cmd": "command",
+    "data": "data[value]",
+    "meter": "meter[value]",
+    "time": "time[datetime]",
+    "ri:d|ri:dpr": "img:s",
+    "ri:v|ri:viewport": "img:z",
+    "ri:a|ri:art": "pic>src:m+img",
+    "ri:t|ri:type": "pic>src:t+img",
+    "!!!": "{<!DOCTYPE html>}",
+    "doc": "html[lang=${lang}]>(head>meta[charset=${charset}]+meta:vp+title{${1:Document}})+body",
+    "!|html:5": "!!!+doc",
+    "c": "{<!-- ${0} -->}",
+    "cc:ie": "{<!--[if IE]>${0}<![endif]-->}",
+    "cc:noie": "{<!--[if !IE]><!-->${0}<!--<![endif]-->}"
+  };
+  var stylesheetSnippets = {
+    "@f": "@font-face {\n	font-family: ${1};\n	src: url(${2});\n}",
+    "@ff": "@font-face {\n	font-family: '${1:FontName}';\n	src: url('${2:FileName}.eot');\n	src: url('${2:FileName}.eot?#iefix') format('embedded-opentype'),\n		 url('${2:FileName}.woff') format('woff'),\n		 url('${2:FileName}.ttf') format('truetype'),\n		 url('${2:FileName}.svg#${1:FontName}') format('svg');\n	font-style: ${3:normal};\n	font-weight: ${4:normal};\n}",
+    "@i|@import": "@import url(${0});",
+    "@kf": "@keyframes ${1:identifier} {\n	${2}\n}",
+    "@m|@media": "@media ${1:screen} {\n	${0}\n}",
+    "ac": "align-content:start|end|flex-start|flex-end|center|space-between|space-around|stretch|space-evenly",
+    "ai": "align-items:start|end|flex-start|flex-end|center|baseline|stretch",
+    "anim": "animation:${1:name} ${2:duration} ${3:timing-function} ${4:delay} ${5:iteration-count} ${6:direction} ${7:fill-mode}",
+    "animdel": "animation-delay:time",
+    "animdir": "animation-direction:normal|reverse|alternate|alternate-reverse",
+    "animdur": "animation-duration:${1:0}s",
+    "animfm": "animation-fill-mode:both|forwards|backwards",
+    "animic": "animation-iteration-count:1|infinite",
+    "animn": "animation-name",
+    "animps": "animation-play-state:running|paused",
+    "animtf": "animation-timing-function:linear|ease|ease-in|ease-out|ease-in-out|cubic-bezier(${1:0.1}, ${2:0.7}, ${3:1.0}, ${3:0.1})",
+    "ap": "appearance:none",
+    "as": "align-self:start|end|auto|flex-start|flex-end|center|baseline|stretch",
+    "b": "bottom",
+    "bd": "border:${1:1px} ${2:solid} ${3:#000}",
+    "bdb": "border-bottom:${1:1px} ${2:solid} ${3:#000}",
+    "bdbc": "border-bottom-color:${1:#000}",
+    "bdbi": "border-bottom-image:url(${0})",
+    "bdbk": "border-break:close",
+    "bdbli": "border-bottom-left-image:url(${0})|continue",
+    "bdblrs": "border-bottom-left-radius",
+    "bdbri": "border-bottom-right-image:url(${0})|continue",
+    "bdbrrs": "border-bottom-right-radius",
+    "bdbs": "border-bottom-style",
+    "bdbw": "border-bottom-width",
+    "bdc": "border-color:${1:#000}",
+    "bdci": "border-corner-image:url(${0})|continue",
+    "bdcl": "border-collapse:collapse|separate",
+    "bdf": "border-fit:repeat|clip|scale|stretch|overwrite|overflow|space",
+    "bdi": "border-image:url(${0})",
+    "bdl": "border-left:${1:1px} ${2:solid} ${3:#000}",
+    "bdlc": "border-left-color:${1:#000}",
+    "bdlen": "border-length",
+    "bdli": "border-left-image:url(${0})",
+    "bdls": "border-left-style",
+    "bdlw": "border-left-width",
+    "bdr": "border-right:${1:1px} ${2:solid} ${3:#000}",
+    "bdrc": "border-right-color:${1:#000}",
+    "bdri": "border-right-image:url(${0})",
+    "bdrs": "border-radius",
+    "bdrst": "border-right-style",
+    "bdrw": "border-right-width",
+    "bds": "border-style:none|hidden|dotted|dashed|solid|double|dot-dash|dot-dot-dash|wave|groove|ridge|inset|outset",
+    "bdsp": "border-spacing",
+    "bdt": "border-top:${1:1px} ${2:solid} ${3:#000}",
+    "bdtc": "border-top-color:${1:#000}",
+    "bdti": "border-top-image:url(${0})",
+    "bdtli": "border-top-left-image:url(${0})|continue",
+    "bdtlrs": "border-top-left-radius",
+    "bdtri": "border-top-right-image:url(${0})|continue",
+    "bdtrrs": "border-top-right-radius",
+    "bdts": "border-top-style",
+    "bdtw": "border-top-width",
+    "bdw": "border-width",
+    "bbs": "border-block-start",
+    "bbe": "border-block-end",
+    "bis": "border-inline-start",
+    "bie": "border-inline-end",
+    "bfv": "backface-visibility:hidden|visible",
+    "bg": "background:${1:#000}",
+    "bg:n": "background: none",
+    "bga": "background-attachment:fixed|scroll",
+    "bgbk": "background-break:bounding-box|each-box|continuous",
+    "bgc": "background-color:${1:#fff}",
+    "bgcp": "background-clip:padding-box|border-box|content-box|no-clip",
+    "bgi": "background-image:url(${0})",
+    "bgo": "background-origin:padding-box|border-box|content-box",
+    "bgp": "background-position:${1:0} ${2:0}",
+    "bgpx": "background-position-x",
+    "bgpy": "background-position-y",
+    "bgr": "background-repeat:no-repeat|repeat-x|repeat-y|space|round",
+    "bgsz": "background-size:contain|cover",
+    "bs": "block-size",
+    "bxsh": "box-shadow:${1:inset }${2:hoff} ${3:voff} ${4:blur} ${5:#000}|none",
+    "bxsz": "box-sizing:border-box|content-box|border-box",
+    "c": "color:${1:#000}",
+    "cg": "column-gap",
+    "cr": "color:rgb(${1:0}, ${2:0}, ${3:0})",
+    "cra": "color:rgba(${1:0}, ${2:0}, ${3:0}, ${4:.5})",
+    "cl": "clear:both|left|right|none",
+    "cm": "/* ${0} */",
+    "cnt": "content:'${0}'|normal|open-quote|no-open-quote|close-quote|no-close-quote|attr(${0})|counter(${0})|counters(${0})",
+    "coi": "counter-increment",
+    "colm": "columns",
+    "colmc": "column-count",
+    "colmf": "column-fill",
+    "colmg": "column-gap",
+    "colmr": "column-rule",
+    "colmrc": "column-rule-color",
+    "colmrs": "column-rule-style",
+    "colmrw": "column-rule-width",
+    "colms": "column-span",
+    "colmw": "column-width",
+    "cor": "counter-reset",
+    "cp": "clip:auto|rect(${1:top} ${2:right} ${3:bottom} ${4:left})",
+    "cps": "caption-side:top|bottom",
+    "cur": "cursor:pointer|auto|default|crosshair|hand|help|move|pointer|text",
+    "d": "display:block|none|flex|inline-flex|inline|inline-block|grid|inline-grid|subgrid|list-item|run-in|contents|table|inline-table|table-caption|table-column|table-column-group|table-header-group|table-footer-group|table-row|table-row-group|table-cell|ruby|ruby-base|ruby-base-group|ruby-text|ruby-text-group",
+    "ec": "empty-cells:show|hide",
+    "f": "font:${1:1em} ${2:sans-serif}",
+    "fd": "font-display:auto|block|swap|fallback|optional",
+    "fef": "font-effect:none|engrave|emboss|outline",
+    "fem": "font-emphasize",
+    "femp": "font-emphasize-position:before|after",
+    "fems": "font-emphasize-style:none|accent|dot|circle|disc",
+    "ff": "font-family:serif|sans-serif|cursive|fantasy|monospace",
+    "fft": 'font-family:"Times New Roman", Times, Baskerville, Georgia, serif',
+    "ffa": 'font-family:Arial, "Helvetica Neue", Helvetica, sans-serif',
+    "ffv": "font-family:Verdana, Geneva, sans-serif",
+    "fl": "float:left|right|none",
+    "fs": "font-style:italic|normal|oblique",
+    "fsm": "font-smoothing:antialiased|subpixel-antialiased|none",
+    "fst": "font-stretch:normal|ultra-condensed|extra-condensed|condensed|semi-condensed|semi-expanded|expanded|extra-expanded|ultra-expanded",
+    "fv": "font-variant:normal|small-caps",
+    "fvs": "font-variation-settings:normal|inherit|initial|unset",
+    "fw": "font-weight:normal|bold|bolder|lighter",
+    "fx": "flex",
+    "fxb": "flex-basis:fill|max-content|min-content|fit-content|content",
+    "fxd": "flex-direction:row|row-reverse|column|column-reverse",
+    "fxf": "flex-flow",
+    "fxg": "flex-grow",
+    "fxsh": "flex-shrink",
+    "fxw": "flex-wrap:nowrap|wrap|wrap-reverse",
+    "fsz": "font-size",
+    "fsza": "font-size-adjust",
+    "g": "gap",
+    "gtc": "grid-template-columns:repeat(${0})|minmax()",
+    "gtr": "grid-template-rows:repeat(${0})|minmax()",
+    "gta": "grid-template-areas",
+    "gt": "grid-template",
+    "gg": "grid-gap",
+    "gcg": "grid-column-gap",
+    "grg": "grid-row-gap",
+    "gac": "grid-auto-columns:auto|minmax()",
+    "gar": "grid-auto-rows:auto|minmax()",
+    "gaf": "grid-auto-flow:row|column|dense|inherit|initial|unset",
+    "gd": "grid",
+    "gc": "grid-column",
+    "gcs": "grid-column-start",
+    "gce": "grid-column-end",
+    "gr": "grid-row",
+    "grs": "grid-row-start",
+    "gre": "grid-row-end",
+    "ga": "grid-area",
+    "h": "height",
+    "is": "inline-size",
+    "jc": "justify-content:start|end|stretch|flex-start|flex-end|center|space-between|space-around|space-evenly",
+    "ji": "justify-items:start|end|center|stretch",
+    "js": "justify-self:start|end|center|stretch",
+    "l": "left",
+    "lg": "background-image:linear-gradient(${1})",
+    "lh": "line-height",
+    "lis": "list-style",
+    "lisi": "list-style-image",
+    "lisp": "list-style-position:inside|outside",
+    "list": "list-style-type:disc|circle|square|decimal|decimal-leading-zero|lower-roman|upper-roman",
+    "lts": "letter-spacing:normal",
+    "m": "margin",
+    "mah": "max-height",
+    "mar": "max-resolution",
+    "maw": "max-width",
+    "mb": "margin-bottom",
+    "mih": "min-height",
+    "mir": "min-resolution",
+    "miw": "min-width",
+    "ml": "margin-left",
+    "mr": "margin-right",
+    "mt": "margin-top",
+    "mbs": "margin-block-start",
+    "mbe": "margin-block-end",
+    "mis": "margin-inline-start",
+    "mie": "margin-inline-end",
+    "ol": "outline",
+    "olc": "outline-color:${1:#000}|invert",
+    "olo": "outline-offset",
+    "ols": "outline-style:none|dotted|dashed|solid|double|groove|ridge|inset|outset",
+    "olw": "outline-width:thin|medium|thick",
+    "op|opa": "opacity",
+    "ord": "order",
+    "ori": "orientation:landscape|portrait",
+    "orp": "orphans",
+    "ov": "overflow:hidden|visible|hidden|scroll|auto",
+    "ovs": "overflow-style:scrollbar|auto|scrollbar|panner|move|marquee",
+    "ovx": "overflow-x:hidden|visible|hidden|scroll|auto",
+    "ovy": "overflow-y:hidden|visible|hidden|scroll|auto",
+    "p": "padding",
+    "pb": "padding-bottom",
+    "pgba": "page-break-after:auto|always|left|right",
+    "pgbb": "page-break-before:auto|always|left|right",
+    "pgbi": "page-break-inside:auto|avoid",
+    "pl": "padding-left",
+    "pos": "position:relative|absolute|relative|fixed|static",
+    "pr": "padding-right",
+    "pt": "padding-top",
+    "pbs": "padding-block-start",
+    "pbe": "padding-block-end",
+    "pis": "padding-inline-start",
+    "pie": "padding-inline-end",
+    "spbs": "scroll-padding-block-start",
+    "spbe": "scroll-padding-block-end",
+    "spis": "scroll-padding-inline-start",
+    "spie": "scroll-padding-inline-end",
+    "q": "quotes",
+    "qen": "quotes:'\\201C' '\\201D' '\\2018' '\\2019'",
+    "qru": "quotes:'\\00AB' '\\00BB' '\\201E' '\\201C'",
+    "r": "right",
+    "rg": "row-gap",
+    "rsz": "resize:none|both|horizontal|vertical",
+    "t": "top",
+    "ta": "text-align:left|center|right|justify",
+    "tal": "text-align-last:left|center|right",
+    "tbl": "table-layout:fixed",
+    "td": "text-decoration:none|underline|overline|line-through",
+    "te": "text-emphasis:none|accent|dot|circle|disc|before|after",
+    "th": "text-height:auto|font-size|text-size|max-size",
+    "ti": "text-indent",
+    "tj": "text-justify:auto|inter-word|inter-ideograph|inter-cluster|distribute|kashida|tibetan",
+    "to": "text-outline:${1:0} ${2:0} ${3:#000}",
+    "tov": "text-overflow:ellipsis|clip",
+    "tr": "text-replace",
+    "trf": "transform:${1}|skewX(${1:angle})|skewY(${1:angle})|scale(${1:x}, ${2:y})|scaleX(${1:x})|scaleY(${1:y})|scaleZ(${1:z})|scale3d(${1:x}, ${2:y}, ${3:z})|rotate(${1:angle})|rotateX(${1:angle})|rotateY(${1:angle})|rotateZ(${1:angle})|translate(${1:x}, ${2:y})|translateX(${1:x})|translateY(${1:y})|translateZ(${1:z})|translate3d(${1:tx}, ${2:ty}, ${3:tz})",
+    "trfo": "transform-origin",
+    "trfs": "transform-style:preserve-3d",
+    "trs": "transition:${1:prop} ${2:time}",
+    "trsde": "transition-delay:${1:time}",
+    "trsdu": "transition-duration:${1:time}",
+    "trsp": "transition-property:${1:prop}",
+    "trstf": "transition-timing-function:${1:fn}",
+    "tsh": "text-shadow:${1:hoff} ${2:voff} ${3:blur} ${4:#000}",
+    "tt": "text-transform:uppercase|lowercase|capitalize|none",
+    "tw": "text-wrap:none|normal|unrestricted|suppress",
+    "us": "user-select:none",
+    "v": "visibility:hidden|visible|collapse",
+    "va": "vertical-align:top|super|text-top|middle|baseline|bottom|text-bottom|sub",
+    "w|wid": "width",
+    "whs": "white-space:nowrap|pre|pre-wrap|pre-line|normal",
+    "whsc": "white-space-collapse:normal|keep-all|loose|break-strict|break-all",
+    "wido": "widows",
+    "wm": "writing-mode:lr-tb|lr-tb|lr-bt|rl-tb|rl-bt|tb-rl|tb-lr|bt-lr|bt-rl",
+    "wob": "word-break:normal|keep-all|break-all",
+    "wos": "word-spacing",
+    "wow": "word-wrap:none|unrestricted|suppress|break-word|normal",
+    "z": "z-index",
+    "zom": "zoom:1"
+  };
+  var xslSnippets = {
+    "tm|tmatch": "xsl:template[match mode]",
+    "tn|tname": "xsl:template[name]",
+    "call": "xsl:call-template[name]",
+    "ap": "xsl:apply-templates[select mode]",
+    "api": "xsl:apply-imports",
+    "imp": "xsl:import[href]",
+    "inc": "xsl:include[href]",
+    "ch": "xsl:choose",
+    "wh|xsl:when": "xsl:when[test]",
+    "ot": "xsl:otherwise",
+    "if": "xsl:if[test]",
+    "par": "xsl:param[name]",
+    "pare": "xsl:param[name select]",
+    "var": "xsl:variable[name]",
+    "vare": "xsl:variable[name select]",
+    "wp": "xsl:with-param[name select]",
+    "key": "xsl:key[name match use]",
+    "elem": "xsl:element[name]",
+    "attr": "xsl:attribute[name]",
+    "attrs": "xsl:attribute-set[name]",
+    "cp": "xsl:copy[select]",
+    "co": "xsl:copy-of[select]",
+    "val": "xsl:value-of[select]",
+    "for|each": "xsl:for-each[select]",
+    "tex": "xsl:text",
+    "com": "xsl:comment",
+    "msg": "xsl:message[terminate=no]",
+    "fall": "xsl:fallback",
+    "num": "xsl:number[value]",
+    "nam": "namespace-alias[stylesheet-prefix result-prefix]",
+    "pres": "xsl:preserve-space[elements]",
+    "strip": "xsl:strip-space[elements]",
+    "proc": "xsl:processing-instruction[name]",
+    "sort": "xsl:sort[select order]",
+    "choose": "xsl:choose>xsl:when+xsl:otherwise",
+    "xsl": "!!!+xsl:stylesheet[version=1.0 xmlns:xsl=http://www.w3.org/1999/XSL/Transform]>{\n|}",
+    "!!!": '{<?xml version="1.0" encoding="UTF-8"?>}'
+  };
+  var pugSnippets = {
+    "!!!": "{doctype html}"
+  };
+  var variables = {
+    "lang": "en",
+    "locale": "en-US",
+    "charset": "UTF-8",
+    "indentation": "	",
+    "newline": "\n"
+  };
+  var defaultSyntaxes = {
+    markup: "html",
+    stylesheet: "css"
+  };
+  var defaultOptions$1 = {
+    "inlineElements": [
+      "a",
+      "abbr",
+      "acronym",
+      "applet",
+      "b",
+      "basefont",
+      "bdo",
+      "big",
+      "br",
+      "button",
+      "cite",
+      "code",
+      "del",
+      "dfn",
+      "em",
+      "font",
+      "i",
+      "iframe",
+      "img",
+      "input",
+      "ins",
+      "kbd",
+      "label",
+      "map",
+      "object",
+      "q",
+      "s",
+      "samp",
+      "select",
+      "small",
+      "span",
+      "strike",
+      "strong",
+      "sub",
+      "sup",
+      "textarea",
+      "tt",
+      "u",
+      "var"
+    ],
+    "output.indent": "	",
+    "output.baseIndent": "",
+    "output.newline": "\n",
+    "output.tagCase": "",
+    "output.attributeCase": "",
+    "output.attributeQuotes": "double",
+    "output.format": true,
+    "output.formatLeafNode": false,
+    "output.formatSkip": ["html"],
+    "output.formatForce": ["body"],
+    "output.inlineBreak": 3,
+    "output.compactBoolean": false,
+    "output.booleanAttributes": [
+      "contenteditable",
+      "seamless",
+      "async",
+      "autofocus",
+      "autoplay",
+      "checked",
+      "controls",
+      "defer",
+      "disabled",
+      "formnovalidate",
+      "hidden",
+      "ismap",
+      "loop",
+      "multiple",
+      "muted",
+      "novalidate",
+      "readonly",
+      "required",
+      "reversed",
+      "selected",
+      "typemustmatch"
+    ],
+    "output.reverseAttributes": false,
+    "output.selfClosingStyle": "html",
+    "output.field": (index, placeholder) => placeholder,
+    "output.text": (text2) => text2,
+    "markup.href": true,
+    "comment.enabled": false,
+    "comment.trigger": ["id", "class"],
+    "comment.before": "",
+    "comment.after": "\n<!-- /[#ID][.CLASS] -->",
+    "bem.enabled": false,
+    "bem.element": "__",
+    "bem.modifier": "_",
+    "jsx.enabled": false,
+    "stylesheet.keywords": ["auto", "inherit", "unset", "none"],
+    "stylesheet.unitless": ["z-index", "line-height", "opacity", "font-weight", "zoom", "flex", "flex-grow", "flex-shrink"],
+    "stylesheet.shortHex": true,
+    "stylesheet.between": ": ",
+    "stylesheet.after": ";",
+    "stylesheet.intUnit": "px",
+    "stylesheet.floatUnit": "em",
+    "stylesheet.unitAliases": { e: "em", p: "%", x: "ex", r: "rem" },
+    "stylesheet.json": false,
+    "stylesheet.jsonDoubleQuotes": false,
+    "stylesheet.fuzzySearchMinScore": 0,
+    "stylesheet.strictMatch": false
+  };
+  var defaultConfig$1 = {
+    type: "markup",
+    syntax: "html",
+    variables,
+    snippets: {},
+    options: defaultOptions$1
+  };
+  var syntaxConfig = {
+    markup: {
+      snippets: parseSnippets(markupSnippets)
+    },
+    xhtml: {
+      options: {
+        "output.selfClosingStyle": "xhtml"
+      }
+    },
+    xml: {
+      options: {
+        "output.selfClosingStyle": "xml"
+      }
+    },
+    xsl: {
+      snippets: parseSnippets(xslSnippets),
+      options: {
+        "output.selfClosingStyle": "xml"
+      }
+    },
+    jsx: {
+      options: {
+        "jsx.enabled": true,
+        "markup.attributes": {
+          "class": "className",
+          "class*": "styleName",
+          "for": "htmlFor"
+        },
+        "markup.valuePrefix": {
+          "class*": "styles"
+        }
+      }
+    },
+    vue: {
+      options: {
+        "markup.attributes": {
+          "class*": ":class"
+        }
+      }
+    },
+    svelte: {
+      options: {
+        "jsx.enabled": true
+      }
+    },
+    pug: {
+      snippets: parseSnippets(pugSnippets)
+    },
+    stylesheet: {
+      snippets: parseSnippets(stylesheetSnippets)
+    },
+    sass: {
+      options: {
+        "stylesheet.after": ""
+      }
+    },
+    stylus: {
+      options: {
+        "stylesheet.between": " ",
+        "stylesheet.after": ""
+      }
+    }
+  };
+  function parseSnippets(snippets2) {
+    const result = {};
+    Object.keys(snippets2).forEach((k5) => {
+      for (const name2 of k5.split("|")) {
+        result[name2] = snippets2[k5];
+      }
+    });
+    return result;
+  }
+  function resolveConfig(config22 = {}, globals = {}) {
+    const type = config22.type || "markup";
+    const syntax = config22.syntax || defaultSyntaxes[type];
+    return Object.assign(Object.assign(Object.assign({}, defaultConfig$1), config22), {
+      type,
+      syntax,
+      variables: mergedData(type, syntax, "variables", config22, globals),
+      snippets: mergedData(type, syntax, "snippets", config22, globals),
+      options: mergedData(type, syntax, "options", config22, globals)
+    });
+  }
+  function mergedData(type, syntax, key, config22, globals = {}) {
+    const typeDefaults = syntaxConfig[type];
+    const typeOverride = globals[type];
+    const syntaxDefaults = syntaxConfig[syntax];
+    const syntaxOverride = globals[syntax];
+    return Object.assign(Object.assign(Object.assign(Object.assign(Object.assign(Object.assign({}, defaultConfig$1[key]), typeDefaults && typeDefaults[key]), syntaxDefaults && syntaxDefaults[key]), typeOverride && typeOverride[key]), syntaxOverride && syntaxOverride[key]), config22[key]);
+  }
+  function backwardScanner(text2, start = 0) {
+    return { text: text2, start, pos: text2.length };
+  }
+  function sol(scanner) {
+    return scanner.pos === scanner.start;
+  }
+  function peek(scanner, offset = 0) {
+    return scanner.text.charCodeAt(scanner.pos - 1 + offset);
+  }
+  function previous(scanner) {
+    if (!sol(scanner)) {
+      return scanner.text.charCodeAt(--scanner.pos);
+    }
+  }
+  function consume(scanner, match) {
+    if (sol(scanner)) {
+      return false;
+    }
+    const ok = typeof match === "function" ? match(peek(scanner)) : match === peek(scanner);
+    if (ok) {
+      scanner.pos--;
+    }
+    return !!ok;
+  }
+  function consumeWhile(scanner, match) {
+    const start = scanner.pos;
+    while (consume(scanner, match)) {
+    }
+    return scanner.pos < start;
+  }
+  var Chars$1;
+  (function(Chars2) {
+    Chars2[Chars2["SingleQuote"] = 39] = "SingleQuote";
+    Chars2[Chars2["DoubleQuote"] = 34] = "DoubleQuote";
+    Chars2[Chars2["Escape"] = 92] = "Escape";
+  })(Chars$1 || (Chars$1 = {}));
+  function isQuote$3(c2) {
+    return c2 === Chars$1.SingleQuote || c2 === Chars$1.DoubleQuote;
+  }
+  function consumeQuoted(scanner) {
+    const start = scanner.pos;
+    const quote2 = previous(scanner);
+    if (isQuote$3(quote2)) {
+      while (!sol(scanner)) {
+        if (previous(scanner) === quote2 && peek(scanner) !== Chars$1.Escape) {
+          return true;
+        }
+      }
+    }
+    scanner.pos = start;
+    return false;
+  }
+  var Brackets2;
+  (function(Brackets22) {
+    Brackets22[Brackets22["SquareL"] = 91] = "SquareL";
+    Brackets22[Brackets22["SquareR"] = 93] = "SquareR";
+    Brackets22[Brackets22["RoundL"] = 40] = "RoundL";
+    Brackets22[Brackets22["RoundR"] = 41] = "RoundR";
+    Brackets22[Brackets22["CurlyL"] = 123] = "CurlyL";
+    Brackets22[Brackets22["CurlyR"] = 125] = "CurlyR";
+  })(Brackets2 || (Brackets2 = {}));
+  var bracePairs = {
+    [Brackets2.SquareL]: Brackets2.SquareR,
+    [Brackets2.RoundL]: Brackets2.RoundR,
+    [Brackets2.CurlyL]: Brackets2.CurlyR
+  };
+  var Chars;
+  (function(Chars2) {
+    Chars2[Chars2["Tab"] = 9] = "Tab";
+    Chars2[Chars2["Space"] = 32] = "Space";
+    Chars2[Chars2["Dash"] = 45] = "Dash";
+    Chars2[Chars2["Slash"] = 47] = "Slash";
+    Chars2[Chars2["Colon"] = 58] = "Colon";
+    Chars2[Chars2["Equals"] = 61] = "Equals";
+    Chars2[Chars2["AngleLeft"] = 60] = "AngleLeft";
+    Chars2[Chars2["AngleRight"] = 62] = "AngleRight";
+  })(Chars || (Chars = {}));
+  function isHtml(scanner) {
+    const start = scanner.pos;
+    if (!consume(scanner, Chars.AngleRight)) {
+      return false;
+    }
+    let ok = false;
+    consume(scanner, Chars.Slash);
+    while (!sol(scanner)) {
+      consumeWhile(scanner, isWhiteSpace$4);
+      if (consumeIdent(scanner)) {
+        if (consume(scanner, Chars.Slash)) {
+          ok = consume(scanner, Chars.AngleLeft);
+          break;
+        } else if (consume(scanner, Chars.AngleLeft)) {
+          ok = true;
+          break;
+        } else if (consume(scanner, isWhiteSpace$4)) {
+          continue;
+        } else if (consume(scanner, Chars.Equals)) {
+          if (consumeIdent(scanner)) {
+            continue;
+          }
+          break;
+        } else if (consumeAttributeWithUnquotedValue(scanner)) {
+          ok = true;
+          break;
+        }
+        break;
+      }
+      if (consumeAttribute(scanner)) {
+        continue;
+      }
+      break;
+    }
+    scanner.pos = start;
+    return ok;
+  }
+  function consumeAttribute(scanner) {
+    return consumeAttributeWithQuotedValue(scanner) || consumeAttributeWithUnquotedValue(scanner);
+  }
+  function consumeAttributeWithQuotedValue(scanner) {
+    const start = scanner.pos;
+    if (consumeQuoted(scanner) && consume(scanner, Chars.Equals) && consumeIdent(scanner)) {
+      return true;
+    }
+    scanner.pos = start;
+    return false;
+  }
+  function consumeAttributeWithUnquotedValue(scanner) {
+    const start = scanner.pos;
+    const stack = [];
+    while (!sol(scanner)) {
+      const ch = peek(scanner);
+      if (isCloseBracket(ch)) {
+        stack.push(ch);
+      } else if (isOpenBracket(ch)) {
+        if (stack.pop() !== bracePairs[ch]) {
+          break;
+        }
+      } else if (!isUnquotedValue(ch)) {
+        break;
+      }
+      scanner.pos--;
+    }
+    if (start !== scanner.pos && consume(scanner, Chars.Equals) && consumeIdent(scanner)) {
+      return true;
+    }
+    scanner.pos = start;
+    return false;
+  }
+  function consumeIdent(scanner) {
+    return consumeWhile(scanner, isIdent);
+  }
+  function isIdent(ch) {
+    return ch === Chars.Colon || ch === Chars.Dash || isAlpha2(ch) || isNumber$2(ch);
+  }
+  function isAlpha2(ch) {
+    ch &= ~32;
+    return ch >= 65 && ch <= 90;
+  }
+  function isNumber$2(ch) {
+    return ch > 47 && ch < 58;
+  }
+  function isWhiteSpace$4(ch) {
+    return ch === Chars.Space || ch === Chars.Tab;
+  }
+  function isUnquotedValue(ch) {
+    return !isNaN(ch) && ch !== Chars.Equals && !isWhiteSpace$4(ch) && !isQuote$3(ch);
+  }
+  function isOpenBracket(ch) {
+    return ch === Brackets2.CurlyL || ch === Brackets2.RoundL || ch === Brackets2.SquareL;
+  }
+  function isCloseBracket(ch) {
+    return ch === Brackets2.CurlyR || ch === Brackets2.RoundR || ch === Brackets2.SquareR;
+  }
+  var code2 = (ch) => ch.charCodeAt(0);
+  var specialChars = "#.*:$-_!@%^+>/".split("").map(code2);
+  var defaultOptions$2 = {
+    type: "markup",
+    lookAhead: true,
+    prefix: ""
+  };
+  function extractAbbreviation(line, pos = line.length, options = {}) {
+    const opt2 = Object.assign(Object.assign({}, defaultOptions$2), options);
+    pos = Math.min(line.length, Math.max(0, pos == null ? line.length : pos));
+    if (opt2.lookAhead) {
+      pos = offsetPastAutoClosed(line, pos, opt2);
+    }
+    let ch;
+    const start = getStartOffset(line, pos, opt2.prefix || "");
+    if (start === -1) {
+      return void 0;
+    }
+    const scanner = backwardScanner(line, start);
+    scanner.pos = pos;
+    const stack = [];
+    while (!sol(scanner)) {
+      ch = peek(scanner);
+      if (stack.includes(Brackets2.CurlyR)) {
+        if (ch === Brackets2.CurlyR) {
+          stack.push(ch);
+          scanner.pos--;
+          continue;
+        }
+        if (ch !== Brackets2.CurlyL) {
+          scanner.pos--;
+          continue;
+        }
+      }
+      if (isCloseBrace(ch, opt2.type)) {
+        stack.push(ch);
+      } else if (isOpenBrace(ch, opt2.type)) {
+        if (stack.pop() !== bracePairs[ch]) {
+          break;
+        }
+      } else if (stack.includes(Brackets2.SquareR) || stack.includes(Brackets2.CurlyR)) {
+        scanner.pos--;
+        continue;
+      } else if (isHtml(scanner) || !isAbbreviation(ch)) {
+        break;
+      }
+      scanner.pos--;
+    }
+    if (!stack.length && scanner.pos !== pos) {
+      const abbreviation2 = line.slice(scanner.pos, pos).replace(/^[*+>^]+/, "");
+      return {
+        abbreviation: abbreviation2,
+        location: pos - abbreviation2.length,
+        start: options.prefix ? start - options.prefix.length : pos - abbreviation2.length,
+        end: pos
+      };
+    }
+  }
+  function offsetPastAutoClosed(line, pos, options) {
+    if (isQuote$3(line.charCodeAt(pos))) {
+      pos++;
+    }
+    while (isCloseBrace(line.charCodeAt(pos), options.type)) {
+      pos++;
+    }
+    return pos;
+  }
+  function getStartOffset(line, pos, prefix) {
+    if (!prefix) {
+      return 0;
+    }
+    const scanner = backwardScanner(line);
+    const compiledPrefix = prefix.split("").map(code2);
+    scanner.pos = pos;
+    let result;
+    while (!sol(scanner)) {
+      if (consumePair(scanner, Brackets2.SquareR, Brackets2.SquareL) || consumePair(scanner, Brackets2.CurlyR, Brackets2.CurlyL)) {
+        continue;
+      }
+      result = scanner.pos;
+      if (consumeArray(scanner, compiledPrefix)) {
+        return result;
+      }
+      scanner.pos--;
+    }
+    return -1;
+  }
+  function consumePair(scanner, close, open) {
+    const start = scanner.pos;
+    if (consume(scanner, close)) {
+      while (!sol(scanner)) {
+        if (consume(scanner, open)) {
+          return true;
+        }
+        scanner.pos--;
+      }
+    }
+    scanner.pos = start;
+    return false;
+  }
+  function consumeArray(scanner, arr) {
+    const start = scanner.pos;
+    let consumed = false;
+    for (let i2 = arr.length - 1; i2 >= 0 && !sol(scanner); i2--) {
+      if (!consume(scanner, arr[i2])) {
+        break;
+      }
+      consumed = i2 === 0;
+    }
+    if (!consumed) {
+      scanner.pos = start;
+    }
+    return consumed;
+  }
+  function isAbbreviation(ch) {
+    return ch > 64 && ch < 91 || ch > 96 && ch < 123 || ch > 47 && ch < 58 || specialChars.includes(ch);
+  }
+  function isOpenBrace(ch, syntax) {
+    return ch === Brackets2.RoundL || syntax === "markup" && (ch === Brackets2.SquareL || ch === Brackets2.CurlyL);
+  }
+  function isCloseBrace(ch, syntax) {
+    return ch === Brackets2.RoundR || syntax === "markup" && (ch === Brackets2.SquareR || ch === Brackets2.CurlyR);
+  }
+  function expandAbbreviation$1(abbr, config22) {
+    const resolvedConfig = resolveConfig(config22);
+    return resolvedConfig.type === "stylesheet" ? stylesheet(abbr, resolvedConfig) : markup(abbr, resolvedConfig);
+  }
+  function markup(abbr, config22) {
+    return stringify(parse$1(abbr, config22), config22);
+  }
+  function stylesheet(abbr, config22) {
+    return css2(parse$3(abbr, config22), config22);
+  }
+  var tabStopStart = String.fromCodePoint(65520);
+  var tabStopEnd = String.fromCodePoint(65521);
+  function getCaret(state) {
+    return state.selection.main.from;
+  }
+  function substr(state, range) {
+    return state.doc.sliceString(range.from, range.to);
+  }
+  function contains2(range, pos) {
+    return pos >= range.from && pos <= range.to;
+  }
+  function isQuote(ch) {
+    return ch === '"' || ch === "'";
+  }
+  function getAttributeValueRange(state, node) {
+    let { from, to: to5 } = node;
+    const value = substr(state, node);
+    if (isQuote(value[0])) {
+      from++;
+    }
+    if (isQuote(value[value.length - 1])) {
+      to5--;
+    }
+    return { from, to: to5 };
+  }
+  function getTagAttributes(state, node) {
+    const result = {};
+    for (const attr of node.getChildren("Attribute")) {
+      const attrNameNode = attr.getChild("AttributeName");
+      if (attrNameNode) {
+        const attrName2 = substr(state, attrNameNode);
+        const attrValueNode = attr.getChild("AttributeValue");
+        result[attrName2] = attrValueNode ? substr(state, getAttributeValueRange(state, attrValueNode)) : null;
+      }
+    }
+    return result;
+  }
+  function rangeEmpty(r) {
+    return r.from === r.to;
+  }
+  function last2(arr) {
+    return arr.length > 0 ? arr[arr.length - 1] : void 0;
+  }
+  function getSelectionsFromSnippet(snippet2, base2 = 0) {
+    const ranges = [];
+    let result = "";
+    let sel = null;
+    let offset = 0;
+    let i2 = 0;
+    let ch;
+    while (i2 < snippet2.length) {
+      ch = snippet2.charAt(i2++);
+      if (ch === tabStopStart || ch === tabStopEnd) {
+        result += snippet2.slice(offset, i2 - 1);
+        offset = i2;
+        if (ch === tabStopStart) {
+          sel = {
+            from: base2 + result.length,
+            to: base2 + result.length
+          };
+          ranges.push(sel);
+        } else if (sel) {
+          sel = null;
+        }
+      }
+    }
+    if (!ranges.length) {
+      ranges.push({
+        from: snippet2.length + base2,
+        to: snippet2.length + base2
+      });
+    }
+    return {
+      ranges,
+      snippet: result + snippet2.slice(offset)
+    };
+  }
+  var nodeToHTMLType = {
+    OpenTag: "open",
+    CloseTag: "close",
+    SelfClosingTag: "selfClose"
+  };
+  function getContext(state, pos) {
+    if (cssLanguage.isActiveAt(state, pos)) {
+      return getCSSContext(state, pos);
+    }
+    if (htmlLanguage.isActiveAt(state, pos)) {
+      return getHTMLContext(state, pos);
+    }
+    return;
+  }
+  function getCSSContext(state, pos, embedded) {
+    const result = {
+      type: "css",
+      ancestors: [],
+      current: null,
+      inline: false,
+      embedded
+    };
+    const tree = syntaxTree(state).resolveInner(pos, -1);
+    const stack = [];
+    for (let node = tree; node; node = node.parent) {
+      if (node.name === "RuleSet") {
+        const sel = getSelectorRange(node);
+        stack.push({
+          name: substr(state, sel),
+          type: "selector",
+          range: node
+        });
+      } else if (node.name === "Declaration") {
+        const { name: name2, value } = getPropertyRanges(node);
+        if (value && contains2(value, pos)) {
+          stack.push({
+            name: substr(state, value),
+            type: "propertyValue",
+            range: value
+          });
+        }
+        if (name2) {
+          stack.push({
+            name: substr(state, name2),
+            type: "propertyName",
+            range: name2
+          });
+        }
+      }
+    }
+    const tip = stack.shift();
+    if (tip) {
+      const range = tip.type === "selector" ? { from: tip.range.from, to: tip.range.from + tip.name.length } : tip.range;
+      if (contains2(range, pos)) {
+        result.current = tip;
+        tip.range = range;
+      } else {
+        stack.unshift(tip);
+      }
+    }
+    result.ancestors = stack.reverse();
+    return result;
+  }
+  function getHTMLContext(state, pos) {
+    const result = {
+      type: "html",
+      ancestors: [],
+      current: null
+    };
+    const tree = syntaxTree(state).resolveInner(pos);
+    for (let node = tree; node; node = node ? node.parent : null) {
+      if (node.name in nodeToHTMLType) {
+        const m2 = getContextMatchFromTag(state, node);
+        if (m2) {
+          result.current = __spreadProps(__spreadValues({}, m2), {
+            type: nodeToHTMLType[node.name]
+          });
+          node = node.parent;
+        }
+      } else if (node.name === "Element") {
+        const child = node.getChild("OpenTag");
+        if (child) {
+          const m2 = getContextMatchFromTag(state, child);
+          if (m2) {
+            result.ancestors.push(m2);
+          }
+        }
+      }
+    }
+    result.ancestors.reverse();
+    detectCSSContextFromHTML(state, pos, result);
+    return result;
+  }
+  function detectCSSContextFromHTML(state, pos, ctx) {
+    var _a4;
+    if (((_a4 = ctx.current) == null ? void 0 : _a4.type) === "open") {
+      let node = syntaxTree(state).resolve(ctx.current.range.from, 1);
+      while (node && node.name !== "OpenTag") {
+        node = node.parent;
+      }
+      if (node) {
+        for (const attr of node.getChildren("Attribute")) {
+          if (attr.from > pos) {
+            break;
+          }
+          if (contains2(attr, pos) && getAttributeName(state, attr) === "style") {
+            const attrValue = attr.getChild("AttributeValue");
+            if (attrValue) {
+              const cleanValueRange = getAttributeValueRange(state, attrValue);
+              if (contains2(cleanValueRange, pos)) {
+                ctx.css = getInlineCSSContext(substr(state, cleanValueRange), pos - cleanValueRange.from, cleanValueRange.from);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  function getContextMatchFromTag(state, node) {
+    const tagName2 = node.getChild("TagName");
+    if (tagName2) {
+      return {
+        name: substr(state, tagName2).toLowerCase(),
+        range: node
+      };
+    }
+  }
+  function getSelectorRange(node) {
+    let from = node.from;
+    let to5 = from;
+    for (let child = node.firstChild; child && child.name !== "Block"; child = child.nextSibling) {
+      to5 = child.to;
+    }
+    return { from, to: to5 };
+  }
+  function getPropertyRanges(node) {
+    let name2;
+    let value;
+    let ptr = node.firstChild;
+    if ((ptr == null ? void 0 : ptr.name) === "PropertyName") {
+      name2 = ptr;
+      ptr = ptr.nextSibling;
+      if ((ptr == null ? void 0 : ptr.name) === ":") {
+        ptr = ptr.nextSibling;
+      }
+      if (ptr) {
+        value = {
+          from: ptr.from,
+          to: node.lastChild.to
+        };
+      }
+    }
+    return { name: name2, value };
+  }
+  function getAttributeName(state, node) {
+    const name2 = node.getChild("AttributeName");
+    return name2 ? substr(state, name2).toLowerCase() : "";
+  }
+  function getInlineCSSContext(code22, pos, base2 = 0) {
+    const result = {
+      type: "css",
+      ancestors: [],
+      current: null,
+      inline: true,
+      embedded: {
+        from: pos + base2,
+        to: pos + base2 + code22.length
+      }
+    };
+    const props = parseInlineProps(code22, pos);
+    for (const prop of props) {
+      if (prop.value && contains2(prop.value, pos)) {
+        result.current = {
+          name: code22.substring(prop.value.from, prop.value.to).trim(),
+          type: "propertyValue",
+          range: {
+            from: base2 + prop.value.from,
+            to: base2 + prop.value.to
+          }
+        };
+        result.ancestors.push({
+          name: code22.substring(prop.name.from, prop.name.to).trim(),
+          type: "propertyName",
+          range: {
+            from: base2 + prop.name.from,
+            to: base2 + prop.value.to
+          }
+        });
+        break;
+      } else if (contains2(prop.name, pos)) {
+        const end = prop.value ? prop.value.to : prop.name.to;
+        result.current = {
+          name: code22.substring(prop.name.from, prop.name.to).trim(),
+          type: "propertyName",
+          range: {
+            from: base2 + prop.name.from,
+            to: base2 + end
+          }
+        };
+        break;
+      }
+    }
+    return result;
+  }
+  function parseInlineProps(code22, limit = code22.length) {
+    var _a4;
+    const space3 = " 	\n\r";
+    const propList = [];
+    let prop;
+    for (let i2 = 0; i2 < code22.length; i2++) {
+      const ch = code22[i2];
+      if (prop) {
+        if (prop.value) {
+          if (prop.value.from !== -1) {
+            prop.value.to = i2;
+          }
+        } else {
+          prop.name.to = i2;
+        }
+      }
+      if (ch === ";") {
+        prop = void 0;
+        if (i2 > limit) {
+          break;
+        }
+      } else if (ch === ":") {
+        if (prop && !prop.value) {
+          prop.value = { from: -1, to: -1 };
+        }
+      } else {
+        if (prop) {
+          if (((_a4 = prop.value) == null ? void 0 : _a4.from) === -1 && !space3.includes(ch)) {
+            prop.value.from = prop.value.to = i2;
+          }
+        } else if (!space3.includes(ch)) {
+          prop = {
+            name: { from: i2, to: i2 }
+          };
+          propList.push(prop);
+        }
+      }
+    }
+    if (prop) {
+      if (prop.value) {
+        prop.value.to++;
+      } else {
+        prop.name.to++;
+      }
+    }
+    return propList;
+  }
+  var EmmetKnownSyntax = /* @__PURE__ */ ((EmmetKnownSyntax2) => {
+    EmmetKnownSyntax2["html"] = "html";
+    EmmetKnownSyntax2["xml"] = "xml";
+    EmmetKnownSyntax2["xsl"] = "xsl";
+    EmmetKnownSyntax2["jsx"] = "jsx";
+    EmmetKnownSyntax2["tsx"] = "tsx";
+    EmmetKnownSyntax2["vue"] = "vue";
+    EmmetKnownSyntax2["haml"] = "haml";
+    EmmetKnownSyntax2["jade"] = "jade";
+    EmmetKnownSyntax2["pug"] = "pug";
+    EmmetKnownSyntax2["slim"] = "slim";
+    EmmetKnownSyntax2["css"] = "css";
+    EmmetKnownSyntax2["scss"] = "scss";
+    EmmetKnownSyntax2["less"] = "less";
+    EmmetKnownSyntax2["sass"] = "sass";
+    EmmetKnownSyntax2["sss"] = "sss";
+    EmmetKnownSyntax2["stylus"] = "stylus";
+    EmmetKnownSyntax2["postcss"] = "postcss";
+    return EmmetKnownSyntax2;
+  })(EmmetKnownSyntax || {});
+  function getOutputOptions(state, inline) {
+    const syntax = docSyntax(state) || EmmetKnownSyntax.html;
+    const config22 = getEmmetConfig(state);
+    const opt2 = {
+      // 'output.baseIndent': lineIndent(state.doc.lineAt(pos)),
+      // 'output.indent': getIndentation(state),
+      "output.field": field,
+      "output.indent": "	",
+      "output.format": !inline,
+      "output.attributeQuotes": config22.attributeQuotes,
+      "stylesheet.shortHex": config22.shortHex
+    };
+    if (syntax === EmmetKnownSyntax.html) {
+      opt2["output.selfClosingStyle"] = config22.markupStyle;
+      opt2["output.compactBoolean"] = config22.markupStyle === "html";
+    }
+    if (isHTML(syntax)) {
+      if (config22.comments) {
+        opt2["comment.enabled"] = true;
+        if (config22.commentsTemplate) {
+          opt2["comment.after"] = config22.commentsTemplate;
+        }
+      }
+      opt2["bem.enabled"] = config22.bem;
+    }
+    return opt2;
+  }
+  function field(index, placeholder) {
+    return placeholder ? `\${${index}:${placeholder}}` : `\${${index}}`;
+  }
+  var cache2 = {};
+  function expand(state, abbr, config22) {
+    let opt2 = { cache: cache2 };
+    const outputOpt = {
+      "output.field": field
+    };
+    if (config22) {
+      Object.assign(opt2, config22);
+      if (config22.options) {
+        Object.assign(outputOpt, config22.options);
+      }
+    }
+    opt2.options = outputOpt;
+    const pluginConfig = getEmmetConfig(state);
+    if (pluginConfig.config) {
+      opt2 = resolveConfig(opt2, pluginConfig.config);
+    }
+    return expandAbbreviation$1(abbr, opt2);
+  }
+  function extract$1(code22, pos, type = "markup", options) {
+    return extractAbbreviation(code22, pos, __spreadValues({
+      lookAhead: type !== "stylesheet",
+      type
+    }, options));
+  }
+  function getOptions(state, pos) {
+    const info = syntaxInfo(state, pos);
+    const { context } = info;
+    const config22 = {
+      type: info.type,
+      syntax: info.syntax || EmmetKnownSyntax.html,
+      options: getOutputOptions(state, info.inline)
+    };
+    if (context) {
+      if (context.type === "html" && context.ancestors.length) {
+        config22.context = getMarkupAbbreviationContext(state, context);
+      } else if (context.type === "css") {
+        config22.context = getStylesheetAbbreviationContext(context);
+      }
+    }
+    return config22;
+  }
+  function resetCache() {
+    cache2 = {};
+  }
+  var defaultConfig2 = {
+    syntax: EmmetKnownSyntax.html,
+    mark: true,
+    preview: {},
+    previewEnabled: true,
+    autoRenameTags: true,
+    markTagPairs: true,
+    previewOpenTag: false,
+    attributeQuotes: "double",
+    markupStyle: "html",
+    comments: false,
+    commentsTemplate: "<!-- /[#ID][.CLASS] -->",
+    bem: false,
+    completionBoost: 99
+  };
+  var config2 = Facet.define({
+    combine(value) {
+      resetCache();
+      const baseConfig = __spreadValues({}, defaultConfig2);
+      const { preview } = baseConfig;
+      for (const item of value) {
+        Object.assign(baseConfig, item);
+        if (item.preview) {
+          baseConfig.preview = __spreadValues(__spreadValues({}, preview), item.preview);
+        }
+      }
+      return baseConfig;
+    }
+  });
+  function getEmmetConfig(state, opt2) {
+    let conf = state.facet(config2);
+    return conf;
+  }
+  var htmlSyntaxes = [EmmetKnownSyntax.html, EmmetKnownSyntax.vue];
+  var jsxSyntaxes = [EmmetKnownSyntax.jsx, EmmetKnownSyntax.tsx];
+  var xmlSyntaxes = [EmmetKnownSyntax.xml, EmmetKnownSyntax.xsl, ...jsxSyntaxes];
+  var cssSyntaxes = [EmmetKnownSyntax.css, EmmetKnownSyntax.scss, EmmetKnownSyntax.less];
+  [EmmetKnownSyntax.haml, EmmetKnownSyntax.jade, EmmetKnownSyntax.pug, EmmetKnownSyntax.slim, ...htmlSyntaxes, ...xmlSyntaxes, ...jsxSyntaxes];
+  var stylesheetSyntaxes = [EmmetKnownSyntax.sass, EmmetKnownSyntax.sss, EmmetKnownSyntax.stylus, EmmetKnownSyntax.postcss, ...cssSyntaxes];
+  function syntaxInfo(state, ctx) {
+    let syntax = docSyntax(state);
+    let inline;
+    let context = typeof ctx === "number" ? getContext(state, ctx) : ctx;
+    if ((context == null ? void 0 : context.type) === "html" && context.css) {
+      inline = true;
+      syntax = EmmetKnownSyntax.css;
+      context = context.css;
+    } else if ((context == null ? void 0 : context.type) === "css") {
+      syntax = EmmetKnownSyntax.css;
+    }
+    return {
+      type: getSyntaxType(syntax),
+      syntax,
+      inline,
+      context
+    };
+  }
+  function docSyntax(state) {
+    return getEmmetConfig(state).syntax;
+  }
+  function getSyntaxType(syntax) {
+    return syntax && stylesheetSyntaxes.includes(syntax) ? "stylesheet" : "markup";
+  }
+  function isXML(syntax) {
+    return xmlSyntaxes.includes(syntax);
+  }
+  function isHTML(syntax) {
+    return htmlSyntaxes.includes(syntax) || isXML(syntax);
+  }
+  function isCSS(syntax) {
+    return cssSyntaxes.includes(syntax);
+  }
+  function isJSX(syntax) {
+    return jsxSyntaxes.includes(syntax);
+  }
+  function getMarkupAbbreviationContext(state, ctx) {
+    const parent = last2(ctx.ancestors);
+    if (parent) {
+      let node = syntaxTree(state).resolve(parent.range.from, 1);
+      while (node && node.name !== "OpenTag") {
+        node = node.parent;
+      }
+      return {
+        name: parent.name,
+        attributes: node ? getTagAttributes(state, node) : {}
+      };
+    }
+    return;
+  }
+  function getStylesheetAbbreviationContext(ctx) {
+    if (ctx.inline) {
+      return {
+        name: "@@property"
+        /* Property */
+      };
+    }
+    const parent = last2(ctx.ancestors);
+    let scope = "@@global";
+    if (ctx.current) {
+      if (ctx.current.type === "propertyValue" && parent) {
+        scope = parent.name;
+      } else if ((ctx.current.type === "selector" || ctx.current.type === "propertyName") && !parent) {
+        scope = "@@section";
+      }
+    } else if (!parent) {
+      scope = "@@section";
+    }
+    return {
+      name: scope
+    };
+  }
+  function createPreview(value, syntax, options) {
+    const elem = document.createElement("div");
+    elem.className = "emmet-preview";
+    if (syntax === "error") {
+      elem.classList.add("emmet-preview_error");
+    }
+    let ext = syntax === EmmetKnownSyntax.css ? css : html;
+    if (options && syntax in options) {
+      ext = options[syntax];
+    }
+    const view = new EditorView({
+      doc: value,
+      root: options == null ? void 0 : options.root,
+      extensions: [
+        EditorState.readOnly.of(true),
+        syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+        syntax === EmmetKnownSyntax.css ? css() : html(),
+        ext()
+      ],
+      parent: elem
+    });
+    elem.update = (nextValue) => {
+      const tr5 = view.state.update({
+        changes: {
+          from: 0,
+          to: view.state.doc.length,
+          insert: nextValue
+        }
+      });
+      view.dispatch(tr5);
+    };
+    return elem;
+  }
+  var icon = "data:image/svg+xml,%3csvg%20height='393'%20viewBox='0%200%20393%20393'%20width='393'%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%3e%3cdefs%3e%3clinearGradient%20id='a'%20x1='98.60869%25'%20x2='50%25'%20y1='50%25'%20y2='50%25'%3e%3cstop%20offset='0'%20stop-color='%23cefbad'/%3e%3cstop%20offset='.836972535'%20stop-color='%23cefbad'/%3e%3cstop%20offset='1'%20stop-opacity='0'/%3e%3c/linearGradient%3e%3cpath%20id='b'%20d='m116%2048%20105%2063v34.985l-75-44.999289v67.667289l49.5%2029.347-49.5%2029.346v67.668289l75-45.000289v34.986l-105%2063zm145%2087%20105%2063-105%2063v-34.986l46.690481-28.014-46.690481-28.014z'/%3e%3c/defs%3e%3cg%20fill='none'%20fill-rule='evenodd'%20transform='matrix(.70710678%20-.70710678%20.70710678%20.70710678%20-81.392965%20196.5)'%3e%3ccircle%20cx='196.5'%20cy='196.5'%20fill='%2325272b'%20r='196.5'/%3e%3cuse%20fill='%2392c131'%20xlink:href='%23b'/%3e%3cuse%20fill='url(%23a)'%20xlink:href='%23b'/%3e%3c/g%3e%3c/svg%3e";
+  var emmetCompletionSource = (context) => {
+    const tracker2 = context.state.field(trackerField);
+    if ((tracker2 == null ? void 0 : tracker2.type) === "abbreviation" && tracker2.preview && contains2(tracker2.range, context.pos)) {
+      return {
+        from: tracker2.range.from,
+        to: tracker2.range.to,
+        filter: false,
+        update(current, _from, _to, context2) {
+          const tracker3 = context2.state.field(trackerField);
+          if (!tracker3 || tracker3.type === "error" || !contains2(tracker3.range, context2.pos)) {
+            return null;
+          }
+          return __spreadProps(__spreadValues({}, current), {
+            from: tracker3.range.from,
+            to: tracker3.range.to,
+            options: completionOptionsFromTracker(context2.state, tracker3)
+          });
+        },
+        options: completionOptionsFromTracker(context.state, tracker2)
+      };
+    }
+    return null;
+  };
+  var cssCompletion = cssLanguage.data.of({ autocomplete: emmetCompletionSource });
+  var JSX_PREFIX = "<";
+  var trackerMark = Decoration.mark({ class: "emmet-tracker" });
+  var resetTracker = StateEffect.define();
+  var forceTracker = StateEffect.define();
+  var trackerField = StateField.define({
+    create: () => null,
+    update(value, tr5) {
+      const hasCompletion = tr5.annotation(pickedCompletion);
+      if (hasCompletion) {
+        return null;
+      }
+      for (const effect of tr5.effects) {
+        if (effect.is(resetTracker)) {
+          return null;
+        }
+        if (effect.is(forceTracker)) {
+          const sel = tr5.newSelection.main;
+          const config22 = getActivationContext(tr5.state, sel.from);
+          if (config22) {
+            return createTracker(tr5.state, sel, {
+              forced: true,
+              config: config22
+            });
+          }
+        }
+      }
+      if (!tr5.docChanged) {
+        return value;
+      }
+      return handleUpdate(tr5.state, value, tr5);
+    }
+  });
+  var abbreviationPreview = StateField.define({
+    create: getAbbreviationPreview,
+    update(tooltip, tr5) {
+      if (!tr5.docChanged && !tr5.selection) {
+        const tracker2 = tr5.state.field(trackerField);
+        return tracker2 ? tooltip : null;
+      }
+      return getAbbreviationPreview(tr5.state, tooltip);
+    },
+    provide: (f) => showTooltip.from(f)
+  });
+  function getAbbreviationPreview(state, prevTooltip) {
+    const tracker2 = state.field(trackerField);
+    if (tracker2 && !tracker2.inactive && completionStatus(state) !== "active") {
+      if (tracker2.config.type === "stylesheet") {
+        return null;
+      }
+      if (prevTooltip && prevTooltip.tracker.type !== tracker2.type) {
+        prevTooltip = null;
+      }
+      const { range } = tracker2;
+      if (canDisplayPreview(state, tracker2)) {
+        return prevTooltip || {
+          pos: range.from,
+          above: false,
+          arrow: false,
+          tracker: tracker2,
+          create() {
+            const previewConfig = state.facet(config2).preview;
+            let preview = "";
+            let syntax = "";
+            if (tracker2.type === "error") {
+              preview = tracker2.error.message;
+              syntax = "error";
+            } else {
+              preview = tracker2.preview;
+              syntax = tracker2.config.syntax || EmmetKnownSyntax.html;
+            }
+            const dom = createPreview(preview, syntax, previewConfig);
+            return {
+              dom,
+              update({ state: state2 }) {
+                const tracker3 = state2.field(trackerField);
+                if (tracker3 && dom.update) {
+                  const value = tracker3.type === "error" ? tracker3.error.message : tracker3.preview;
+                  dom.update(value);
+                }
+              }
+            };
+          }
+        };
+      }
+    }
+    return null;
+  }
+  var abbreviationTracker = ViewPlugin.fromClass(class {
+    constructor() {
+      __publicField(this, "decorations");
+      this.decorations = Decoration.none;
+    }
+    update(update) {
+      const { state } = update;
+      const tracker2 = state.field(trackerField);
+      const decors = [];
+      if (tracker2 && !tracker2.inactive) {
+        const { range } = tracker2;
+        if (!rangeEmpty(range)) {
+          decors.push(trackerMark.range(range.from, range.to));
+        }
+        this.decorations = Decoration.set(decors, true);
+      } else {
+        this.decorations = Decoration.none;
+      }
+    }
+  }, {
+    decorations: (v4) => v4.decorations
+  });
+  function expandTracker(view, tracker2) {
+    const { from, to: to5 } = tracker2.range;
+    const expanded = expand(view.state, tracker2.abbreviation, tracker2.config);
+    const fn4 = snippet(expanded);
+    view.dispatch(view.state.update({
+      effects: resetTracker.of(null)
+    }));
+    fn4(view, { label: "expand" }, from, to5);
+  }
+  var trackerTheme = EditorView.baseTheme({
+    ".emmet-tracker": {
+      textDecoration: "underline 1px green"
+    },
+    ".emmet-preview": {
+      fontSize: "0.9em"
+    },
+    ".emmet-preview_error": {
+      color: "red"
+    },
+    ".cm-completionIcon-emmet::after": {
+      content: '" "',
+      background: `url("${icon}") center/contain no-repeat`,
+      display: "inline-block",
+      width: "11px",
+      height: "11px",
+      verticalAlign: "middle"
+    }
+  });
+  function typingAbbreviation(state, pos, input) {
+    var _a4;
+    if (input.length !== 1) {
+      return null;
+    }
+    const line = state.doc.lineAt(pos);
+    const prefix = line.text.substring(Math.max(0, pos - line.from - 1), pos - line.from);
+    if (!canStartTyping(prefix, input, getSyntaxFromPos(state, pos))) {
+      return null;
+    }
+    const config22 = getActivationContext(state, pos);
+    if (!config22) {
+      return null;
+    }
+    if (config22.type === "stylesheet") {
+      if (!canStartTyping(prefix, input, EmmetKnownSyntax.css)) {
+        return null;
+      }
+      const ctxName = (_a4 = config22.context) == null ? void 0 : _a4.name;
+      if (ctxName && !ctxName.startsWith("@@") && input !== "#") {
+        return null;
+      }
+    }
+    const syntax = config22.syntax || EmmetKnownSyntax.html;
+    let from = pos;
+    let to5 = pos + input.length;
+    let offset = 0;
+    if (isJSX(syntax) && prefix === JSX_PREFIX) {
+      offset = JSX_PREFIX.length;
+      from -= offset;
+    }
+    return createTracker(state, { from, to: to5 }, { config: config22, offset });
+  }
+  function getActivationContext(state, pos) {
+    if (cssLanguage.isActiveAt(state, pos)) {
+      return getCSSActivationContext(state, pos, EmmetKnownSyntax.css, getCSSContext(state, pos));
+    }
+    const syntax = javascriptLanguage.isActiveAt(state, pos) ? EmmetKnownSyntax.jsx : docSyntax(state);
+    if (isHTML(syntax)) {
+      const ctx = getHTMLContext(state, pos);
+      if (ctx.css) {
+        return getCSSActivationContext(state, pos, EmmetKnownSyntax.css, ctx.css);
+      }
+      if (!ctx.current) {
+        return {
+          syntax,
+          type: "markup",
+          context: getMarkupAbbreviationContext(state, ctx),
+          options: getOutputOptions(state)
+        };
+      }
+    } else {
+      return {
+        syntax,
+        type: getSyntaxType(syntax),
+        options: getOutputOptions(state)
+      };
+    }
+    return void 0;
+  }
+  function getCSSActivationContext(state, pos, syntax, ctx) {
+    const allowedContext = !ctx.current || ctx.current.type === "propertyName" || ctx.current.type === "propertyValue" || isTypingBeforeSelector(state, pos, ctx);
+    if (allowedContext) {
+      return {
+        syntax,
+        type: "stylesheet",
+        context: getStylesheetAbbreviationContext(ctx),
+        options: getOutputOptions(state, ctx.inline)
+      };
+    }
+    return;
+  }
+  function isTypingBeforeSelector(state, pos, { current }) {
+    if ((current == null ? void 0 : current.type) === "selector" && current.range.from === pos - 1) {
+      const line = state.doc.lineAt(current.range.from);
+      return line.text.trim().length === 1;
+    }
+    return false;
+  }
+  function isValidPrefix(prefix, syntax) {
+    if (isJSX(syntax)) {
+      return prefix === JSX_PREFIX;
+    }
+    if (isCSS(syntax)) {
+      return prefix === "" || /^[\s>;"\']$/.test(prefix);
+    }
+    return prefix === "" || /^[\s>;"\']$/.test(prefix);
+  }
+  function isValidAbbreviationStart(input, syntax) {
+    if (isJSX(syntax)) {
+      return /^[a-zA-Z.#\[\(]$/.test(input);
+    }
+    if (isCSS(syntax)) {
+      return /^[a-zA-Z!@#]$/.test(input);
+    }
+    return /^[a-zA-Z.#!@\[\(]$/.test(input);
+  }
+  function createTracker(state, range, params) {
+    if (range.from > range.to) {
+      return null;
+    }
+    let abbreviation2 = substr(state, range);
+    const { config: config22, forced } = params;
+    if (params.offset) {
+      abbreviation2 = abbreviation2.slice(params.offset);
+    }
+    if (!abbreviation2 && !forced || hasInvalidChars(abbreviation2)) {
+      return null;
+    }
+    const base2 = {
+      abbreviation: abbreviation2,
+      range,
+      config: config22,
+      forced: !!forced,
+      inactive: false,
+      offset: params.offset || 0
+    };
+    try {
+      let parsedAbbr;
+      let simple = false;
+      if (config22.type === "markup") {
+        parsedAbbr = parseAbbreviation(abbreviation2, {
+          jsx: config22.syntax === "jsx"
+        });
+        simple = isSimpleMarkupAbbreviation(parsedAbbr);
+      }
+      const previewConfig = createPreviewConfig(config22);
+      const preview = expand(state, parsedAbbr || abbreviation2, previewConfig);
+      if (!preview) {
+        return null;
+      }
+      return __spreadProps(__spreadValues({}, base2), {
+        type: "abbreviation",
+        simple,
+        preview
+      });
+    } catch (error2) {
+      return base2.forced ? __spreadProps(__spreadValues({}, base2), {
+        type: "error",
+        error: error2
+      }) : null;
+    }
+  }
+  function hasInvalidChars(abbreviation2) {
+    return /[\r\n]/.test(abbreviation2);
+  }
+  function isSimpleMarkupAbbreviation(abbr) {
+    if (abbr.children.length === 1 && !abbr.children[0].children.length) {
+      const first = abbr.children[0];
+      return !first.name || /^[a-z]/i.test(first.name);
+    }
+    return !abbr.children.length;
+  }
+  function createPreviewConfig(config22) {
+    return __spreadProps(__spreadValues({}, config22), {
+      options: __spreadProps(__spreadValues({}, config22.options), {
+        "output.field": previewField,
+        "output.indent": "  ",
+        "output.baseIndent": ""
+      })
+    });
+  }
+  function previewField(_3, placeholder) {
+    return placeholder;
+  }
+  function handleUpdate(state, tracker2, update) {
+    if (hasSnippet(state)) {
+      return null;
+    }
+    if (!tracker2 || tracker2.inactive) {
+      update.changes.iterChanges((_fromA, _toA, fromB, _toB, text2) => {
+        if (text2.length) {
+          tracker2 = typingAbbreviation(state, fromB, text2.toString()) || tracker2;
+        }
+      });
+      if (!tracker2 || !tracker2.inactive) {
+        return tracker2;
+      }
+    }
+    update.changes.iterChanges((fromA, toA, fromB, toB, text2) => {
+      if (!tracker2) {
+        return;
+      }
+      const { range } = tracker2;
+      if (!contains2(range, fromA)) {
+        if (!tracker2.inactive) {
+          tracker2 = null;
+        }
+      } else if (contains2(range, fromB)) {
+        const removed = toA - fromA;
+        const inserted = toB - fromA;
+        const to5 = range.to + inserted - removed;
+        if (to5 <= range.from || hasInvalidChars(text2.toString())) {
+          tracker2 = null;
+        } else {
+          const abbrRange = tracker2.inactive ? range : { from: range.from, to: to5 };
+          const nextTracker = createTracker(state, abbrRange, {
+            config: tracker2.config,
+            forced: tracker2.forced,
+            offset: tracker2.offset
+          });
+          if (!nextTracker) {
+            tracker2 = __spreadProps(__spreadValues({}, tracker2), { inactive: true });
+          } else {
+            tracker2 = nextTracker;
+          }
+        }
+      }
+    });
+    return tracker2;
+  }
+  function getSyntaxFromPos(state, pos) {
+    if (cssLanguage.isActiveAt(state, pos)) {
+      return EmmetKnownSyntax.css;
+    }
+    if (htmlLanguage.isActiveAt(state, pos)) {
+      return EmmetKnownSyntax.html;
+    }
+    if (javascriptLanguage.isActiveAt(state, pos)) {
+      return EmmetKnownSyntax.jsx;
+    }
+    return "";
+  }
+  function canStartTyping(prefix, input, syntax) {
+    return isValidPrefix(prefix, syntax) && isValidAbbreviationStart(input, syntax);
+  }
+  function hasSnippet(state) {
+    if (Array.isArray(state.values)) {
+      return state.values.some((item) => {
+        var _a4;
+        return item && ((_a4 = item.constructor) == null ? void 0 : _a4.name) === "ActiveSnippet";
+      });
+    }
+    return false;
+  }
+  function canDisplayPreview(state, tracker2) {
+    if (completionStatus(state) === "active") {
+      return false;
+    }
+    const config22 = getEmmetConfig(state);
+    if (!config22.previewEnabled) {
+      return false;
+    }
+    if (Array.isArray(config22.previewEnabled)) {
+      const { type, syntax } = tracker2.config;
+      if (!config22.previewEnabled.includes(type) && !config22.previewEnabled.includes(syntax)) {
+        return false;
+      }
+    }
+    return tracker2.type === "error" || (!tracker2.simple || tracker2.forced) && !!tracker2.abbreviation && contains2(tracker2.range, getCaret(state));
+  }
+  function completionOptionsFromTracker(state, tracker2, prev2) {
+    const opt2 = state.facet(config2);
+    return [{
+      label: "Emmet abbreviation",
+      type: "emmet",
+      boost: opt2.completionBoost,
+      tracker: tracker2,
+      previewConfig: opt2.preview,
+      preview: prev2 == null ? void 0 : prev2.preview,
+      info: completionInfo,
+      apply: (view, completion) => {
+        view.dispatch({
+          annotations: pickedCompletion.of(completion)
+        });
+        expandTracker(view, tracker2);
+      }
+    }];
+  }
+  function completionInfo(completion) {
+    let { tracker: tracker2, previewConfig, preview } = completion;
+    if (preview == null ? void 0 : preview.update) {
+      preview.update(tracker2.preview);
+    } else {
+      completion.preview = preview = createPreview(tracker2.preview, tracker2.config.syntax || EmmetKnownSyntax.html, previewConfig);
+    }
+    return preview;
+  }
+  var expandAbbreviation = ({ state, dispatch }) => {
+    const sel = state.selection.main;
+    const line = state.doc.lineAt(sel.anchor);
+    const options = getOptions(state, sel.anchor);
+    const abbr = extract$1(line.text, sel.anchor - line.from, getSyntaxType(options.syntax));
+    if (abbr) {
+      const start = line.from + abbr.start;
+      const expanded = expand(state, abbr.abbreviation, getActivationContext(state, start) || options);
+      const fn4 = snippet(expanded);
+      fn4({ state, dispatch }, { label: "expand" }, start, line.from + abbr.end);
+      return true;
+    }
+    return false;
+  };
+  var nullary = token("null", 0);
+  function token(type, value, priority = 0) {
+    return { type, value, priority };
+  }
+  var updateAbbreviation = StateEffect.define();
+  var wrapAbbreviationField = StateField.define({
+    create: () => null,
+    update(value, tr5) {
+      for (const effect of tr5.effects) {
+        if (effect.is(updateAbbreviation)) {
+          value = effect.value;
+        }
+      }
+      return value;
+    }
+  });
+  var wrapTheme = EditorView.baseTheme({
+    ".emmet-wrap-with-abbreviation": {
+      position: "absolute",
+      top: 0,
+      zIndex: 2,
+      width: "100%"
+    },
+    ".emmet-wrap-with-abbreviation__content": {
+      background: "#fff",
+      margin: "0 auto",
+      padding: "5px",
+      boxSizing: "border-box",
+      width: "100%",
+      maxWidth: "30em",
+      borderBottomLeftRadius: "5px",
+      borderBottomRightRadius: "5px",
+      boxShadow: "0 3px 10px rgba(0, 0, 0, 0.3)"
+    },
+    ".emmet-wrap-with-abbreviation__content input": {
+      width: "100%",
+      boxSizing: "border-box"
+    }
+  });
+  var wrapWithAbbreviationPlugin = ViewPlugin.fromClass(class WrapWithAbbreviationViewPlugin {
+    constructor() {
+      __publicField(this, "widget", null);
+      __publicField(this, "input", null);
+    }
+    update(update) {
+      const { state, view } = update;
+      const abbr = state.field(wrapAbbreviationField);
+      if (abbr) {
+        if (!this.widget) {
+          this.createInputPanel(view);
+        }
+        this.updateAbbreviation(abbr.abbreviation);
+      } else if (this.widget) {
+        this.disposeWidget();
+        view.focus();
+      }
+    }
+    // TODO use @codemirror/panel instead
+    createInputPanel(view) {
+      const widget = document.createElement("div");
+      widget.className = "emmet-wrap-with-abbreviation";
+      const content2 = document.createElement("div");
+      content2.className = "emmet-wrap-with-abbreviation__content";
+      const input = document.createElement("input");
+      input.placeholder = "Enter abbreviation";
+      let updated = false;
+      const undoUpdate = () => {
+        if (updated) {
+          undo(view);
+          updated = false;
+        }
+      };
+      input.addEventListener("input", () => {
+        const abbr = view.state.field(wrapAbbreviationField);
+        if (abbr) {
+          const nextAbbreviation = input.value;
+          undoUpdate();
+          const nextAbbr = __spreadProps(__spreadValues({}, abbr), {
+            abbreviation: nextAbbreviation
+          });
+          if (nextAbbr.abbreviation) {
+            updated = true;
+            const { from, to: to5 } = nextAbbr.range;
+            const expanded = expand(view.state, nextAbbr.abbreviation, nextAbbr.options);
+            const { ranges, snippet: snippet2 } = getSelectionsFromSnippet(expanded, from);
+            const nextSel = ranges[0];
+            view.dispatch({
+              effects: [updateAbbreviation.of(nextAbbr)],
+              changes: [{
+                from,
+                to: to5,
+                insert: snippet2
+              }],
+              selection: {
+                head: nextSel.from,
+                anchor: nextSel.to
+              }
+            });
+          } else {
+            view.dispatch({
+              effects: [updateAbbreviation.of(nextAbbr)]
+            });
+          }
+        }
+      });
+      input.addEventListener("keydown", (evt) => {
+        if (evt.key === "Escape" || evt.key === "Enter") {
+          if (evt.key === "Escape") {
+            undoUpdate();
+          }
+          evt.preventDefault();
+          view.dispatch({
+            effects: [updateAbbreviation.of(null)]
+          });
+        }
+      });
+      content2.append(input);
+      widget.append(content2);
+      view.dom.append(widget);
+      this.widget = widget;
+      this.input = input;
+      input.focus();
+    }
+    updateAbbreviation(value) {
+      if (this.input && this.input.value !== value) {
+        this.input.value = value;
+      }
+    }
+    disposeWidget() {
+      if (this.widget) {
+        this.widget.remove();
+        this.widget = this.input = null;
+      }
+    }
+  });
+
+  // src/editors/codemirror/emmet.mjs
+  var EMMET_EXPANSION_KEY = "Mod-Alt-e";
+  var htmlExcludedNodes = /* @__PURE__ */ new Set([
+    "Comment",
+    "AttributeName",
+    "AttributeValue",
+    "TagName",
+    "OpenTag",
+    "CloseTag"
+  ]);
+  var cssExcludedNodes = /* @__PURE__ */ new Set(["Comment", "String", "StringLiteral"]);
+  function nodeNamesAt(state, position) {
+    const names = /* @__PURE__ */ new Set();
+    let node = syntaxTree(state).resolveInner(position, -1);
+    while (node) {
+      names.add(node.name);
+      node = node.parent;
+    }
+    return names;
+  }
+  function isAllowedContext(state, position, language2) {
+    const names = nodeNamesAt(state, position);
+    if (language2 === "css") {
+      return cssLanguage.isActiveAt(state, position) && ![...cssExcludedNodes].some((name2) => names.has(name2));
+    }
+    if (language2 !== "html" || javascriptLanguage.isActiveAt(state, position)) {
+      return false;
+    }
+    const htmlActive = htmlLanguage.isActiveAt(state, position);
+    const cssActive = cssLanguage.isActiveAt(state, position);
+    if (!htmlActive && !cssActive) return false;
+    return ![...htmlExcludedNodes, ...cssExcludedNodes].some((name2) => names.has(name2));
+  }
+  function createEmmetExpansionCommand(language2) {
+    if (language2 !== "html" && language2 !== "css") {
+      return () => false;
+    }
+    return ({ state, dispatch }) => {
+      const selection2 = state.selection.main;
+      if (!selection2.empty || !isAllowedContext(state, selection2.head, language2)) {
+        return false;
+      }
+      return expandAbbreviation({ state, dispatch });
+    };
+  }
+  function createEmmetExtensions(language2) {
+    if (language2 !== "html" && language2 !== "css") return [];
+    const syntax = language2 === "css" ? "css" : "html";
+    return [
+      config2.of({
+        syntax,
+        mark: false,
+        previewEnabled: false,
+        markTagPairs: false,
+        autoRenameTags: false,
+        autocompleteTab: false
+      }),
+      keymap.of([{
+        key: EMMET_EXPANSION_KEY,
+        run: createEmmetExpansionCommand(language2)
+      }])
+    ];
+  }
 
   // src/editors/codemirror/editor-settings.mjs
   var DEFAULT_EDITOR_SETTINGS = Object.freeze({
@@ -52972,8 +59085,8 @@ $1 $2
 
   // src/editors/codemirror/index.js
   var languages = {
-    html: [html(), htmlCompletionExtension],
-    css: [css(), cssCompletionExtension],
+    html: [html(), htmlCompletionExtension, ...createEmmetExtensions("html")],
+    css: [css(), cssCompletionExtension, ...createEmmetExtensions("css")],
     js: [javascript(), javascriptCompletionExtension]
   };
   var lightTheme = EditorView.theme({
