@@ -18,9 +18,9 @@
 
 
 
-<meta name="application-version" content="1.0.0+432" />
-<meta name="application-build" content="432" />
-<meta name="application-updated-at" content="2026-12-23T18:17:28.911Z" />
+<meta name="application-version" content="1.0.0+438" />
+<meta name="application-build" content="438" />
+<meta name="application-updated-at" content="2026-12-23T18:19:32.084Z" />
 <style>
 /* Centralized project color and color-derived shadow tokens. */
 :root {
@@ -73,6 +73,17 @@
   --c-editor-light-border: #d1d5db;
   --c-editor-light-active: #f3f4f6;
   --c-editor-light-selection: #bfdbfe;
+  --c-editor-light-syntax-text: #1f2937;
+  --c-editor-light-syntax-tag: #166534;
+  --c-editor-light-syntax-delimiter: #374151;
+  --c-editor-light-syntax-attribute: #6b21a8;
+  --c-editor-light-syntax-string: #9f1239;
+  --c-editor-light-syntax-comment: #475569;
+  --c-editor-light-syntax-property: #1d4ed8;
+  --c-editor-light-syntax-selector: #0f766e;
+  --c-editor-light-syntax-keyword: #7e22ce;
+  --c-editor-light-syntax-number: #92400e;
+  --c-editor-light-syntax-type: #115e59;
 }
 
 html[data-theme="dark"] {
@@ -1382,7 +1393,7 @@ html[data-theme="light"] {
   <!-- ==================== 6. FOOTER: START ==================== -->
 <footer class="footer">
     <span class="footer-brand">Alfa-Code</span>
-    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 432 · 2026-12-23 18:17 UTC</span>
+    <span class="footer-build-info" id="appBuildInfo" aria-label="Application version and last update">v1.0.0 · build 438 · 2026-12-23 18:19 UTC</span>
     <nav class="footer-links" aria-label="Footer links">
       <a href="#">Privacy</a>
       <a href="#">Terms</a>
@@ -29820,6 +29831,37 @@ var AlfaCodeCodeMirror = (() => {
     }
   ]);
   var oneDark = [oneDarkTheme, /* @__PURE__ */ syntaxHighlighting(oneDarkHighlightStyle)];
+
+  // src/editors/codemirror/light-syntax-theme.mjs
+  var LIGHT_SYNTAX_COLORS = Object.freeze({
+    text: "var(--c-editor-light-syntax-text)",
+    tag: "var(--c-editor-light-syntax-tag)",
+    delimiter: "var(--c-editor-light-syntax-delimiter)",
+    attribute: "var(--c-editor-light-syntax-attribute)",
+    string: "var(--c-editor-light-syntax-string)",
+    comment: "var(--c-editor-light-syntax-comment)",
+    property: "var(--c-editor-light-syntax-property)",
+    selector: "var(--c-editor-light-syntax-selector)",
+    keyword: "var(--c-editor-light-syntax-keyword)",
+    number: "var(--c-editor-light-syntax-number)",
+    type: "var(--c-editor-light-syntax-type)"
+  });
+  var lightHighlightStyle = HighlightStyle.define([
+    { tag: tags.tagName, color: LIGHT_SYNTAX_COLORS.tag },
+    { tag: tags.angleBracket, color: LIGHT_SYNTAX_COLORS.delimiter },
+    { tag: tags.attributeName, color: LIGHT_SYNTAX_COLORS.attribute },
+    { tag: [tags.attributeValue, tags.string, tags.special(tags.string)], color: LIGHT_SYNTAX_COLORS.string },
+    { tag: [tags.comment, tags.lineComment, tags.blockComment, tags.docComment], color: LIGHT_SYNTAX_COLORS.comment },
+    { tag: tags.propertyName, color: LIGHT_SYNTAX_COLORS.property },
+    { tag: [tags.className, tags.labelName], color: LIGHT_SYNTAX_COLORS.selector },
+    { tag: [tags.keyword, tags.controlKeyword, tags.definitionKeyword, tags.moduleKeyword], color: LIGHT_SYNTAX_COLORS.keyword },
+    { tag: [tags.number, tags.integer, tags.float, tags.bool, tags.null], color: LIGHT_SYNTAX_COLORS.number },
+    { tag: [tags.typeName, tags.namespace], color: LIGHT_SYNTAX_COLORS.type },
+    { tag: tags.operator, color: LIGHT_SYNTAX_COLORS.delimiter },
+    { tag: [tags.punctuation, tags.separator], color: LIGHT_SYNTAX_COLORS.delimiter },
+    { tag: tags.function(tags.variableName), color: LIGHT_SYNTAX_COLORS.property }
+  ]);
+  var lightSyntaxHighlighting = syntaxHighlighting(lightHighlightStyle);
 
   // src/editors/codemirror/diagnostics.mjs
   var languageNames = {
@@ -60486,7 +60528,7 @@ ${"-".repeat(err.pos)}^`;
     css: [css(), cssCompletionExtension, ...createEmmetExtensions("css")],
     js: [javascript(), javascriptCompletionExtension]
   };
-  var lightTheme = EditorView.theme({
+  var lightTheme = [EditorView.theme({
     "&": { backgroundColor: "var(--c-editor-light-bg)", color: "var(--c-editor-light-text)" },
     ".cm-content": { caretColor: "var(--c-editor-light-text)" },
     ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--c-editor-light-text)" },
@@ -60508,7 +60550,7 @@ ${"-".repeat(err.pos)}^`;
     ".cm-searchMatch.cm-searchMatch-selected": { backgroundColor: "var(--c-turquoise)" },
     ".cm-button": { backgroundColor: "var(--c-panel-deep)", color: "var(--c-text)", border: "1px solid var(--c-border)" },
     ".cm-textfield": { backgroundColor: "var(--c-textarea)", color: "var(--c-text)", border: "1px solid var(--c-border)" }
-  }, { dark: false });
+  }, { dark: false }), lightSyntaxHighlighting];
   var viewSettings = /* @__PURE__ */ new WeakMap();
   function create(parent, language2, value, onChange, settings) {
     const configured = createEditorSettingsCompartments(
@@ -61556,7 +61598,7 @@ ${"-".repeat(err.pos)}^`;
   var taJs = dom.js;
   var showToast = dom.showToast;
   /* ---------- Default demo content ---------- */
-  var PREVIEW_COLOR_TOKENS = "/* Centralized project color and color-derived shadow tokens. */\n:root {\n  --c-preview-canvas: #fff;\n  --c-bg: #061a22;\n  --c-panel: #0a2830;\n  --c-panel-deep: #04141a;\n  --c-drawer: #0c2a35;\n  --c-drawer-deep: #040f14;\n  --c-editor: #082630;\n  --c-textarea: #041620;\n  --c-header-a: #061a22;\n  --c-header-b: #0d3845;\n  --c-turquoise: #45d8e8;\n  --c-turquoise-soft: #1faabb;\n  --c-glow: rgba(69, 216, 232, .42);\n  --c-glow-soft: rgba(69, 216, 232, .18);\n  --c-text: #d6f5fb;\n  --c-muted: #7fc0d0;\n  --c-border: #215b6c;\n  --c-overlay: rgba(2, 12, 18, .72);\n  --c-drawer-shadow: rgba(0, 0, 0, .65);\n  --c-shadow-toast: rgba(0, 0, 0, .4);\n  --c-shadow-overlay: rgba(0, 0, 0, .35);\n  --c-shadow-deep: rgba(0, 0, 0, .7);\n  --c-error: #c44;\n  --c-error-text: #ffb3b3;\n  --c-tint-02: rgba(69, 216, 232, .03);\n  --c-tint-05: rgba(69, 216, 232, .06);\n  --c-tint-06: rgba(69, 216, 232, .08);\n  --c-tint-09: rgba(69, 216, 232, .12);\n  --c-tint-14: rgba(69, 216, 232, .18);\n  --sh-b: inset 0 0 0 var(--bs) var(--c-border);\n  --sh-b-top: inset 0 var(--bs) 0 0 var(--c-border);\n  --sh-b-bottom: inset 0 var(--bs-neg) 0 0 var(--c-border);\n  --sh-b-left: inset var(--bs) 0 0 0 var(--c-border);\n  --sh-b-right: inset var(--bs-neg) 0 0 0 var(--c-border);\n  --sh-b-accent: inset 0 0 0 var(--bs) var(--c-turquoise-soft);\n  --sh-glow: 0 0 16px var(--c-glow);\n  --sh-glow-soft: 0 0 16px var(--c-glow-soft);\n  --sh-tab-active:\n      inset var(--bs) 0 0 0 var(--c-border),\n      inset var(--bs-neg) 0 0 0 var(--c-border),\n      inset 0 var(--accent-w) 0 0 var(--c-turquoise),\n      inset 0 var(--bs-neg) 0 0 var(--c-editor);\n  --c-editor-light-bg: #ffffff;\n  --c-editor-light-text: #1f2937;\n  --c-editor-light-gutter: #f3f4f6;\n  --c-editor-light-muted: #6b7280;\n  --c-editor-light-border: #d1d5db;\n  --c-editor-light-active: #f3f4f6;\n  --c-editor-light-selection: #bfdbfe;\n}\n\nhtml[data-theme=\"dark\"] {\n  color-scheme: dark;\n}\n\nhtml[data-theme=\"light\"] {\n  color-scheme: light;\n  --c-preview-canvas: #f8fafc;\n  --c-bg: #edf3f6;\n  --c-panel: #ffffff;\n  --c-panel-deep: #e7eff3;\n  --c-drawer: #f7fafb;\n  --c-drawer-deep: #eaf1f4;\n  --c-editor: #f8fafc;\n  --c-textarea: #ffffff;\n  --c-header-a: #edf3f6;\n  --c-header-b: #dce8ed;\n  --c-turquoise: #066875;\n  --c-turquoise-soft: #087c8a;\n  --c-glow: rgba(8, 127, 144, .28);\n  --c-glow-soft: rgba(8, 127, 144, .10);\n  --c-text: #17313a;\n  --c-muted: #526a73;\n  --c-border: #9fb7c0;\n  --c-overlay: rgba(30, 55, 65, .38);\n  --c-drawer-shadow: rgba(57, 82, 91, .24);\n  --c-shadow-toast: rgba(57, 82, 91, .20);\n  --c-shadow-overlay: rgba(57, 82, 91, .20);\n  --c-shadow-deep: rgba(57, 82, 91, .28);\n  --c-error: #b42318;\n  --c-error-text: #7a271a;\n  --c-tint-02: rgba(8, 127, 144, .04);\n  --c-tint-05: rgba(8, 127, 144, .08);\n  --c-tint-06: rgba(8, 127, 144, .10);\n  --c-tint-09: rgba(8, 127, 144, .14);\n  --c-tint-14: rgba(8, 127, 144, .20);\n}\n";
+  var PREVIEW_COLOR_TOKENS = "/* Centralized project color and color-derived shadow tokens. */\n:root {\n  --c-preview-canvas: #fff;\n  --c-bg: #061a22;\n  --c-panel: #0a2830;\n  --c-panel-deep: #04141a;\n  --c-drawer: #0c2a35;\n  --c-drawer-deep: #040f14;\n  --c-editor: #082630;\n  --c-textarea: #041620;\n  --c-header-a: #061a22;\n  --c-header-b: #0d3845;\n  --c-turquoise: #45d8e8;\n  --c-turquoise-soft: #1faabb;\n  --c-glow: rgba(69, 216, 232, .42);\n  --c-glow-soft: rgba(69, 216, 232, .18);\n  --c-text: #d6f5fb;\n  --c-muted: #7fc0d0;\n  --c-border: #215b6c;\n  --c-overlay: rgba(2, 12, 18, .72);\n  --c-drawer-shadow: rgba(0, 0, 0, .65);\n  --c-shadow-toast: rgba(0, 0, 0, .4);\n  --c-shadow-overlay: rgba(0, 0, 0, .35);\n  --c-shadow-deep: rgba(0, 0, 0, .7);\n  --c-error: #c44;\n  --c-error-text: #ffb3b3;\n  --c-tint-02: rgba(69, 216, 232, .03);\n  --c-tint-05: rgba(69, 216, 232, .06);\n  --c-tint-06: rgba(69, 216, 232, .08);\n  --c-tint-09: rgba(69, 216, 232, .12);\n  --c-tint-14: rgba(69, 216, 232, .18);\n  --sh-b: inset 0 0 0 var(--bs) var(--c-border);\n  --sh-b-top: inset 0 var(--bs) 0 0 var(--c-border);\n  --sh-b-bottom: inset 0 var(--bs-neg) 0 0 var(--c-border);\n  --sh-b-left: inset var(--bs) 0 0 0 var(--c-border);\n  --sh-b-right: inset var(--bs-neg) 0 0 0 var(--c-border);\n  --sh-b-accent: inset 0 0 0 var(--bs) var(--c-turquoise-soft);\n  --sh-glow: 0 0 16px var(--c-glow);\n  --sh-glow-soft: 0 0 16px var(--c-glow-soft);\n  --sh-tab-active:\n      inset var(--bs) 0 0 0 var(--c-border),\n      inset var(--bs-neg) 0 0 0 var(--c-border),\n      inset 0 var(--accent-w) 0 0 var(--c-turquoise),\n      inset 0 var(--bs-neg) 0 0 var(--c-editor);\n  --c-editor-light-bg: #ffffff;\n  --c-editor-light-text: #1f2937;\n  --c-editor-light-gutter: #f3f4f6;\n  --c-editor-light-muted: #6b7280;\n  --c-editor-light-border: #d1d5db;\n  --c-editor-light-active: #f3f4f6;\n  --c-editor-light-selection: #bfdbfe;\n  --c-editor-light-syntax-text: #1f2937;\n  --c-editor-light-syntax-tag: #166534;\n  --c-editor-light-syntax-delimiter: #374151;\n  --c-editor-light-syntax-attribute: #6b21a8;\n  --c-editor-light-syntax-string: #9f1239;\n  --c-editor-light-syntax-comment: #475569;\n  --c-editor-light-syntax-property: #1d4ed8;\n  --c-editor-light-syntax-selector: #0f766e;\n  --c-editor-light-syntax-keyword: #7e22ce;\n  --c-editor-light-syntax-number: #92400e;\n  --c-editor-light-syntax-type: #115e59;\n}\n\nhtml[data-theme=\"dark\"] {\n  color-scheme: dark;\n}\n\nhtml[data-theme=\"light\"] {\n  color-scheme: light;\n  --c-preview-canvas: #f8fafc;\n  --c-bg: #edf3f6;\n  --c-panel: #ffffff;\n  --c-panel-deep: #e7eff3;\n  --c-drawer: #f7fafb;\n  --c-drawer-deep: #eaf1f4;\n  --c-editor: #f8fafc;\n  --c-textarea: #ffffff;\n  --c-header-a: #edf3f6;\n  --c-header-b: #dce8ed;\n  --c-turquoise: #066875;\n  --c-turquoise-soft: #087c8a;\n  --c-glow: rgba(8, 127, 144, .28);\n  --c-glow-soft: rgba(8, 127, 144, .10);\n  --c-text: #17313a;\n  --c-muted: #526a73;\n  --c-border: #9fb7c0;\n  --c-overlay: rgba(30, 55, 65, .38);\n  --c-drawer-shadow: rgba(57, 82, 91, .24);\n  --c-shadow-toast: rgba(57, 82, 91, .20);\n  --c-shadow-overlay: rgba(57, 82, 91, .20);\n  --c-shadow-deep: rgba(57, 82, 91, .28);\n  --c-error: #b42318;\n  --c-error-text: #7a271a;\n  --c-tint-02: rgba(8, 127, 144, .04);\n  --c-tint-05: rgba(8, 127, 144, .08);\n  --c-tint-06: rgba(8, 127, 144, .10);\n  --c-tint-09: rgba(8, 127, 144, .14);\n  --c-tint-14: rgba(8, 127, 144, .20);\n}\n";
   var DEFAULT_HTML = [
     '<div class="demo-card">',
     '  <h1>Hello, Alfa-Code!</h1>',

@@ -28424,6 +28424,37 @@ var AlfaCodeCodeMirror = (() => {
   ]);
   var oneDark = [oneDarkTheme, /* @__PURE__ */ syntaxHighlighting(oneDarkHighlightStyle)];
 
+  // src/editors/codemirror/light-syntax-theme.mjs
+  var LIGHT_SYNTAX_COLORS = Object.freeze({
+    text: "var(--c-editor-light-syntax-text)",
+    tag: "var(--c-editor-light-syntax-tag)",
+    delimiter: "var(--c-editor-light-syntax-delimiter)",
+    attribute: "var(--c-editor-light-syntax-attribute)",
+    string: "var(--c-editor-light-syntax-string)",
+    comment: "var(--c-editor-light-syntax-comment)",
+    property: "var(--c-editor-light-syntax-property)",
+    selector: "var(--c-editor-light-syntax-selector)",
+    keyword: "var(--c-editor-light-syntax-keyword)",
+    number: "var(--c-editor-light-syntax-number)",
+    type: "var(--c-editor-light-syntax-type)"
+  });
+  var lightHighlightStyle = HighlightStyle.define([
+    { tag: tags.tagName, color: LIGHT_SYNTAX_COLORS.tag },
+    { tag: tags.angleBracket, color: LIGHT_SYNTAX_COLORS.delimiter },
+    { tag: tags.attributeName, color: LIGHT_SYNTAX_COLORS.attribute },
+    { tag: [tags.attributeValue, tags.string, tags.special(tags.string)], color: LIGHT_SYNTAX_COLORS.string },
+    { tag: [tags.comment, tags.lineComment, tags.blockComment, tags.docComment], color: LIGHT_SYNTAX_COLORS.comment },
+    { tag: tags.propertyName, color: LIGHT_SYNTAX_COLORS.property },
+    { tag: [tags.className, tags.labelName], color: LIGHT_SYNTAX_COLORS.selector },
+    { tag: [tags.keyword, tags.controlKeyword, tags.definitionKeyword, tags.moduleKeyword], color: LIGHT_SYNTAX_COLORS.keyword },
+    { tag: [tags.number, tags.integer, tags.float, tags.bool, tags.null], color: LIGHT_SYNTAX_COLORS.number },
+    { tag: [tags.typeName, tags.namespace], color: LIGHT_SYNTAX_COLORS.type },
+    { tag: tags.operator, color: LIGHT_SYNTAX_COLORS.delimiter },
+    { tag: [tags.punctuation, tags.separator], color: LIGHT_SYNTAX_COLORS.delimiter },
+    { tag: tags.function(tags.variableName), color: LIGHT_SYNTAX_COLORS.property }
+  ]);
+  var lightSyntaxHighlighting = syntaxHighlighting(lightHighlightStyle);
+
   // src/editors/codemirror/diagnostics.mjs
   var languageNames = {
     html: "HTML",
@@ -59089,7 +59120,7 @@ ${"-".repeat(err.pos)}^`;
     css: [css(), cssCompletionExtension, ...createEmmetExtensions("css")],
     js: [javascript(), javascriptCompletionExtension]
   };
-  var lightTheme = EditorView.theme({
+  var lightTheme = [EditorView.theme({
     "&": { backgroundColor: "var(--c-editor-light-bg)", color: "var(--c-editor-light-text)" },
     ".cm-content": { caretColor: "var(--c-editor-light-text)" },
     ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--c-editor-light-text)" },
@@ -59111,7 +59142,7 @@ ${"-".repeat(err.pos)}^`;
     ".cm-searchMatch.cm-searchMatch-selected": { backgroundColor: "var(--c-turquoise)" },
     ".cm-button": { backgroundColor: "var(--c-panel-deep)", color: "var(--c-text)", border: "1px solid var(--c-border)" },
     ".cm-textfield": { backgroundColor: "var(--c-textarea)", color: "var(--c-text)", border: "1px solid var(--c-border)" }
-  }, { dark: false });
+  }, { dark: false }), lightSyntaxHighlighting];
   var viewSettings = /* @__PURE__ */ new WeakMap();
   function create(parent, language2, value, onChange, settings) {
     const configured = createEditorSettingsCompartments(
