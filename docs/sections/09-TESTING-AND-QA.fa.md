@@ -82,7 +82,19 @@ Pixel comparison به‌تنهایی Usability، Accessibility یا رفتار �
 
 Playwright فعلی Chromium را هدف می‌گیرد؛ Firefox و WebKit در Scope تأییدشده اولیه نیستند. Standalone network guard درخواست‌های خارجی صفحه را مسدود/ثبت می‌کند؛ شبکه Host CI را قطع نمی‌کند. هرگونه ادعای تست آفلاین باید دقیقاً بگوید کدام لایه و چه درخواست‌هایی بررسی شده‌اند.
 
-## 9. سیاست شواهد
+## 9. واژگان وضعیت تست
+
+- Source-present: کد در سورس وجود دارد.
+- Implemented: تغییر کدنویسی انجام شده است.
+- Automated-tested: تست خودکار مرتبط اجرا و موفق شده است.
+- Browser-verified: رفتار در مرورگر واقعی اجرا و ثبت شده است.
+- Needs testing: پیاده‌سازی وجود دارد اما اعتبارسنجی باقی است.
+- Blocked: پیش‌نیاز یا محیط مانع تست است.
+- Deployed: خروجی منتشرشده پس از Deployment بررسی شده است.
+
+این وضعیت‌ها جایگزین یکدیگر نیستند. یک تست queued یا اجرا‌نشده موفق نیست و یک Build موفق، تأیید مرورگر یا Deployment را اثبات نمی‌کند.
+
+## 10. سیاست شواهد
 
 - هر Run شناسه و Commit دقیق دارد.
 - نتایج فقط PASS، FAIL، BLOCKED، NOT RUN یا NEEDS HUMAN REVIEW هستند.
@@ -91,6 +103,6 @@ Playwright فعلی Chromium را هدف می‌گیرد؛ Firefox و WebKit د�
 - برای PASS بصری، PNG دائمی و لینک‌شده الزامی است.
 - Work Order تا بسته‌شدن معیارها و تأیید انسانی در ACTIVE باقی می‌ماند.
 
-## 10. منابع عملیاتی
+## 11. منابع عملیاتی
 
 playwright.config.mjs؛ scripts/serve-test.mjs؛ tests/e2e/؛ scripts/test-actions.mjs؛ .github/workflows/build.yml؛ .github/workflows/playwright.yml؛ docs/qa/ALFACODE-TEST-CATALOG.md؛ docs/qa/ALFACODE-VISUAL-TEST-REPORT.md؛ docs/qa/evidence/.
