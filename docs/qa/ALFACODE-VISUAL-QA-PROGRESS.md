@@ -45,8 +45,8 @@ The catalogue currently contains 195 scenario-definition rows and 379 applicable
 - Executions: HDR-001|WEB PASS, HDR-001|STANDALONE PASS
 - Tested commit: `e8e06ed89ea739cd67d5d7ca6693b8066c215b2d`
 - Evidence: [batch evidence](./evidence/20261223-1818-BOTH-e8e06ed/)
-- Batch artifact commit SHA/URL: recorded after committing this batch
-- CI: Pages build and deployment [51391481894](https://github.com/alfamaniya/Alfacodenow/actions/runs/51391481894), completed success
+- Batch artifact commit SHA/URL: `e8c84a1bb332b677b9e300c1cf1ef2799c9ccdb4` — [commit](https://github.com/alfamaniya/Alfacodenow/commit/e8c84a1bb332b677b9e300c1cf1ef2799c9ccdb4)
+- Exact-commit CI: No CI run found for `e8c84a1bb332b677b9e300c1cf1ef2799c9ccdb4`
 - Next: HDR-002|WEB
 
 Append one concise entry after each future batch, recording:

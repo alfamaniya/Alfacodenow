@@ -512,4 +512,6 @@ This append-only note reconciles the historical progress text without deleting o
 - **Verified conclusions:** HDR-001 passed independently on WEB and Standalone at commit `e8e06ed89ea739cd67d5d7ca6693b8066c215b2d`.
 - **Batch limit:** Exactly two scenario-target executions were performed; no third scenario was started.
 - **Next single scenario-target:** HDR-002 — WEB.
+- **Batch artifact commit:** `e8c84a1bb332b677b9e300c1cf1ef2799c9ccdb4` — [commit](https://github.com/alfamaniya/Alfacodenow/commit/e8c84a1bb332b677b9e300c1cf1ef2799c9ccdb4)
+- **Batch artifact CI:** No CI run found for the exact commit.
 
