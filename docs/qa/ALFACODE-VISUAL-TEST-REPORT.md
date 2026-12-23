@@ -1,10 +1,8 @@
 # AlfaCode — Visual & Interaction Test Execution Report
 
-**Work order:** WO-012  
+**Historical origin:** WO-012/WO-013; the two Copilot Visual QA skills and their incremental runner were retired at the user's direction. Historical run entries remain intact.  
+**Current QA guide:** [Testing & QA](../sections/09-TESTING-AND-QA.fa.md)  
 **Catalogue:** [ALFACODE-TEST-CATALOG.md](./ALFACODE-TEST-CATALOG.md)  
-**Skill:** [alfacode-visual-qa](../../.github/skills/alfacode-visual-qa/SKILL.md)  
-**Incremental runner:** [alfacode-visual-qa-runner](../../.github/skills/alfacode-visual-qa-runner/SKILL.md)  
-**Progress checkpoint:** [ALFACODE-VISUAL-QA-PROGRESS.md](./ALFACODE-VISUAL-QA-PROGRESS.md)  
 **Report policy:** Append-only. Never delete or overwrite a previous run. Every visual PASS requires permanent PNG evidence committed under `docs/qa/evidence/<RUN-ID>/<TARGET>/` and linked below.
 
 ## How to use this report
