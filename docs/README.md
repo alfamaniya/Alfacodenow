@@ -53,17 +53,17 @@
 
 | سند قدیمی | مقصد/جایگزین | تصمیم |
 |---|---|---|
-| docs/CODEMIRROR-CAPABILITIES-AND-PRIORITY.fa.md | سند 03؛ وضعیت‌های قدیمی با سورس و WOها تطبیق داده شد | حذف پس از انتقال و لینک‌دهی |
-| docs/CODEMIRROR-KEYBOARD-SHORTCUTS.md | جدول میان‌برهای سند 03 | حذف پس از انتقال و لینک‌دهی |
-| docs/NEXT-STEPS-AND-FEATURE-REQUIREMENTS.md | اسناد 01، 04، 05، 08، 09 و 10 | حذف پس از انتقال؛ خط مبنای قدیمی به‌عنوان جاری استفاده نشود |
-| docs/NEXT-STEPS-AND-FEATURE-REQUIREMENTS.fa.md | همان مقصد نسخه انگلیسی | حذف پس از انتقال |
-| docs/PROJECT-CAPABILITIES-AND-ROADMAP.md | اسناد 01، 02، 04 و 07 | حذف پس از انتقال؛ ادعاهای 42گانه قدیمی منبع وضعیت جاری نیستند |
-| docs/architecture/ACTIONS.md | سند 07 | حذف پس از انتقال |
-| docs/code-review/README.md | همین مرکز مستندات و سند 10 | حذف؛ قواعد Review در اینجا/سند 10 منعکس شده‌اند |
-| docs/qa/PLAYWRIGHT.md | سند 09 | حذف پس از انتقال دستورها، معماری و CI |
-| docs/qa/COPILOT-PLAYWRIGHT-IMPLEMENTATION-REPORT.md | سندهای 08 و 09 | حذف پس از انتقال خلاصه پیاده‌سازی و سوابق لازم؛ Work Orderها تاریخچه دقیق دارند |
-| docs/qa/ALFACODE-VISUAL-QA-PROGRESS.md | سند 09 و گزارش Append-only | حذف؛ Cursor آن مربوط به Runner لغوشده است و وضعیت جاری نیست |
-| docs/qa/evidence/README.md | سیاست شواهد در سند 09 | حذف پس از انتقال قواعد |
+| docs/CODEMIRROR-CAPABILITIES-AND-PRIORITY.fa.md | حذف شد؛ محتوا در سند 03 منتقل شد. Commit حذف: 8fd786f9494cec90cbbb59236b57a4a78088f626. |
+| docs/CODEMIRROR-KEYBOARD-SHORTCUTS.md | حذف شد؛ میان‌برها در سند 03 ادغام شدند. Commit حذف: 7b4831771832d158e11d1bb0add363c65be6d8cd. |
+| docs/NEXT-STEPS-AND-FEATURE-REQUIREMENTS.md | حذف شد؛ قواعد و نیازهای جاری در اسناد 01، 04، 05، 08، 09 و 10 ادغام شدند. Commit حذف: a60853537ba4b3539fbd30ce35de1d3906aa6870. |
+| docs/NEXT-STEPS-AND-FEATURE-REQUIREMENTS.fa.md | حذف شد؛ محتوای تکراری/منحصربه‌فرد در اسناد مرجع ادغام شد. Commit حذف: be55ab0ab150feb71491538e9641524edce731cd. |
+| docs/PROJECT-CAPABILITIES-AND-ROADMAP.md | حذف شد؛ وضعیت جاری در اسناد بخش‌ها و Work Orders جایگزین شد. Commit حذف: 99b9851f1419491cc99ea41d85448f10d6081c89. |
+| docs/architecture/ACTIONS.md | حذف شد؛ معماری و تعداد Actionها در سند 07 ادغام شد. Commit حذف: 0d34bdcd1b92da230c181baefc0677bbbf12457a. |
+| docs/code-review/README.md | حذف شد؛ قواعد Review در مرکز مستندات و سند 10 منعکس شد. Commit حذف: a427054f9aaa5fab17321334d429f8c1101d72cc. |
+| docs/qa/PLAYWRIGHT.md | حذف شد؛ دستورها و معماری در سند 09 ادغام شد. Commit حذف: 9944202b7d4148f511fe98a90567ff24e9766e39. |
+| docs/qa/COPILOT-PLAYWRIGHT-IMPLEMENTATION-REPORT.md | حذف شد؛ خلاصه عملیاتی در سندهای 08/09 و سوابق دقیق در WO-015 حفظ شد. Commit حذف: b434344549472fa6513c56e84f4290f81fcf02dc. |
+| docs/qa/ALFACODE-VISUAL-QA-PROGRESS.md | حذف شد؛ Checkpoint مربوط به Runner لغوشده بود؛ آمار تاریخی در سند 09 و جزئیات Run در گزارش Append-only حفظ شدند. Commit حذف: 81510ab637b0546fb6c345b7633d73d4e06eceba. |
+| docs/qa/evidence/README.md | حذف شد؛ سیاست PNG و Evidence در سند 09 ادغام شد. Commit حذف: ba0e41bf4433d64c2934bec4a983077d9404650d. |
 | docs/code-review/CONSOLIDATED-REVIEW.md | سند 10 | حفظ به‌عنوان سابقه تاریخی منبع‌دار؛ سند 10 مرجع وضعیت جاری است |
 | docs/qa/ALFACODE-TEST-CATALOG.md | سند 09 | حفظ به‌عنوان داده مرجع شناسه‌های سناریو |
 | docs/qa/ALFACODE-VISUAL-TEST-REPORT.md | سند 09 | حفظ به‌عنوان گزارش Append-only |
