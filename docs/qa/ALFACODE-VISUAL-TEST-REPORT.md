@@ -424,3 +424,18 @@ The in-run corrected totals include two NAV-002 target executions: PASS 8, NOT R
 - **CI for QA progress commit:** No GitHub Actions workflow run was found for this exact SHA at check time. No CI success is claimed.
 - **QA report finalization commit:** `f9fce453228d82b0ed83d2e7c0577c18652e0e7b`
 - **CI for finalization commit:** No GitHub Actions workflow run was found for this exact SHA at check time. No CI success is claimed.
+
+---
+
+## Progress reconciliation for incremental runner — 2026-12-23
+
+This append-only note reconciles the historical progress text without deleting or rewriting any earlier run.
+
+- The latest baseline run is `20261223-1730-BOTH-3de8e4d`, tested against commit `3de8e4d521bea664949eacfbb6a60c7094eb37aa`.
+- Its run-summary table is arithmetically consistent: **48 PASS + 331 NOT RUN = 379 applicable target executions**. FAIL, BLOCKED, and NEEDS HUMAN REVIEW are all 0 in that run.
+- The narrative statements in that same run claiming that 361 or 377 target executions remain are stale and must not be used as the progress count or execution cursor. They are retained above as historical text.
+- The current catalogue contains **195 scenario-definition rows** and **379 applicable target executions**. Earlier work-order notes referring to 203 scenario IDs do not match the current catalogue readback; the catalogue file is the authority.
+- The next execution in catalogue order is **HDR-001 — WEB**. The incremental runner must verify the detailed result rows and evidence before each batch and must not infer completion from summary counts alone.
+- The durable cursor and batch rules are maintained in [ALFACODE-VISUAL-QA-PROGRESS.md](./ALFACODE-VISUAL-QA-PROGRESS.md).
+- This reconciliation does not alter any prior run result or screenshot link.
+
