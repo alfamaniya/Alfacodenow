@@ -1,5 +1,4 @@
 import { expect } from "@playwright/test";
-
 const LOCAL_ORIGIN = "http://127.0.0.1:4173";
 const VIEWPORTS = [
   { name: "desktop-1440x900", width: 1440, height: 900, catalogueId: "RSP-001" },
@@ -8,37 +7,30 @@ const VIEWPORTS = [
   { name: "mobile-390x844", width: 390, height: 844, catalogueId: "RSP-004/RSP-006" },
   { name: "mobile-short-390x667", width: 390, height: 667, catalogueId: null }
 ];
-
 function codeEditor(page, tab = "html") {
   return page.locator("#panel-" + tab + " .cm-content");
 }
-
 function sourceBuffer(page, tab = "html") {
   return page.locator("#panel-" + tab + " textarea");
 }
-
 async function selectTab(page, tab) {
   await page.locator("#tab-" + tab).click();
   await expect(page.locator("#tab-" + tab)).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#panel-" + tab + " .cm-editor")).toBeVisible();
 }
-
 async function setCode(page, tab, value) {
   await selectTab(page, tab);
   await codeEditor(page, tab).fill(value);
   await expect(sourceBuffer(page, tab)).toHaveValue(value);
 }
-
 export function registerAlfaCodeSuite(test, target, standalone = false) {
   test.describe(target + " editor E2E", () => {
     let pageErrors = [];
     let externalRequests = [];
-
     test.beforeEach(async ({ page, context }) => {
       pageErrors = [];
       externalRequests = [];
       page.on("pageerror", error => pageErrors.push(error.message));
-
       if (standalone) {
         await context.route("**/*", async route => {
           const requestUrl = route.request().url();
@@ -54,19 +46,16 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
           await route.abort("blockedbyclient");
         });
       }
-
       await page.goto(standalone ? "/standalone.html" : "/");
       await expect(page).toHaveTitle(/Alfa-Code/);
       await expect(page.locator(".cm-editor").first()).toBeVisible();
     });
-
     test.afterEach(async () => {
       expect(pageErrors, "No uncaught browser page errors are allowed").toEqual([]);
       if (standalone) {
         expect(externalRequests, "Standalone must not attempt external network requests").toEqual([]);
       }
     });
-
     test("SHELL-001: app starts and exposes a usable editor", async ({ page }, testInfo) => {
       await expect(page.getByRole("tab", { name: "HTML" })).toBeVisible();
       await expect(page.getByRole("tab", { name: "CSS" })).toBeVisible();
@@ -74,7 +63,6 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await expect(page.locator("#previewFrame")).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath(target.toLowerCase() + "-shell.png"), fullPage: true });
     });
-
     test("TAB-001/TAB-002/TAB-003/TAB-004/TAB-005/TAB-006: tabs keep independent buffers and selected state", async ({ page }) => {
       const samples = {
         html: "<!-- PW_HTML_TAB_MARKER -->",
@@ -93,7 +81,6 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
         await expect(sourceBuffer(page, tab)).toHaveValue(samples[tab]);
       }
     });
-
     test("EDT-002/EDT-003/EDT-004/EDT-008: CodeMirror edits synchronize to isolated source buffers", async ({ page }) => {
       await setCode(page, "html", "<h1>PW_HTML_BUFFER</h1>");
       await setCode(page, "css", ".pw-buffer { color: rgb(1, 2, 3); }");
@@ -102,7 +89,6 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await expect(sourceBuffer(page, "css")).toHaveValue(".pw-buffer { color: rgb(1, 2, 3); }");
       await expect(sourceBuffer(page, "js")).toHaveValue("const pwBuffer = true;");
     });
-
     test("HIS-001/HIS-002: normal Undo and Redo operate on the active editor", async ({ page }) => {
       const original = "const pwHistory = 1;";
       await setCode(page, "js", original);
@@ -115,7 +101,6 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await page.locator("#editorRedoButton").click();
       await expect(sourceBuffer(page, "js")).toHaveValue(original + "\nconst pwHistoryAdded = 2;");
     });
-
     test("HIS-007/HIS-008: one Undo and Redo restore all tabs after Project Reset", async ({ page }) => {
       const values = {
         html: "<h1>PW_RESET_HTML</h1>",
@@ -131,7 +116,6 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await page.locator("#editorRedoButton").click();
       for (const tab of ["html", "css", "js"]) await expect(sourceBuffer(page, tab)).toHaveValue("");
     });
-
     test("SRH-001/SRH-005/SRH-007: Search opens, finds a match, and closes", async ({ page }) => {
       const token = "PW_SEARCH_UNIQUE_TOKEN";
       await setCode(page, "html", "<p>" + token + "</p>");
@@ -147,7 +131,6 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await panel.locator('button[name="close"]').click();
       await expect(panel).toHaveCount(0);
     });
-
     test("FMT-003/FMT-005/FMT-006: JavaScript formatting is reversible", async ({ page }) => {
       const compact = "const answer=42;console.log(answer)";
       const formatted = "const answer = 42;\nconsole.log(answer);\n";
@@ -159,23 +142,19 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await page.locator("#editorRedoButton").click();
       await expect(sourceBuffer(page, "js")).toHaveValue(formatted);
     });
-
     test("FMT-001/FMT-002: HTML and CSS Format Document produce readable output", async ({ page }) => {
       await setCode(page, "html", "<main><h1>PW Format HTML</h1></main>");
       await page.locator("#editorFormatButton").click();
       await expect(sourceBuffer(page, "html")).toHaveValue(/<main>\s*<h1>PW Format HTML<\/h1>\s*<\/main>/);
-
       await setCode(page, "css", ".pw-format{color:red;background:#fff}");
       await page.locator("#editorFormatButton").click();
       await expect(sourceBuffer(page, "css")).toHaveValue(/\.pw-format \{\s*color: red;\s*background: #fff;\s*\}/);
     });
-
     test("PRV-002: HTML edits are rendered in the live Preview", async ({ page }) => {
       const marker = "PW_PREVIEW_RENDER_MARKER";
       await setCode(page, "html", "<main><h1>" + marker + "</h1></main>");
       await expect(page.frameLocator("#previewFrame").getByRole("heading", { name: marker })).toBeVisible();
     });
-
     test("PW-SET-001: editor theme changes immediately and survives reload", async ({ page }) => {
       await page.getByRole("button", { name: "Settings" }).click();
       await expect(page.locator("#settingsView")).toBeVisible();
@@ -187,7 +166,6 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await page.getByRole("button", { name: "Settings" }).click();
       await expect(page.locator("#editorSettingTheme")).toHaveValue("light");
     });
-
     test("PST-004/PST-005/PST-006: all buffers, active tab, and Preview survive reload", async ({ page }) => {
       const values = {
         html: "<h1>PW_PERSIST_PREVIEW</h1>",
@@ -206,14 +184,12 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       }
       await expect(page.frameLocator("#previewFrame").getByRole("heading", { name: "PW_PERSIST_PREVIEW" })).toBeVisible();
     });
-
     test("CMP-001/CMP-002/CMP-003: language-specific snippets appear and Enter accepts them", async ({ page }) => {
       const cases = [
-        { tab: "html", prefix: "html5", expected: "<!doctype html>" },
-        { tab: "css", prefix: "flex-center", expected: "justify-content: center;" },
-        { tab: "js", prefix: "dom-ready", expected: "DOMContentLoaded" }
+        { tab: "html", prefix: "html5", expected: /<!doctype html>/i },
+        { tab: "css", prefix: "flex-center", expected: /justify-content: center;/ },
+        { tab: "js", prefix: "dom-ready", expected: /DOMContentLoaded/ }
       ];
-
       for (const item of cases) {
         await setCode(page, item.tab, item.prefix);
         const editor = codeEditor(page, item.tab);
@@ -222,10 +198,9 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
         await expect(popup).toBeVisible();
         await expect(popup).toContainText(item.prefix);
         await editor.press("Enter");
-        await expect(sourceBuffer(page, item.tab)).toContainText(item.expected);
+        await expect(sourceBuffer(page, item.tab)).toHaveValue(item.expected);
       }
     });
-
     test("CMP-004: JavaScript Browser API completion is receiver-aware", async ({ page }) => {
       await setCode(page, "js", "window.lo");
       const editor = codeEditor(page, "js");
@@ -236,24 +211,18 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await editor.press("Enter");
       await expect(sourceBuffer(page, "js")).toHaveValue("window.localStorage");
     });
-
     test("EMM-001/EMM-002: explicit Emmet expansion works in HTML and CSS only", async ({ page }) => {
       await setCode(page, "html", "ul>li.item$*2");
       await codeEditor(page, "html").press("Control+Alt+e");
-      await expect(sourceBuffer(page, "html")).toContainText("<ul>");
-      await expect(sourceBuffer(page, "html")).toContainText('class="item1"');
-      await expect(sourceBuffer(page, "html")).toContainText('class="item2"');
-
+      await expect(sourceBuffer(page, "html")).toHaveValue(/<ul>[\s\S]*class="item1"[\s\S]*class="item2"/);
       await setCode(page, "css", "m10");
       await codeEditor(page, "css").press("Control+Alt+e");
-      await expect(sourceBuffer(page, "css")).toHaveValue(/margin:\\s*10px;?/);
-
+      await expect(sourceBuffer(page, "css")).toHaveValue(/margin:\s*10px;?/);
       const javascript = 'const abbreviation = "m10";';
       await setCode(page, "js", javascript);
       await codeEditor(page, "js").press("Control+Alt+e");
       await expect(sourceBuffer(page, "js")).toHaveValue(javascript);
     });
-
     for (const viewport of VIEWPORTS) {
       test("PWE2E-" + viewport.name + ": responsive editor remains available at " + viewport.width + "x" + viewport.height, async ({ page }, testInfo) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -291,7 +260,6 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
           expect(layout.split.bottom, "Mobile content must end above the fixed footer").toBeLessThanOrEqual(layout.footerTop + 1);
           expect(layout.split.scrollHeight, "Stacked mobile panes must be scrollable when taller than the viewport")
             .toBeGreaterThan(layout.split.clientHeight);
-
           await page.locator("#split").evaluate(element => { element.scrollTop = element.scrollHeight; });
           const scrolled = await page.evaluate(() => {
             const split = document.querySelector("#split");
@@ -320,7 +288,6 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
         await page.screenshot({ path: testInfo.outputPath(target.toLowerCase() + "-" + viewport.name + ".png"), fullPage: true });
       });
     }
-
     test("RSP-009: Settings controls remain reachable on a narrow viewport", async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.getByRole("button", { name: "Settings" }).click();
