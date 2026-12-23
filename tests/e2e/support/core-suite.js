@@ -207,6 +207,53 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await expect(page.frameLocator("#previewFrame").getByRole("heading", { name: "PW_PERSIST_PREVIEW" })).toBeVisible();
     });
 
+    test("CMP-001/CMP-002/CMP-003: language-specific snippets appear and Enter accepts them", async ({ page }) => {
+      const cases = [
+        { tab: "html", prefix: "html5", expected: "<!doctype html>" },
+        { tab: "css", prefix: "flex-center", expected: "justify-content: center;" },
+        { tab: "js", prefix: "dom-ready", expected: "DOMContentLoaded" }
+      ];
+
+      for (const item of cases) {
+        await setCode(page, item.tab, item.prefix);
+        const editor = codeEditor(page, item.tab);
+        await editor.press("Control+Space");
+        const popup = page.locator(".cm-tooltip-autocomplete");
+        await expect(popup).toBeVisible();
+        await expect(popup).toContainText(item.prefix);
+        await editor.press("Enter");
+        await expect(sourceBuffer(page, item.tab)).toContainText(item.expected);
+      }
+    });
+
+    test("CMP-004: JavaScript Browser API completion is receiver-aware", async ({ page }) => {
+      await setCode(page, "js", "window.lo");
+      const editor = codeEditor(page, "js");
+      await editor.press("Control+Space");
+      const popup = page.locator(".cm-tooltip-autocomplete");
+      await expect(popup).toBeVisible();
+      await expect(popup).toContainText("localStorage");
+      await editor.press("Enter");
+      await expect(sourceBuffer(page, "js")).toHaveValue("window.localStorage");
+    });
+
+    test("EMM-001/EMM-002: explicit Emmet expansion works in HTML and CSS only", async ({ page }) => {
+      await setCode(page, "html", "ul>li.item$*2");
+      await codeEditor(page, "html").press("Control+Alt+e");
+      await expect(sourceBuffer(page, "html")).toContainText("<ul>");
+      await expect(sourceBuffer(page, "html")).toContainText('class="item1"');
+      await expect(sourceBuffer(page, "html")).toContainText('class="item2"');
+
+      await setCode(page, "css", "m10");
+      await codeEditor(page, "css").press("Control+Alt+e");
+      await expect(sourceBuffer(page, "css")).toHaveValue(/margin:\\s*10px;?/);
+
+      const javascript = 'const abbreviation = "m10";';
+      await setCode(page, "js", javascript);
+      await codeEditor(page, "js").press("Control+Alt+e");
+      await expect(sourceBuffer(page, "js")).toHaveValue(javascript);
+    });
+
     for (const viewport of VIEWPORTS) {
       test("PWE2E-" + viewport.name + ": responsive editor remains available at " + viewport.width + "x" + viewport.height, async ({ page }, testInfo) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
