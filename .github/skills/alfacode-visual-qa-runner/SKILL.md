@@ -158,3 +158,21 @@ The visual QA effort is complete only when every applicable scenario-target exec
 - Progress checkpoint: `../../../docs/qa/ALFACODE-VISUAL-QA-PROGRESS.md`
 - Evidence policy: `../../../docs/qa/evidence/README.md`
 - Work order: `../../../WORK-ORDERS/2026/12/WO-013.md`
+
+
+
+## Playwright execution adapter (WO-015)
+
+Use Playwright as the browser driver for a single catalogue scenario-target only when its dependency and Chromium binary are already installed in the current environment.
+
+- WEB: `npm run test:e2e:web -- --grep "<catalogue-id>"`
+- STANDALONE: `npm run test:e2e:standalone -- --grep "<catalogue-id>"`
+
+Execution constraints:
+1. Preserve the hard maximum of two scenario-target executions per invocation. Each target-specific Playwright command consumes one slot, including a failed or blocked attempt.
+2. Do not use `npm run test:e2e` from the incremental runner; that command executes both initial infrastructure smoke projects and is reserved for the dedicated CI/local infrastructure check.
+3. A test may be mapped to a catalogue ID only when its title/tag explicitly identifies that existing ID and its assertions cover the exact catalogue behavior. Do not infer mappings from similar names.
+4. The initial `PWE2E-WEB-001` and `PWE2E-STANDALONE-001` smoke tests validate the automation infrastructure only. They are not replacements for catalogue scenario IDs and do not increment catalogue PASS totals.
+5. Preserve the canonical permanent evidence contract. Copy relevant Playwright screenshots into `docs/qa/evidence/<RUN-ID>/<TARGET>/`, reopen/inspect them, and link each file from the matching report row. Keep Playwright HTML reports and traces as supplementary diagnostic artifacts, not substitutes for permanent scenario evidence.
+6. Preserve the current viewport matrix, WEB/STANDALONE separation, append-only report, progress checkpoint, and human-review statuses.
+7. If Playwright or Chromium is unavailable, follow the existing capability fallback. Do not install dependencies or browsers from the runner skill.
