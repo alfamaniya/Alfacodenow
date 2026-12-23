@@ -422,3 +422,5 @@ The in-run corrected totals include two NAV-002 target executions: PASS 8, NOT R
 
 - **QA progress commit:** `a8dbe485b1002c43dbe79e4643f62f0aa12b1caf`
 - **CI for QA progress commit:** No GitHub Actions workflow run was found for this exact SHA at check time. No CI success is claimed.
+- **QA report finalization commit:** `f9fce453228d82b0ed83d2e7c0577c18652e0e7b`
+- **CI for finalization commit:** No GitHub Actions workflow run was found for this exact SHA at check time. No CI success is claimed.
