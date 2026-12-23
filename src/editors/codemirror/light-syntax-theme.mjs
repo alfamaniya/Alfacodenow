@@ -4,17 +4,17 @@ import { tags } from "@lezer/highlight";
 // Semantic Light-theme colors are intentionally dark enough for a white editor
 // background while retaining distinct language-token categories.
 export const LIGHT_SYNTAX_COLORS = Object.freeze({
-  text: "#1f2937",
-  tag: "#166534",
-  delimiter: "#374151",
-  attribute: "#6b21a8",
-  string: "#9f1239",
-  comment: "#475569",
-  property: "#1d4ed8",
-  selector: "#0f766e",
-  keyword: "#7e22ce",
-  number: "#92400e",
-  type: "#115e59"
+  text: "var(--c-editor-light-syntax-text)",
+  tag: "var(--c-editor-light-syntax-tag)",
+  delimiter: "var(--c-editor-light-syntax-delimiter)",
+  attribute: "var(--c-editor-light-syntax-attribute)",
+  string: "var(--c-editor-light-syntax-string)",
+  comment: "var(--c-editor-light-syntax-comment)",
+  property: "var(--c-editor-light-syntax-property)",
+  selector: "var(--c-editor-light-syntax-selector)",
+  keyword: "var(--c-editor-light-syntax-keyword)",
+  number: "var(--c-editor-light-syntax-number)",
+  type: "var(--c-editor-light-syntax-type)"
 });
 
 const lightHighlightStyle = HighlightStyle.define([
