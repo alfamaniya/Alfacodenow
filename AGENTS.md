@@ -1,7 +1,7 @@
 # AlfaCode — AI Working Principles
 
 > **Mandatory instructions for every AI agent working in this repository.**
-> Read this file first, then read `WORK-ORDERS/README.md` and `WORK-ORDERS/ACTIVE.md` before starting any project task. These repository records take precedence over assumptions from conversation summaries or memory.
+> Read this file first, then read `WORK-ORDERS/README.md` and `WORK-ORDERS/ACTIVE.md` before starting any project task. For product architecture and implementation details, use the authoritative section guides linked from `docs/README.md`. These repository records take precedence over assumptions from conversation summaries or memory.
 
 ## 1. Project invariants
 
