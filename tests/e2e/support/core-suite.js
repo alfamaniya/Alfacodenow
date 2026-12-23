@@ -159,11 +159,11 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
     test("FMT-001/FMT-002: HTML and CSS Format Document produce readable output", async ({ page }) => {
       await setCode(page, "html", "<main><h1>PW Format HTML</h1></main>");
       await page.locator("#editorFormatButton").click();
-      await expect(sourceBuffer(page, "html")).toHaveValue(/<main>\\s*<h1>PW Format HTML<\\/h1>\\s*<\\/main>/);
+      await expect(sourceBuffer(page, "html")).toHaveValue(/<main>\s*<h1>PW Format HTML<\/h1>\s*<\/main>/);
 
       await setCode(page, "css", ".pw-format{color:red;background:#fff}");
       await page.locator("#editorFormatButton").click();
-      await expect(sourceBuffer(page, "css")).toHaveValue(/\\.pw-format \\{\\s*color: red;\\s*background: #fff;\\s*\\}/);
+      await expect(sourceBuffer(page, "css")).toHaveValue(/\.pw-format \{\s*color: red;\s*background: #fff;\s*\}/);
     });
 
     test("PRV-002: HTML edits are rendered in the live Preview", async ({ page }) => {
