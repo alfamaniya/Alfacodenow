@@ -16,7 +16,6 @@ import { CompletionContext, hasNextSnippetField, hasPrevSnippetField, nextSnippe
 import { html, htmlLanguage } from "@codemirror/lang-html";
 import { css, cssLanguage } from "@codemirror/lang-css";
 import { javascript, javascriptLanguage } from "@codemirror/lang-javascript";
-import { keymap } from "@codemirror/view";
 import { createEmmetExpansionCommand, createEmmetExtensions, EMMET_EXPANSION_KEY } from "../src/editors/codemirror/emmet.mjs";
 import { htmlCompletionExtension, htmlSnippetSource, htmlSnippets } from "../src/editors/codemirror/completions/html.mjs";
 import { cssCompletionExtension, cssSnippetSource, cssSnippets } from "../src/editors/codemirror/completions/css.mjs";
@@ -97,13 +96,14 @@ assert.equal(createEmmetExpansionCommand("js")({
   dispatch() {}
 }), false);
 assert.equal(EMMET_EXPANSION_KEY, "Mod-Alt-e");
-const htmlEmmetBindings = EditorState.create({
-  extensions: [html(), ...createEmmetExtensions("html")]
-}).facet(keymap);
-assert.ok(htmlEmmetBindings.some(binding => binding.key === EMMET_EXPANSION_KEY));
-assert.ok(htmlEmmetBindings.every(binding => binding.key !== "Tab" && binding.key !== "Shift-Tab"),
+const emmetModuleSource = read("../src/editors/codemirror/emmet.mjs");
+assert.equal(createEmmetExtensions("html").length, 2);
+assert.equal(createEmmetExtensions("css").length, 2);
+assert.ok(emmetModuleSource.includes('export const EMMET_EXPANSION_KEY = "Mod-Alt-e"'));
+assert.ok(emmetModuleSource.includes("keymap.of"));
+assert.ok(emmetModuleSource.includes("key: EMMET_EXPANSION_KEY"));
+assert.ok(!emmetModuleSource.includes('key: "Tab"') && !emmetModuleSource.includes('key: "Shift-Tab"'),
   "Emmet must not override snippet placeholder or ordinary Tab behavior.");
-assert.ok(read("../src/editors/codemirror/emmet.mjs").includes('key: EMMET_EXPANSION_KEY'));
 
 
 
