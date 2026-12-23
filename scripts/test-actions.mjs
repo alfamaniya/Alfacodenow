@@ -1216,6 +1216,7 @@ const playwrightConfig = read("../playwright.config.mjs");
 const playwrightServer = read("../scripts/serve-test.mjs");
 const playwrightWebTest = read("../tests/e2e/web/app.web.spec.js");
 const playwrightStandaloneTest = read("../tests/e2e/standalone/app.standalone.spec.js");
+const playwrightCoreSuite = read("../tests/e2e/support/core-suite.js");
 const playwrightWorkflow = read("../.github/workflows/playwright.yml");
 const packageManifest = JSON.parse(read("../package.json"));
 assert.equal(packageManifest.devDependencies["@playwright/test"], "1.66.1");
@@ -1235,10 +1236,19 @@ assert.ok(playwrightConfig.includes('screenshot: "only-on-failure"'));
 assert.ok(playwrightServer.includes('server.listen(port, "127.0.0.1"'));
 assert.ok(playwrightServer.includes('pathname === "/standalone.html"'));
 assert.ok(playwrightServer.includes('pathname.startsWith("/assets/")'));
-assert.ok(playwrightWebTest.includes("PWE2E-WEB-001"));
-assert.ok(playwrightWebTest.includes('getByRole("tab", { name: "CSS" })'));
-assert.ok(playwrightStandaloneTest.includes("PWE2E-STANDALONE-001"));
-assert.ok(playwrightStandaloneTest.includes("externalRequests"));
+assert.ok(playwrightWebTest.includes("registerAlfaCodeSuite"));
+assert.ok(playwrightStandaloneTest.includes("registerAlfaCodeSuite"));
+assert.ok(playwrightCoreSuite.includes("HIS-007/HIS-008"));
+assert.ok(playwrightCoreSuite.includes("SRH-001/SRH-005/SRH-007"));
+assert.ok(playwrightCoreSuite.includes("FMT-003/FMT-005/FMT-006"));
+assert.ok(playwrightCoreSuite.includes("PRV-002"));
+assert.ok(playwrightCoreSuite.includes("PST-004/PST-005/PST-006"));
+assert.ok(playwrightCoreSuite.includes("PW-SET-001"));
+assert.ok(playwrightCoreSuite.includes("externalRequests"));
+for (const viewport of ["1440", "1280", "768", "390"]) {
+  assert.ok(playwrightCoreSuite.includes("width: " + viewport),
+    "Playwright suite must cover the required " + viewport + "px viewport profile.");
+}
 assert.ok(playwrightWorkflow.includes("npx playwright install --with-deps chromium"));
 assert.ok(playwrightWorkflow.includes("npm run test:e2e"));
 assert.ok(playwrightWorkflow.includes("actions/upload-artifact@v4"));
