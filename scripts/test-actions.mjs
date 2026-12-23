@@ -16,11 +16,93 @@ import { CompletionContext, hasNextSnippetField, hasPrevSnippetField, nextSnippe
 import { html, htmlLanguage } from "@codemirror/lang-html";
 import { css, cssLanguage } from "@codemirror/lang-css";
 import { javascript, javascriptLanguage } from "@codemirror/lang-javascript";
+import { keymap } from "@codemirror/view";
+import { createEmmetExpansionCommand, createEmmetExtensions, EMMET_EXPANSION_KEY } from "../src/editors/codemirror/emmet.mjs";
 import { htmlCompletionExtension, htmlSnippetSource, htmlSnippets } from "../src/editors/codemirror/completions/html.mjs";
 import { cssCompletionExtension, cssSnippetSource, cssSnippets } from "../src/editors/codemirror/completions/css.mjs";
 import { browserApi, browserApiCompletionSource, javascriptCompletionExtension, javascriptCompletionSource, javascriptSnippets } from "../src/editors/codemirror/completions/javascript.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+
+function makeEmmetView(language, source, cursor = source.length, selection = null) {
+  const languageExtension = language === "html" ? html() : css();
+  const view = {
+    state: EditorState.create({
+      doc: source,
+      selection: selection || EditorSelection.cursor(cursor),
+      extensions: [history(), languageExtension, ...createEmmetExtensions(language)]
+    }),
+    dispatch(spec) {
+      view.state = view.state.update(spec).state;
+    }
+  };
+  return view;
+}
+
+const htmlAbbreviation = "ul>li*3";
+const htmlEmmetView = makeEmmetView("html", htmlAbbreviation);
+assert.equal(createEmmetExpansionCommand("html")({
+  state: htmlEmmetView.state,
+  dispatch: transaction => htmlEmmetView.dispatch(transaction)
+}), true, "HTML Emmet abbreviation must expand on explicit command.");
+assert.match(htmlEmmetView.state.doc.toString(), /<ul>[\\s\\S]*<li><\\/li>[\\s\\S]*<li><\\/li>[\\s\\S]*<li><\\/li>[\\s\\S]*<\\/ul>/);
+assert.equal(undoDepth(htmlEmmetView.state), 1, "Emmet expansion must be one history operation.");
+assert.equal(undo(htmlEmmetView), true);
+assert.equal(htmlEmmetView.state.doc.toString(), htmlAbbreviation,
+  "One Undo must restore the exact HTML abbreviation.");
+
+const cssAbbreviation = "m10";
+const cssEmmetView = makeEmmetView("css", cssAbbreviation);
+assert.equal(createEmmetExpansionCommand("css")({
+  state: cssEmmetView.state,
+  dispatch: transaction => cssEmmetView.dispatch(transaction)
+}), true, "CSS Emmet abbreviation must expand on explicit command.");
+assert.match(cssEmmetView.state.doc.toString(), /margin:\\s*10px;/);
+
+for (const [language, source, cursor] of [
+  ["html", "<!-- ul>li*3 -->", "<!-- ul>li*3".length],
+  ["html", '<div title="ul>li*3"></div>', '<div title="ul>li*3'.length],
+  ["html", "<script>ul>li*3</script>", "<script>ul>li*3".length],
+  ["css", "/* m10 */", "/* m10".length],
+  ["css", 'content: "m10";', 'content: "m10'.length]
+]) {
+  const view = makeEmmetView(language, source, cursor);
+  const changed = createEmmetExpansionCommand(language)({
+    state: view.state,
+    dispatch: transaction => view.dispatch(transaction)
+  });
+  assert.equal(changed, false, "Emmet must not expand inside comments, strings, HTML attributes, or embedded JavaScript.");
+  assert.equal(view.state.doc.toString(), source);
+}
+
+const selectedHtml = makeEmmetView(
+  "html",
+  "ul>li",
+  0,
+  EditorSelection.range(0, "ul>li".length)
+);
+assert.equal(createEmmetExpansionCommand("html")({
+  state: selectedHtml.state,
+  dispatch: transaction => selectedHtml.dispatch(transaction)
+}), false, "Emmet must not replace a non-empty selection implicitly.");
+assert.equal(selectedHtml.state.doc.toString(), "ul>li");
+
+assert.deepEqual(createEmmetExtensions("js"), [],
+  "The JavaScript editor must not receive Emmet extensions.");
+assert.equal(createEmmetExpansionCommand("js")({
+  state: EditorState.create({ doc: "div" }),
+  dispatch() {}
+}), false);
+assert.equal(EMMET_EXPANSION_KEY, "Mod-Alt-e");
+const htmlEmmetBindings = EditorState.create({
+  extensions: [html(), ...createEmmetExtensions("html")]
+}).facet(keymap);
+assert.ok(htmlEmmetBindings.some(binding => binding.key === EMMET_EXPANSION_KEY));
+assert.ok(htmlEmmetBindings.every(binding => binding.key !== "Tab" && binding.key !== "Shift-Tab"),
+  "Emmet must not override snippet placeholder or ordinary Tab behavior.");
+assert.ok(read("../src/editors/codemirror/emmet.mjs").includes('key: EMMET_EXPANSION_KEY'));
+
+
 
 
 const defaultEditorSettings = normalizeEditorSettings({});
