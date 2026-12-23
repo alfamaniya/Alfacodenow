@@ -441,3 +441,75 @@ This append-only note reconciles the historical progress text without deleting o
 - The durable cursor and batch rules are maintained in [ALFACODE-VISUAL-QA-PROGRESS.md](./ALFACODE-VISUAL-QA-PROGRESS.md).
 - This reconciliation does not alter any prior run result or screenshot link.
 
+---
+
+# Incremental Batch: 20261223-1818-BOTH-e8e06ed
+
+## 1. Run metadata
+
+| Field | Value |
+|---|---|
+| Run ID | 20261223-1818-BOTH-e8e06ed |
+| Start date/time and timezone | 2026-12-23 20:46:14 +03:30 |
+| Operator | Copilot agent |
+| Repository | alfamaniya/Alfacodenow |
+| Branch | `main` |
+| Exact commit SHA | `e8e06ed89ea739cd67d5d7ca6693b8066c215b2d` |
+| Working tree | Clean before batch; only batch evidence was untracked before commit |
+| Catalogue version | 1.0 |
+| Target | BOTH, independently |
+| Build identity/version | `v1.0.0+416`, build `416`, updated `2026-12-23T17:13:34.573Z` |
+| Operating system/version | Microsoft Windows 11 Home 10.0.26300, 64-bit |
+| Browser/version | Playwright-integrated Chromium/Electron automation; VS Code 1.142.0 |
+| VS Code/Copilot version | 1.142.0 |
+| Viewport CSS pixels | 1440 × 900 |
+| Device scale factor | 1.0 |
+| Browser zoom | 100% |
+| Network state | WEB local file; Standalone local file. Standalone external-network isolation was not separately instrumented in this batch. |
+| Automation capability | Playwright browser control, DOM bounding-box/style checks, and permanent PNG screenshot saving |
+| Evidence directory | `docs/qa/evidence/20261223-1818-BOTH-e8e06ed/{WEB,STANDALONE}/` |
+| Applicable work orders | WO-012, WO-013 |
+| CI for tested commit | Pages build and deployment [51391481894](https://github.com/alfamaniya/Alfacodenow/actions/runs/51391481894) completed `success` for exact SHA |
+| Notes | This batch executed exactly two scenario-target executions and stopped. |
+
+## 2. Run summary
+
+| Status | Count |
+|---|---:|
+| PASS | 2 |
+| FAIL | 0 |
+| BLOCKED | 0 |
+| NOT RUN | 0 |
+| NEEDS HUMAN REVIEW | 0 |
+| **Batch executions** | **2** |
+
+- **Scenario IDs attempted:** HDR-001 WEB, HDR-001 STANDALONE
+- **Defects found:** none observed
+- **Blockers:** none
+- **Human reviews required:** none
+
+## 3. Scenario results
+
+| Test ID | Target | Viewport | Status | Expected result | Actual result | Evidence reference | Defect / follow-up |
+|---|---|---|---|---|---|---|---|
+| HDR-001 | WEB | 1440 × 900 | PASS | Alfa-Code brand is visible and legible, not clipped. | Brand visible in header; bounding box `{x:18,y:17.25,width:103,height:25.5}`; header `{x:0,y:0,width:1440,height:60}`; font 17px, color rgb(69,216,232), no clipping. | [HDR-001 WEB final](evidence/20261223-1818-BOTH-e8e06ed/WEB/HDR-001-1440x900-final.png) | None observed. |
+| HDR-001 | STANDALONE | 1440 × 900 | PASS | Alfa-Code brand is visible and legible, not clipped. | Brand visible in header; bounding box `{x:18,y:17.25,width:103,height:25.5}`; header `{x:0,y:0,width:1440,height:60}`; font 17px, color rgb(69,216,232), no clipping. | [HDR-001 STANDALONE final](evidence/20261223-1818-BOTH-e8e06ed/STANDALONE/HDR-001-1440x900-final.png) | None observed. |
+
+## 4. Defect register
+
+| Defect ID | Test ID | Severity | Target | Short description | Evidence | Reproducible | Follow-up status |
+|---|---|---|---|---|---|---|---|
+| None | HDR-001 | N/A | BOTH | No defect observed. | Both HDR-001 PNG links above | N/A | None |
+
+## 5. Blockers and limitations
+
+| Test ID / domain | Status | Exact reason | What is required to continue |
+|---|---|---|---|
+| None in this batch | NOT RUN | No blocker was encountered. | Continue in the next invocation at HDR-002 — WEB. |
+
+## 6. Run conclusion
+
+- **Verified conclusions:** HDR-001 passed independently on WEB and Standalone at commit `e8e06ed89ea739cd67d5d7ca6693b8066c215b2d`.
+- **Batch limit:** Exactly two scenario-target executions were performed; no third scenario was started.
+- **Next single scenario-target:** HDR-002 — WEB.
+

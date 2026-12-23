@@ -11,20 +11,24 @@
 |---|---|
 | State | In progress |
 | Last baseline run | `20261223-1730-BOTH-3de8e4d` |
-| Baseline tested commit | `3de8e4d521bea664949eacfbb6a60c7094eb37aa` |
+| Latest incremental run | `20261223-1818-BOTH-e8e06ed` |
+| Tested full commit SHA | `e8e06ed89ea739cd67d5d7ca6693b8066c215b2d` |
+| Tested build identity | `v1.0.0+416`, build `416`, updated `2026-12-23T17:13:34.573Z` |
 | Catalogue version | 1.0 |
 | Catalogue scenario definitions | 195 |
 | Applicable target executions | 379 |
 | Baseline run PASS | 48 |
-| Baseline run FAIL | 0 |
-| Baseline run BLOCKED | 0 |
-| Baseline run NOT RUN | 331 |
-| Baseline run NEEDS HUMAN REVIEW | 0 |
-| Next scenario ID | `HDR-001` |
+| Incremental batch PASS | 2 |
+| Cumulative verified PASS | 50 |
+| FAIL | 0 |
+| BLOCKED | 0 |
+| NOT RUN | 329 |
+| NEEDS HUMAN REVIEW | 0 |
+| Next scenario ID | `HDR-002` |
 | Next target | `WEB` |
-| Next execution key | `HDR-001|WEB` |
-| Last batch result | Baseline run; not a new incremental batch |
-| Last evidence directory | `docs/qa/evidence/20261223-1730-BOTH-3de8e4d/` |
+| Next execution key | `HDR-002|WEB` |
+| Last batch result | HDR-001 PASS on WEB and STANDALONE |
+| Last evidence directory | `docs/qa/evidence/20261223-1818-BOTH-e8e06ed/` |
 
 The next execution is derived from the catalogue order and the latest run's recorded PASS rows. The prior run explicitly identifies `HDR-001 — WEB` as the next scenario. Do not repeat a verified PASS from the same tested build unless the user asks for a retest.
 
@@ -36,7 +40,16 @@ The catalogue currently contains 195 scenario-definition rows and 379 applicable
 
 ## Batch history
 
-No incremental runner batch has been executed yet. Append one concise entry after each future batch, recording:
+### Batch 20261223-1818-BOTH-e8e06ed
+
+- Executions: HDR-001|WEB PASS, HDR-001|STANDALONE PASS
+- Tested commit: `e8e06ed89ea739cd67d5d7ca6693b8066c215b2d`
+- Evidence: [batch evidence](./evidence/20261223-1818-BOTH-e8e06ed/)
+- Batch artifact commit SHA/URL: recorded after committing this batch
+- CI: Pages build and deployment [51391481894](https://github.com/alfamaniya/Alfacodenow/actions/runs/51391481894), completed success
+- Next: HDR-002|WEB
+
+Append one concise entry after each future batch, recording:
 
 - Run ID and tested commit/build.
 - One or two exact scenario-target executions and results.
