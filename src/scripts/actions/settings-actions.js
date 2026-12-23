@@ -34,6 +34,14 @@
 
   var current = readSettings();
 
+  function applyApplicationTheme(theme) {
+    var normalized = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", normalized);
+    document.documentElement.style.colorScheme = normalized;
+  }
+
+  applyApplicationTheme(current.theme);
+
   function persistAndApply(next) {
     current = normalize(next);
     try {
@@ -41,6 +49,7 @@
     } catch (error) {
       console.warn("[Alfa-Code] Could not save editor settings.", error);
     }
+    applyApplicationTheme(current.theme);
     if (global.AlfaCodeEditorManager &&
         typeof global.AlfaCodeEditorManager.applySettings === "function") {
       global.AlfaCodeEditorManager.applySettings(current);

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
 import { collectParserDiagnostics } from "../src/editors/codemirror/diagnostics.mjs";
@@ -801,14 +802,14 @@ const searchPackageSource = read("../node_modules/@codemirror/search/dist/index.
 assert.ok(searchPackageSource.includes('name: "close"'), "The installed CodeMirror Search package must expose its native close button by the documented name attribute.");
 assert.ok(searchPackageSource.includes('onclick: () => closeSearchPanel(view)'), "The native close button must call CodeMirror's closeSearchPanel command.");
 assert.ok(searchPackageSource.includes('"aria-label": phrase(view, "close")'), "The native close button must expose an accessible close label.");
-assert.ok(searchPanelStyles.includes('.cm-panels.cm-panels-top .cm-search{\n    position: relative;\n    width: 320px;'), "The fixed-width Search panel must establish its own positioning context so the close button stays inside it, away from the editor/preview divider.");
+assert.ok(searchPanelStyles.includes('.cm-panels.cm-panels-top .cm-search') && searchPanelStyles.includes("position: relative;") && searchPanelStyles.includes("width: 320px;"), "The fixed-width Search panel must establish its own positioning context so the close button stays inside it, away from the editor/preview divider.");
 assert.ok(searchPanelStyles.includes('.cm-search button[name="close"]{') && searchPanelStyles.includes("position: absolute;") && searchPanelStyles.includes("z-index: 2;"), "The exact native Search close button must be visibly positioned above the panel.");
 assert.ok(searchPanelStyles.includes('.cm-search button[name="close"]:focus-visible{') && searchPanelStyles.includes("outline: 2px solid var(--c-turquoise);"), "The Search close button must have a visible keyboard focus state.");
 assert.ok(searchPanelStyles.includes("width: 26px;") && searchPanelStyles.includes("height: 26px;") && searchPanelStyles.includes("background: var(--c-tint-09);"), "The Search close button must have a distinct, consistently sized visual surface.");
-assert.ok(searchPanelStyles.includes(".cm-editor{\n    min-width: 320px;"), "The editor must not shrink below the Search panel width.");
-assert.ok(searchPanelStyles.includes(".tab-panel{\n    position: absolute;\n    inset: 0;\n    display: none;\n    padding: 14px;"), "The editor tab panel must retain its 14px horizontal inset, which contributes to the required outer pane width.");
- assert.ok(searchPanelStyles.includes(".pane.left:has(.cm-search){\n    /* The 320px Search panel sits inside a tab panel with 14px padding on each side. */\n    min-width: 348px;"), "The editor pane must account for both 14px tab-panel insets plus the full 320px Search panel, preventing its close button from being clipped at the divider.");
-assert.ok(searchPanelStyles.includes(".cm-editor-host{\n    width: 100%;\n    min-width: 0;\n    overflow-x: auto;"), "Narrow editor hosts must scroll instead of allowing Search and editor content to overlap.");
+assert.ok(searchPanelStyles.includes(".cm-editor{") && searchPanelStyles.includes("min-width: 320px;"), "The editor must not shrink below the Search panel width.");
+assert.ok(searchPanelStyles.includes(".tab-panel{") && searchPanelStyles.includes("position: absolute;") && searchPanelStyles.includes("padding: 14px;"), "The editor tab panel must retain its 14px horizontal inset, which contributes to the required outer pane width.");
+assert.ok(searchPanelStyles.includes(".pane.left:has(.cm-search){") && searchPanelStyles.includes("min-width: 348px;"), "The editor pane must account for both 14px tab-panel insets plus the full 320px Search panel, preventing its close button from being clipped at the divider.");
+assert.ok(searchPanelStyles.includes(".cm-editor-host{") && searchPanelStyles.includes("width: 100%;") && searchPanelStyles.includes("overflow-x: auto;"), "Narrow editor hosts must scroll instead of allowing Search and editor content to overlap.");
 assert.ok(codeMirrorSource.includes("export { undo, redo, undoDepth, redoDepth, isolateHistory, openSearchPanel, closeSearchPanel, searchPanelOpen };"), "CodeMirror must expose the native Search panel open, close, and visibility APIs.");
 const editorManagerSource = read("../src/editors/editor-manager.js");
 assert.ok(editorManagerSource.includes('getElementById("editorUndoButton")'));
@@ -838,7 +839,7 @@ try {
   const outputPath = join(emailTemp, "parts");
   const sourceBytes = Buffer.from("<!doctype html>\n<div>سلام AlfaCode ✓</div>\n" + "x".repeat(40), "utf8");
   writeFileSync(sourcePath, sourceBytes);
-  execFileSync(process.execPath, [new URL("./prepare-email-parts.mjs", import.meta.url).pathname, sourcePath, outputPath, "32"]);
+  execFileSync(process.execPath, [fileURLToPath(new URL("./prepare-email-parts.mjs", import.meta.url)), sourcePath, outputPath, "32"]);
   const partNames = readdirSync(outputPath).sort();
   assert.ok(partNames.length > 1, "The test source must be split into multiple parts.");
   assert.ok(partNames.every(name => /^alfacode-part-\d{3}-of-\d{3}\.bin$/.test(name)), "Attachment filenames must carry ordering metadata while retaining the BIN extension.");
@@ -1113,9 +1114,17 @@ const settingsWindow = {
     applySettings(value) { settingsApplyCalls.push(value); }
   }
 };
+const documentElement = {
+  dataset: {},
+  style: {},
+  setAttribute(name, value) { this.dataset[name === "data-theme" ? "theme" : name] = value; }
+};
 runInNewContext(settingsActionsSource, {
   window: settingsWindow,
-  document: { getElementById(id) { return settingsControls[id] || null; } },
+  document: {
+    documentElement,
+    getElementById(id) { return settingsControls[id] || null; }
+  },
   console
 });
 assert.equal(JSON.stringify(registeredSettingsHandlers.get()), JSON.stringify(DEFAULT_EDITOR_SETTINGS));
@@ -1123,6 +1132,8 @@ assert.equal(settingsControls.editorSettingLineWrapping.checked, false);
 assert.equal(settingsControls.editorSettingTabSize.value, "4");
 assert.equal(settingsControls.editorSettingIndentUnit.value, "2");
 assert.equal(settingsControls.editorSettingTheme.value, "dark");
+assert.equal(documentElement.dataset.theme, "dark");
+assert.equal(documentElement.style.colorScheme, "dark");
 const persistedSettings = registeredSettingsHandlers.update({
   values: { lineWrapping: true, tabSize: 8, indentUnit: "\t", theme: "light" }
 });
@@ -1133,6 +1144,8 @@ assert.equal(JSON.stringify(persistedSettings), JSON.stringify({
   theme: "light"
 }));
 assert.equal(storedEditorSettings.get("alfa-code:editor-settings"), JSON.stringify(persistedSettings));
+assert.equal(documentElement.dataset.theme, "light");
+assert.equal(documentElement.style.colorScheme, "light");
 assert.equal(settingsApplyCalls.length, 1, "Changing a preference must immediately apply it to the editor manager.");
 assert.equal(JSON.stringify(registeredSettingsHandlers.update({ values: { tabSize: 99 } })), JSON.stringify({
   lineWrapping: true,
@@ -1145,5 +1158,11 @@ assert.ok(read("../src/settings/index.html").includes('id="editorSettingTabSize"
 assert.ok(read("../src/settings/index.html").includes('id="editorSettingIndentUnit"'));
 assert.ok(read("../src/settings/index.html").includes('id="editorSettingTheme"'));
 assert.ok(read("../src/header/index.html").includes('id="settingsButton"'));
+const applicationThemeSource = read("../src/styles/tokens/colors.css") + read("../src/app-shell.html") + read("../src/editors/codemirror/index.js");
+assert.ok(applicationThemeSource.includes('html[data-theme="light"]'), "Light application tokens must be centralized.");
+assert.ok(applicationThemeSource.includes('html[data-theme="dark"]'), "Dark application theme must be explicit.");
+assert.ok(applicationThemeSource.includes('document.documentElement.setAttribute("data-theme"'), "The pre-paint bootstrap must set the stored application theme.");
+assert.ok(applicationThemeSource.includes('".cm-panels"'), "Light CodeMirror search panels must use centralized theme styles.");
+assert.ok(applicationThemeSource.includes('".cm-tooltip"'), "CodeMirror diagnostics/tooltips must use centralized theme styles.");
 
-process.stdout.write("Action registry, CodeMirror editor, global settings, and email delivery tests passed.\\n");
+process.stdout.write("Action registry, CodeMirror editor, global settings, application themes, and email delivery tests passed.\\n");

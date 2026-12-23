@@ -4,6 +4,17 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Alfa-Code Layout</title>
+<script>
+(function () {
+  var theme = "dark";
+  try {
+    var stored = JSON.parse(localStorage.getItem("alfa-code:editor-settings") || "{}");
+    if (stored && stored.theme === "light") theme = "light";
+  } catch (error) {}
+  document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.style.colorScheme = theme;
+})();
+</script>
 
 <link rel="stylesheet" href="assets/app.css" />
 <link rel="stylesheet" href="assets/codemirror.css" />

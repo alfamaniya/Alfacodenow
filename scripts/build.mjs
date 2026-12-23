@@ -56,7 +56,7 @@ function validateCentralizedColors() {
 function build(){
 const buildMeta = getBuildMetadata();
 validateCentralizedColors();
-execFileSync(resolve(root, "node_modules/esbuild/bin/esbuild"), ["src/editors/codemirror/index.js", "--bundle", "--format=iife", "--global-name=AlfaCodeCodeMirror", "--outfile=assets/codemirror.js"], { cwd: root, stdio: "pipe" });
+execFileSync(process.execPath, [resolve(root, "node_modules/esbuild/bin/esbuild"), "src/editors/codemirror/index.js", "--bundle", "--format=iife", "--global-name=AlfaCodeCodeMirror", "--outfile=assets/codemirror.js"], { cwd: root, stdio: "pipe" });
 const codeMirrorJs = read("assets/codemirror.js");
 const codeMirrorCss = read("src/editors/codemirror/styles.css");
 const colorsCss = read("src/styles/tokens/colors.css");

@@ -59100,7 +59100,17 @@ ${"-".repeat(err.pos)}^`;
     },
     ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--c-editor-light-active)" },
     ".cm-selectionBackground, ::selection": { backgroundColor: "var(--c-editor-light-selection)" },
-    "&.cm-focused .cm-selectionBackground": { backgroundColor: "var(--c-editor-light-selection)" }
+    "&.cm-focused .cm-selectionBackground": { backgroundColor: "var(--c-editor-light-selection)" },
+    ".cm-panels": { backgroundColor: "var(--c-panel)", color: "var(--c-text)" },
+    ".cm-panels.cm-panels-top": { borderBottom: "1px solid var(--c-border)" },
+    ".cm-panels.cm-panels-bottom": { borderTop: "1px solid var(--c-border)" },
+    ".cm-tooltip": { backgroundColor: "var(--c-panel)", color: "var(--c-text)", border: "1px solid var(--c-border)" },
+    ".cm-tooltip.cm-tooltip-autocomplete": { backgroundColor: "var(--c-panel)", color: "var(--c-text)" },
+    ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "var(--c-tint-14)", color: "var(--c-text)" },
+    ".cm-searchMatch": { backgroundColor: "var(--c-editor-light-selection)" },
+    ".cm-searchMatch.cm-searchMatch-selected": { backgroundColor: "var(--c-turquoise)" },
+    ".cm-button": { backgroundColor: "var(--c-panel-deep)", color: "var(--c-text)", border: "1px solid var(--c-border)" },
+    ".cm-textfield": { backgroundColor: "var(--c-textarea)", color: "var(--c-text)", border: "1px solid var(--c-border)" }
   }, { dark: false });
   var viewSettings = /* @__PURE__ */ new WeakMap();
   function create(parent, language2, value, onChange, settings) {
