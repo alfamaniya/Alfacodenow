@@ -15,7 +15,7 @@ const htmlExcludedNodes = new Set([
   "OpenTag",
   "CloseTag"
 ]);
-const cssExcludedNodes = new Set(["Comment", "String"]);
+const cssExcludedNodes = new Set(["Comment", "String", "StringLiteral"]);
 
 function nodeNamesAt(state, position) {
   const names = new Set();
