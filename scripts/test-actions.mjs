@@ -51,8 +51,8 @@ assert.equal(undo(htmlEmmetView), true);
 assert.equal(htmlEmmetView.state.doc.toString(), htmlAbbreviation,
   "One Undo must restore the exact HTML abbreviation.");
 
-const cssAbbreviation = "m10";
-const cssEmmetView = makeEmmetView("css", cssAbbreviation);
+const cssAbbreviation = ".card {\n  m10\n}";
+const cssEmmetView = makeEmmetView("css", cssAbbreviation, cssAbbreviation.indexOf("m10") + 3);
 assert.equal(createEmmetExpansionCommand("css")({
   state: cssEmmetView.state,
   dispatch: transaction => cssEmmetView.dispatch(transaction)
