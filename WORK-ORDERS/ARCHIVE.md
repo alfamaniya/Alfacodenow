@@ -9,3 +9,4 @@ Completed and verified work orders are listed here. Their individual records rem
 | WO-006 | Add offline syntax Diagnostics for HTML/CSS/JS | [2026/12/WO-006.md](2026/12/WO-006.md) | [Completion commit](https://github.com/alfamaniya/Alfacodenow/commit/0259ebba10b691336c73bb86697c9d87aa0972be) |
 
 | WO-007 | Add offline style and quality lint warnings for HTML/CSS/JS | [2026/12/WO-007.md](2026/12/WO-007.md) | [Completion commit](https://github.com/alfamaniya/Alfacodenow/commit/c31f587ae50fbd6af384e1c5b1a86c4aa197d9a4) |
+| WO-014 | Fix cross-platform esbuild invocation in the build script | [2026/12/WO-014.md](2026/12/WO-014.md) | [Completion commit](https://github.com/alfamaniya/Alfacodenow/commit/76c1cc779706a2a7b7da3a7c3851c3eb293ceb74) |
