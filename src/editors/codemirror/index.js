@@ -5,6 +5,7 @@ import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { javascript } from "@codemirror/lang-javascript";
 import { oneDark } from "@codemirror/theme-one-dark";
+import { lightSyntaxHighlighting } from "./light-syntax-theme.mjs";
 import { openSearchPanel, closeSearchPanel, searchPanelOpen, search } from "@codemirror/search";
 import { createSyntaxDiagnostics } from "./diagnostics.mjs";
 import { createStyleDiagnostics } from "./style-diagnostics.mjs";
@@ -26,7 +27,7 @@ const languages = {
   js: [javascript(), javascriptCompletionExtension]
 };
 
-const lightTheme = EditorView.theme({
+const lightTheme = [EditorView.theme({
   "&": { backgroundColor: "var(--c-editor-light-bg)", color: "var(--c-editor-light-text)" },
   ".cm-content": { caretColor: "var(--c-editor-light-text)" },
   ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--c-editor-light-text)" },
@@ -48,7 +49,7 @@ const lightTheme = EditorView.theme({
   ".cm-searchMatch.cm-searchMatch-selected": { backgroundColor: "var(--c-turquoise)" },
   ".cm-button": { backgroundColor: "var(--c-panel-deep)", color: "var(--c-text)", border: "1px solid var(--c-border)" },
   ".cm-textfield": { backgroundColor: "var(--c-textarea)", color: "var(--c-text)", border: "1px solid var(--c-border)" }
-}, { dark: false });
+}, { dark: false }), lightSyntaxHighlighting];
 
 const viewSettings = new WeakMap();
 
