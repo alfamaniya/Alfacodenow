@@ -9,3 +9,4 @@
 | WO-011 | Add offline Emmet abbreviation expansion for HTML and CSS | Verification | [2026/12/WO-011.md](2026/12/WO-011.md) |
 | WO-015 | Integrate Playwright for AlfaCode Web and Standalone testing | Verification | [2026/12/WO-015.md](2026/12/WO-015.md) |
 | WO-019 | Close legacy Copilot Visual QA work and complete remaining active verification | Verification | [2026/12/WO-019.md](2026/12/WO-019.md) |
+| WO-020 | Repository-wide text-file review and outstanding-work consolidation | In Progress | [2026/12/WO-020.md](2026/12/WO-020.md) |
