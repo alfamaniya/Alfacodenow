@@ -13,3 +13,4 @@ Completed and verified work orders are listed here. Their individual records rem
 
 | WO-016 | Consolidate Copilot/VS Code work into one report and remove auxiliary files | [2026/12/WO-016.md](2026/12/WO-016.md) | [Completion/validation commit](https://github.com/alfamaniya/Alfacodenow/commit/b2c5827b674dfc25277f96397ed08cbbd4cc9ef4) |
 | WO-017 | Stack Editor and Preview vertically on mobile | [2026/12/WO-017.md](2026/12/WO-017.md) | [Completion commit](https://github.com/alfamaniya/Alfacodenow/commit/b7e86dec9cdea72cd5f6fac59227612645fe4c8b) |
+| WO-018 | Keep the mobile Preview clear of the fixed footer | [2026/12/WO-018.md](2026/12/WO-018.md) | [Implementation/test commit](https://github.com/alfamaniya/Alfacodenow/commit/2be7e3d254bae1391476782fbf119d29aff65c73) |
