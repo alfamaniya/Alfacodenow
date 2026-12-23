@@ -11,3 +11,4 @@
 | WO-012 | Create granular Copilot visual QA skill and coded test system | Verification | [2026/12/WO-012.md](2026/12/WO-012.md) |
 | WO-013 | Create incremental visual QA execution skill | Verification | [2026/12/WO-013.md](2026/12/WO-013.md) |
 | WO-015 | Integrate Playwright for AlfaCode Web and Standalone testing | Verification | [2026/12/WO-015.md](2026/12/WO-015.md) |
+| WO-016 | Consolidate Copilot/VS Code work into one report and remove auxiliary files | Blocked | [2026/12/WO-016.md](2026/12/WO-016.md) |
