@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, watch } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { buildSync } from "esbuild";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = p => readFileSync(resolve(root, p), "utf8");
 const write = (p, value) => { const f=resolve(root,p); mkdirSync(dirname(f),{recursive:true}); writeFileSync(f,value,"utf8"); };
@@ -56,7 +56,14 @@ function validateCentralizedColors() {
 function build(){
 const buildMeta = getBuildMetadata();
 validateCentralizedColors();
-execFileSync(process.execPath, [resolve(root, "node_modules/esbuild/bin/esbuild"), "src/editors/codemirror/index.js", "--bundle", "--format=iife", "--global-name=AlfaCodeCodeMirror", "--outfile=assets/codemirror.js"], { cwd: root, stdio: "pipe" });
+buildSync({
+  entryPoints: [resolve(root, "src/editors/codemirror/index.js")],
+  bundle: true,
+  format: "iife",
+  globalName: "AlfaCodeCodeMirror",
+  outfile: resolve(root, "assets/codemirror.js"),
+  absWorkingDir: root
+});
 const codeMirrorJs = read("assets/codemirror.js");
 const codeMirrorCss = read("src/editors/codemirror/styles.css");
 const colorsCss = read("src/styles/tokens/colors.css");
