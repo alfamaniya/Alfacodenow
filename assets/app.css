@@ -1084,3 +1084,24 @@ html[data-theme="light"] {
 }
 /* COMPONENT: EDITOR: END */
 
+/* Mobile layout: keep the editor and live preview in a vertical flow. */
+@media (max-width: 640px) {
+  .split {
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .pane.left,
+  .pane.right {
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 55%;
+  }
+
+  .pane.left { min-height: 320px; }
+  .pane.right { min-height: 360px; }
+
+  .split-divider { display: none; }
+}
+
