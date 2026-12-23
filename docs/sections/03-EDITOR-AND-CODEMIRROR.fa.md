@@ -119,7 +119,7 @@ Mod یعنی Ctrl در Windows/Linux و Cmd در macOS. فهرست بر اساس
 
 ## محدودیت‌ها و قابلیت‌های خارج از محدوده
 
-در حال حاضر LSP، Semantic Refactoring، Debugger، Git Diff/Merge، Collaboration، Minimap، Vim/Emacs Keymap، Search Across Tabs و زبان‌های مستقل JSON/Markdown/TypeScript در پیکربندی فعال دیده نمی‌شوند. افزودن هرکدام نیازمند بررسی وابستگی، آفلاین بودن، UI و تصمیم محصول است.
+در حال حاضر LSP، Semantic Refactoring، Debugger، Git Diff/Merge، Collaboration، Collaborative Cursors، Minimap، Multiple Editor Panes، Read-only Mode، Vim/Emacs Keymap، Indent Guides، Bracket Colorization، Search Across Tabs و زبان‌های مستقل JSON، Markdown، TypeScript/TSX، XML و Python در پیکربندی فعال دیده نمی‌شوند. AI Assistant و اجرای Remote نیز قابلیت‌های محصولی جداگانه‌اند، نه افزونه‌های فعال CodeMirror. افزودن هرکدام نیازمند بررسی وابستگی، آفلاین بودن، UI و تصمیم محصول است.
 
 ## تست و کارهای باز
 
