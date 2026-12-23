@@ -1,8 +1,8 @@
 # AlfaCode — Granular Visual & Interaction Test Catalogue
 
 **Catalogue version:** 1.0  
-**Work order:** WO-012  
-**Skill:** `.github/skills/alfacode-visual-qa/SKILL.md`  
+**Origin:** WO-012 (historical; Copilot Visual QA skills were retired by user direction).  
+**Current QA guide:** [Testing & QA](../sections/09-TESTING-AND-QA.fa.md)  
 **Execution report:** [ALFACODE-VISUAL-TEST-REPORT.md](./ALFACODE-VISUAL-TEST-REPORT.md)
 
 This catalogue defines small, independently executable scenarios. A test ID is permanent: never reuse an ID for a different assertion. A scenario applies only to the target(s) listed. A result is valid only when its exact steps and expected result are observed and recorded in the execution report.
@@ -54,7 +54,7 @@ This catalogue defines small, independently executable scenarios. A test ID is p
 
 ### 1.4 Result statuses
 
-`PASS`, `FAIL`, `BLOCKED`, `NOT RUN`, `NEEDS HUMAN REVIEW`. Definitions and reporting requirements are in the skill and execution report.
+`PASS`, `FAIL`, `BLOCKED`, `NOT RUN`, `NEEDS HUMAN REVIEW`. Definitions and reporting requirements are in the current Testing & QA guide and the append-only execution report.
 
 ### 1.5 Standard synthetic data
 
