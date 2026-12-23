@@ -138,15 +138,17 @@
 89. `tests/e2e/support/core-suite.js`
 90. `tests/e2e/web/app.web.spec.js`
 
-#### نشانگرهای پوشه‌های source (6 فایل)
-91. `src/code-preview/.gitkeep`
-92. `src/editor/.gitkeep`
-93. `src/footer/.gitkeep`
-94. `src/header/.gitkeep`
-95. `src/left-menu/.gitkeep`
-96. `src/right-menu/.gitkeep`
+#### فایل‌های CSS سراسری (2 فایل)
+91. `src/styles/app.css`
+92. `src/styles/tokens/colors.css`
 
-**اصلاح شمارش:** فهرست بالا 96 مسیر را نشان می‌دهد؛ دو فایل متنی باقی‌مانده در فهرست نهایی نیز `src/styles/app.css` و `src/styles/tokens/colors.css` هستند (شماره‌های 97 و 98). این دو فایل در بخش سورس زیر نیز جداگانه بررسی شده‌اند.
+#### نشانگرهای پوشه‌های source (6 فایل)
+93. `src/code-preview/.gitkeep`
+94. `src/editor/.gitkeep`
+95. `src/footer/.gitkeep`
+96. `src/header/.gitkeep`
+97. `src/left-menu/.gitkeep`
+98. `src/right-menu/.gitkeep`
 
 ### 2.3 فایل‌های خارج از فهرست متنی
 
