@@ -210,3 +210,19 @@ Report the run ID, full tested commit, target, environment, viewports, counts fo
 - Evidence directory policy: [../../../docs/qa/evidence/README.md](../../../docs/qa/evidence/README.md)
 - Project rules: [../../../AGENTS.md](../../../AGENTS.md)
 - Active work orders: [../../../WORK-ORDERS/ACTIVE.md](../../../WORK-ORDERS/ACTIVE.md)
+
+
+
+## Playwright automation integration (WO-015)
+
+Playwright is the preferred repeatable Chromium browser automation engine when the repository's pinned dependency and browser binary are already installed and available in the current execution environment.
+
+Before using it:
+1. Confirm `node_modules/.bin/playwright` exists and run `npx playwright --version`.
+2. Confirm the required Chromium browser is installed. Do not install packages or browsers from this QA skill.
+3. Read `playwright.config.mjs` and the target-specific E2E test before running anything.
+4. Use only the target-specific project: `npm run test:e2e:web -- --grep "<catalogue-id>"` for WEB or `npm run test:e2e:standalone -- --grep "<catalogue-id>"` for STANDALONE.
+5. Do not run the complete E2E suite from this skill or bypass the runner's two-execution limit.
+6. The initial `PWE2E-*` infrastructure smoke tests are not catalogue scenario results and do not increase the catalogue PASS count.
+7. For a mapped catalogue scenario, record the exact Playwright test title/ID, target, tested commit/build, browser version, viewport, and result. Copy the relevant screenshot from `test-results/playwright/` into the mandatory `docs/qa/evidence/<RUN-ID>/<TARGET>/` path, reopen and inspect it, and link it in the append-only QA report before recording a visual PASS.
+8. A Playwright assertion or pixel comparison does not replace human review where the catalogue requires it. Record browser unavailability, missing evidence, and visual uncertainty honestly.
