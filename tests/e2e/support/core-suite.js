@@ -139,14 +139,14 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await expect(panel).toBeVisible();
       const searchInput = panel.locator('input[name="search"]');
       await searchInput.fill(token);
-      await expect(page.locator(".cm-selectionMatch").first()).toBeVisible();
+      await expect(page.locator(".cm-searchMatch").first()).toBeVisible();
       await panel.locator('button[name="close"]').click();
       await expect(panel).toHaveCount(0);
     });
 
     test("FMT-003/FMT-005/FMT-006: JavaScript formatting is reversible", async ({ page }) => {
       const compact = "const answer=42;console.log(answer)";
-      const formatted = "const answer = 42;\nconsole.log(answer);";
+      const formatted = "const answer = 42;\nconsole.log(answer);\n";
       await setCode(page, "js", compact);
       await page.locator("#editorFormatButton").click();
       await expect(sourceBuffer(page, "js")).toHaveValue(formatted);
@@ -154,6 +154,16 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await expect(sourceBuffer(page, "js")).toHaveValue(compact);
       await page.locator("#editorRedoButton").click();
       await expect(sourceBuffer(page, "js")).toHaveValue(formatted);
+    });
+
+    test("FMT-001/FMT-002: HTML and CSS Format Document produce readable output", async ({ page }) => {
+      await setCode(page, "html", "<main><h1>PW Format HTML</h1></main>");
+      await page.locator("#editorFormatButton").click();
+      await expect(sourceBuffer(page, "html")).toHaveValue(/<main>\\s*<h1>PW Format HTML<\\/h1>\\s*<\\/main>/);
+
+      await setCode(page, "css", ".pw-format{color:red;background:#fff}");
+      await page.locator("#editorFormatButton").click();
+      await expect(sourceBuffer(page, "css")).toHaveValue(/\\.pw-format \\{\\s*color: red;\\s*background: #fff;\\s*\\}/);
     });
 
     test("PRV-002: HTML edits are rendered in the live Preview", async ({ page }) => {
@@ -182,7 +192,7 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       };
       for (const tab of ["html", "css", "js"]) await setCode(page, tab, values[tab]);
       await selectTab(page, "css");
-      await expect.poll(() => page.evaluate(() => localStorage.getItem("alfa-code:css"))).toContain("PW_PERSIST");
+      await expect.poll(() => page.evaluate(() => localStorage.getItem("alfa-code:css"))).toContain("pw-persist");
       await expect.poll(() => page.evaluate(() => localStorage.getItem("alfa-code:html"))).toContain("PW_PERSIST_PREVIEW");
       await page.reload();
       await expect(page.locator("#tab-css")).toHaveAttribute("aria-selected", "true");
