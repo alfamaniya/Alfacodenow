@@ -76,3 +76,5 @@ npm run test:e2e:standalone
 The Web target is served locally at `http://127.0.0.1:4173/`; the Standalone target is served from the generated `dist/Alfa-Code-standalone.html` at `/standalone.html`. The test server binds only to localhost and serves only the app entry, generated assets, and Standalone artifact.
 
 Playwright reports are written to `playwright-report/`; screenshots and traces are written to `test-results/playwright/`. CI uploads these outputs as a workflow artifact. Initial smoke tests are infrastructure checks and do not automatically mark Visual QA catalogue scenarios as PASS or replace the permanent evidence rules in WO-012/WO-013. Screenshot baselines must be reviewed before being added or updated.
+
+See [Playwright E2E setup, targets, CI, and troubleshooting](docs/qa/PLAYWRIGHT.md) for the complete browser-test guide.
