@@ -58,8 +58,8 @@ assert.equal(createEmmetExpansionCommand("html")({
 }), true);
 assert.match(htmlStructureView.state.doc.toString(), /id="app"/);
 assert.match(htmlStructureView.state.doc.toString(), /class="container"/);
-assert.match(htmlStructureView.state.doc.toString(), /<h1 class="title"><\\/h1>/);
-assert.match(htmlStructureView.state.doc.toString(), /<p class="note"><\\/p>/);
+assert.match(htmlStructureView.state.doc.toString(), /<h1 class="title"><\/h1>/);
+assert.match(htmlStructureView.state.doc.toString(), /<p class="note"><\/p>/);
 
 const emmetSnippetView = makeEmmetView("html", "a");
 assert.equal(createEmmetExpansionCommand("html")({
