@@ -3,7 +3,7 @@
 **Work order:** WO-012  
 **Catalogue:** [ALFACODE-TEST-CATALOG.md](./ALFACODE-TEST-CATALOG.md)  
 **Skill:** [alfacode-visual-qa](../../.github/skills/alfacode-visual-qa/SKILL.md)  
-**Report policy:** Append-only. Never delete or overwrite a previous run.
+**Report policy:** Append-only. Never delete or overwrite a previous run. Every visual PASS requires permanent PNG evidence committed under `docs/qa/evidence/<RUN-ID>/<TARGET>/` and linked below.
 
 ## How to use this report
 
@@ -12,7 +12,7 @@
 3. Record environment and commit/build metadata before the first test.
 4. Add exactly one result row for each scenario attempted. Keep each scenario independent.
 5. Use only `PASS`, `FAIL`, `BLOCKED`, `NOT RUN`, or `NEEDS HUMAN REVIEW`.
-6. A screenshot, browser trace, DOM measurement, console excerpt, or human confirmation must be referenced for the result when relevant.
+6. For every visual assertion, save the required PNG screenshot(s) inside `docs/qa/evidence/<RUN-ID>/<TARGET>/`, reopen each file to verify it, and link it with a repository-relative Markdown link. A temporary attachment URI is not permanent evidence. A visual scenario cannot be PASS without its required committed screenshot(s).
 7. Do not convert an old result into a new result. A retest gets a new row in a new run.
 8. Keep tests not attempted visible as `NOT RUN` in the run summary; never omit them to inflate the pass count.
 
@@ -56,7 +56,7 @@ Copy the complete section below and append it at the end of this file for each n
 | Browser zoom | [actual percentage] |
 | Network state | [online / offline / localhost-only; describe how verified] |
 | Automation capability | [Playwright/browser tool/desktop tool/manual; exact available capability] |
-| Evidence directory | [actual directory or attachment reference] |
+| Evidence directory | `docs/qa/evidence/<RUN-ID>/<TARGET>/` (repository path; list exact files) |
 | Applicable work orders | [IDs reviewed] |
 | Notes | [environment limitations] |
 
@@ -83,7 +83,7 @@ Add one row per scenario. Do not combine different scenario IDs in one row.
 
 | Test ID | Target | Viewport | Status | Expected result | Actual result | Evidence reference | Defect / follow-up |
 |---|---|---|---|---|---|---|---|
-| [ID] | [WEB/STANDALONE] | [W×H] | [status] | [catalogue expectation] | [observed fact] | [actual screenshot/trace/path] | [issue or none] |
+| [ID] | [WEB/STANDALONE] | [W×H] | [status] | [catalogue expectation] | [observed fact] | [repository-relative Markdown link(s) to verified PNG file(s)] | [issue or none] |
 
 ### Detailed failure / human-review record
 
@@ -205,3 +205,8 @@ _No execution runs preceded the run recorded below. The initial skill/catalogue 
 - **Unverified areas:** STANDALONE and all other scenarios were not part of this run. External network requests were not separately monitored.
 - **Does this run prove complete application coverage?** No. Only SHELL-001 on WEB was requested and executed.
 - **Next single scenario:** Not scheduled; stopped as requested.
+
+
+## Evidence policy activation note — 2026-12-23
+
+The permanent screenshot evidence requirement became mandatory after the historical run below was recorded. Its screenshot reference is a temporary VS Code session attachment URI, not a file committed in this repository. Preserve that historical record as written, but do not treat that URI as permanent repository evidence or use it to satisfy the new evidence requirement. Any retest must create a new run ID, save PNG files under `docs/qa/evidence/<RUN-ID>/<TARGET>/`, verify the files, and link them in that new run. Do not retroactively change the historical run's status or evidence.
