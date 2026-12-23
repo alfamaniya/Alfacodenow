@@ -45,7 +45,7 @@ assert.equal(createEmmetExpansionCommand("html")({
   state: htmlEmmetView.state,
   dispatch: transaction => htmlEmmetView.dispatch(transaction)
 }), true, "HTML Emmet abbreviation must expand on explicit command.");
-assert.match(htmlEmmetView.state.doc.toString(), /<ul>[\\s\\S]*<li><\\/li>[\\s\\S]*<li><\\/li>[\\s\\S]*<li><\\/li>[\\s\\S]*<\\/ul>/);
+assert.match(htmlEmmetView.state.doc.toString(), /<ul>[\s\\S]*<li><\/li>[\s\\S]*<li><\/li>[\s\\S]*<li><\/li>[\s\\S]*<\/ul>/);
 assert.equal(undoDepth(htmlEmmetView.state), 1, "Emmet expansion must be one history operation.");
 assert.equal(undo(htmlEmmetView), true);
 assert.equal(htmlEmmetView.state.doc.toString(), htmlAbbreviation,
@@ -57,7 +57,7 @@ assert.equal(createEmmetExpansionCommand("css")({
   state: cssEmmetView.state,
   dispatch: transaction => cssEmmetView.dispatch(transaction)
 }), true, "CSS Emmet abbreviation must expand on explicit command.");
-assert.match(cssEmmetView.state.doc.toString(), /margin:\\s*10px;/);
+assert.match(cssEmmetView.state.doc.toString(), /margin:\s*10px;/);
 
 for (const [language, source, cursor] of [
   ["html", "<!-- ul>li*3 -->", "<!-- ul>li*3".length],
