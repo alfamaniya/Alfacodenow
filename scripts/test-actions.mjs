@@ -158,7 +158,7 @@ assert.deepEqual(normalizeEditorSettings({
   theme: "light"
 }, "Valid global settings must be retained.");
 
-const testDarkTheme = { name: "existing-dark-theme" };
+const testDarkTheme = EditorView.theme({ "&": { color: "#111111" } });
 const settingsCompartments = createEditorSettingsCompartments(
   DEFAULT_EDITOR_SETTINGS,
   [],
@@ -1100,12 +1100,12 @@ assert.ok(mixedStyle.some(item => item.message.includes("Unused variable")),
 
 const lightSyntaxThemeSource = read("../src/editors/codemirror/light-syntax-theme.mjs");
 const lightCodeMirrorSource = read("../src/editors/codemirror/index.js");
-assert.equal(LIGHT_SYNTAX_COLORS.tag, "#166534", "HTML tag names must use a distinct dark green.");
-assert.equal(LIGHT_SYNTAX_COLORS.delimiter, "#374151", "Tag delimiters and operators must use dark gray.");
-assert.equal(LIGHT_SYNTAX_COLORS.attribute, "#6b21a8", "HTML attributes must use dark purple.");
-assert.equal(LIGHT_SYNTAX_COLORS.string, "#9f1239", "Quoted values and strings must use dark red.");
-assert.equal(LIGHT_SYNTAX_COLORS.comment, "#475569", "Comments must remain distinct and readable.");
-assert.equal(LIGHT_SYNTAX_COLORS.text, "#1f2937", "Default code text must remain very dark.");
+assert.equal(LIGHT_SYNTAX_COLORS.tag, "var(--c-editor-light-syntax-tag)", "HTML tag names must use the dedicated dark-green token.");
+assert.equal(LIGHT_SYNTAX_COLORS.delimiter, "var(--c-editor-light-syntax-delimiter)", "Tag delimiters and operators must use the dedicated dark-gray token.");
+assert.equal(LIGHT_SYNTAX_COLORS.attribute, "var(--c-editor-light-syntax-attribute)", "HTML attributes must use the dedicated dark-purple token.");
+assert.equal(LIGHT_SYNTAX_COLORS.string, "var(--c-editor-light-syntax-string)", "Quoted values and strings must use the dedicated dark-red token.");
+assert.equal(LIGHT_SYNTAX_COLORS.comment, "var(--c-editor-light-syntax-comment)", "Comments must use a distinct readable token.");
+assert.equal(LIGHT_SYNTAX_COLORS.text, "var(--c-editor-light-syntax-text)", "Default code text must use the very-dark token.");
 assert.ok(lightSyntaxThemeSource.includes("tags.tagName"));
 assert.ok(lightSyntaxThemeSource.includes("tags.angleBracket"));
 assert.ok(lightSyntaxThemeSource.includes("tags.attributeName"));
@@ -1116,6 +1116,7 @@ assert.ok(lightSyntaxThemeSource.includes("tags.function(tags.variableName)"));
 assert.ok(lightSyntaxThemeSource.includes("tags.comment"));
 assert.ok(lightCodeMirrorSource.includes("lightSyntaxHighlighting"), "The Light syntax palette must be installed in the CodeMirror Light theme.");
 assert.ok(lightCodeMirrorSource.includes("oneDark"), "The existing One Dark theme must remain available and unchanged.");
+const lightColorTokensSource = read("../src/styles/tokens/colors.css");
 function contrastRatio(hex, background = "#ffffff") {
   const luminance = value => {
     const channels = value.match(/[a-f0-9]{2}/gi).map(part => parseInt(part, 16) / 255);
@@ -1125,8 +1126,11 @@ function contrastRatio(hex, background = "#ffffff") {
   const values = [luminance(hex), luminance(background)].sort((a, b) => b - a);
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
-for (const [token, color] of Object.entries(LIGHT_SYNTAX_COLORS)) {
-  assert.ok(contrastRatio(color) >= 4.5, "Light syntax token " + token + " must meet WCAG AA normal-text contrast on white.");
+for (const [token, variable] of Object.entries(LIGHT_SYNTAX_COLORS)) {
+  const variableName = variable.slice(5, -1);
+  const match = lightColorTokensSource.match(new RegExp(variableName.replace(/^--/, "") + ":\\s*(#[a-f0-9]{6})", "i"));
+  assert.ok(match, "Missing centralized Light syntax color token: " + token);
+  assert.ok(contrastRatio(match[1]) >= 4.5, "Light syntax token " + token + " must meet WCAG AA normal-text contrast on white.");
 }
 const settingsActionsSource = read("../src/scripts/actions/settings-actions.js");
 const settingsControls = {};
