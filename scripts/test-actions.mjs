@@ -1240,6 +1240,7 @@ assert.ok(playwrightWebTest.includes("registerAlfaCodeSuite"));
 assert.ok(playwrightStandaloneTest.includes("registerAlfaCodeSuite"));
 assert.ok(playwrightCoreSuite.includes("HIS-007/HIS-008"));
 assert.ok(playwrightCoreSuite.includes("SRH-001/SRH-005/SRH-007"));
+assert.ok(playwrightCoreSuite.includes("FMT-001/FMT-002"));
 assert.ok(playwrightCoreSuite.includes("FMT-003/FMT-005/FMT-006"));
 assert.ok(playwrightCoreSuite.includes("PRV-002"));
 assert.ok(playwrightCoreSuite.includes("PST-004/PST-005/PST-006"));
