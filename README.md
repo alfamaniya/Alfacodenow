@@ -10,7 +10,7 @@
 
 ## Build
 
-Requires Node.js. No third-party packages are required.
+Requires Node.js and npm. Install the pinned project dependencies with `npm ci` before building or running automated tests.
 
 Run the build in automatic watch mode:
 
