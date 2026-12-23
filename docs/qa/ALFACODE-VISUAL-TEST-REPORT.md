@@ -132,4 +132,76 @@ Repeat this block for each `FAIL` or `NEEDS HUMAN REVIEW` result.
 
 ## Historical runs
 
-_No execution run has been recorded yet. The initial skill/catalogue creation is not a test run and does not imply any scenario has passed._
+_No execution runs preceded the run recorded below. The initial skill/catalogue creation was not a test run and did not imply any scenario had passed._
+
+---
+
+# Run: 20261223-1557-WEB-1fd53c2
+
+## 1. Run metadata
+
+| Field | Value |
+|---|---|
+| Run ID | 20261223-1557-WEB-1fd53c2 |
+| Start date/time and timezone | 2026-12-23 15:57:47 +03:30 |
+| Operator | Copilot agent |
+| Repository | alfamaniya/Alfacodenow |
+| Branch | `main` |
+| Exact commit SHA | `1fd53c20f96b0e6cf963da0d9b99e3a0e40343f6` |
+| Working tree | Clean before this report append; `main...origin/main` |
+| Catalogue version | 1.0 |
+| Target | WEB |
+| Build identity/version | Page title `Alfa-Code Layout`; visible app build `v1.0.0 · build 396 · 2026-12-23 12:18 UTC`; loaded from this checkout's `index.html` via `file:///c%3A/Users/Ali%20Reza/Desktop/alfacodenow/Alfacodenow/index.html`. SHA-256: `index.html` `CC15B353F489EDA5BEFEAA4E3D354E67FAC100DCA99A18C404E5AB14E48965E0`; `assets/app.js` `5186A6A2A6ED3463BC148962244FC21B1B2E1AD90780E32FC4F083C5AFFFBE31`; `assets/app.css` `844B0EEE8AEF712600872D05AB4F14EBF56820F9C298FF78F35E17CFE7F61C7A` |
+| Operating system/version | Microsoft Windows 11 Home 10.0.26300, 64-bit |
+| Browser/version | Chrome 150.0.7871.250 (Electron 43.7.7); VS Code 1.142.0; Playwright 1.142.0 |
+| Viewport CSS pixels | 1440 × 900 |
+| Device scale factor | 1.0 |
+| Browser zoom | 100% (`visualViewport.scale` 1) |
+| Network state | Loaded directly from local `file://`; external network was not blocked or separately monitored |
+| Automation capability | Integrated browser page with Playwright control, console/page-error listeners, viewport control, and screenshot capture |
+| Evidence directory | No persistent directory created. Full 1440 × 900 browser screenshot attached to this run; tool reference: `vscode-chat-response-resource://7673636f64652d636861742d73657373696f6e3a2f2f6c6f63616c2f4d3255304e57466a5a5459744d474d344d5330304f47526c4c546b334f444574595463775a474a69595464694d546330/tool/call_a08dfa391f9944edb6885d5dbd104f89/0/file.jpe` |
+| Applicable work orders | WO-012 (reviewed; Verification) |
+| Notes | Reused the already-open shared browser page and reloaded the app; no application content was edited. Catalogue target is BOTH; STANDALONE was intentionally not tested because the requested scope was WEB only. |
+
+## 2. Run summary
+
+| Status | Count |
+|---|---:|
+| PASS | 1 |
+| FAIL | 0 |
+| BLOCKED | 0 |
+| NOT RUN | 0 |
+| NEEDS HUMAN REVIEW | 0 |
+| **Total applicable scenarios** | **1 (requested WEB scope)** |
+
+- **Scenario IDs attempted:** SHELL-001 (WEB)
+- **Scenario IDs not run:** STANDALONE target and all other IDs were outside the requested scope.
+- **Defects found:** none observed for SHELL-001.
+- **Blockers:** none.
+- **Human reviews required:** none.
+
+## 3. Scenario results
+
+| Test ID | Target | Viewport | Status | Expected result | Actual result | Evidence reference | Defect / follow-up |
+|---|---|---|---|---|---|---|---|
+| SHELL-001 | WEB | 1440 × 900 | PASS | App UI appears; no blank document or fatal startup overlay. | Reloaded the local entry at the recorded checkout URL. Alfa-Code title, main region, editor tools, HTML editor/tab, brand, and surrounding shell were visible. Document dimensions matched the 1440 × 900 viewport. No blank document or fatal startup overlay was observed. The white area inside the Preview pane was an empty pane within the rendered app, not a blank page. Console errors: none; uncaught page errors: none. | Full-viewport screenshot attachment referenced in run metadata. | None observed. |
+
+## 4. Defect register
+
+| Defect ID | Test ID | Severity | Target | Short description | Evidence | Reproducible | Follow-up status |
+|---|---|---|---|---|---|---|---|
+| None | SHELL-001 | N/A | WEB | No defect observed. | Run screenshot attachment | N/A | None |
+
+## 5. Blockers and limitations
+
+| Test ID / domain | Status | Exact reason | What is required to continue |
+|---|---|---|---|
+| STANDALONE target | NOT RUN | Outside the user's requested WEB-only scope. | Separate explicit request to test STANDALONE. |
+| Network monitoring | NOT RUN | External network requests were not separately monitored; this was not needed for the WEB startup assertion. | Instrument network requests if a future scenario requires network evidence. |
+
+## 6. Run conclusion
+
+- **Verified conclusions:** SHELL-001 passed for WEB at commit `1fd53c20f96b0e6cf963da0d9b99e3a0e40343f6`; main application UI rendered after reload, and no console or page errors were captured.
+- **Unverified areas:** STANDALONE and all other scenarios were not part of this run. External network requests were not separately monitored.
+- **Does this run prove complete application coverage?** No. Only SHELL-001 on WEB was requested and executed.
+- **Next single scenario:** Not scheduled; stopped as requested.
