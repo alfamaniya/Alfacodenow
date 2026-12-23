@@ -1219,6 +1219,11 @@ const playwrightStandaloneTest = read("../tests/e2e/standalone/app.standalone.sp
 const playwrightWorkflow = read("../.github/workflows/playwright.yml");
 const packageManifest = JSON.parse(read("../package.json"));
 assert.equal(packageManifest.devDependencies["@playwright/test"], "1.66.1");
+const packageLock = JSON.parse(read("../package-lock.json"));
+assert.equal(packageLock.packages[""].devDependencies["@playwright/test"], "1.66.1");
+assert.equal(packageLock.packages["node_modules/@playwright/test"].bin.playwright, "cli.js");
+assert.equal(packageLock.packages["node_modules/playwright"].bin.playwright, "cli.js");
+assert.equal(packageLock.packages["node_modules/playwright-core"].version, "1.66.1");
 assert.equal(packageManifest.scripts["test:e2e"], "playwright test");
 assert.equal(packageManifest.scripts["test:e2e:web"], "playwright test --project=web-chromium");
 assert.equal(packageManifest.scripts["test:e2e:standalone"], "playwright test --project=standalone-chromium");
