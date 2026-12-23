@@ -736,6 +736,15 @@ const projectUi = read("../src/scripts/actions/ui-actions.js");
 const projectActions = read("../src/scripts/actions/project-actions.js");
 const fileActions = read("../src/scripts/actions/file-actions.js");
 const projectBuild = read("../scripts/build.mjs");
+const buildScriptSource = projectBuild;
+assert.ok(buildScriptSource.includes('import { buildSync } from "esbuild";'),
+  "The build script must invoke esbuild through its cross-platform JavaScript API.");
+assert.ok(buildScriptSource.includes("buildSync({"),
+  "The CodeMirror bundle must be generated through esbuild.buildSync.");
+assert.ok(!buildScriptSource.includes("node_modules/esbuild/bin/esbuild"),
+  "The native esbuild executable must never be passed to Node as a JavaScript file.");
+assert.ok(!buildScriptSource.includes("execFileSync(process.execPath"),
+  "The build script must not launch the native esbuild binary through Node.");
 assert.ok(!projectHeader.includes('id="projectMenuButton"'), "The Project dropdown button must be removed from the header.");
 assert.ok(!projectHeader.includes('id="projectMenu"'), "The Project dropdown must be removed from the header.");
 assert.ok(!projectHeader.includes('id="projectDownloadButton"') && !projectHeader.includes('id="projectImportButton"') && !projectHeader.includes('id="projectResetButton"'), "Project actions must no longer live in the header.");
