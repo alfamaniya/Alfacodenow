@@ -75,6 +75,11 @@ npm run test:e2e:standalone
 
 The Web target is served locally at `http://127.0.0.1:4173/`; the Standalone target is served from the generated `dist/Alfa-Code-standalone.html` at `/standalone.html`. The test server binds only to localhost and serves only the app entry, generated assets, and Standalone artifact.
 
-Playwright reports are written to `playwright-report/`; screenshots and traces are written to `test-results/playwright/`. CI uploads these outputs as a workflow artifact. Initial smoke tests are infrastructure checks and do not automatically mark Visual QA catalogue scenarios as PASS or replace the permanent evidence rules in WO-012/WO-013. Screenshot baselines must be reviewed before being added or updated.
+Playwright reports are written to `playwright-report/`; screenshots and traces are written to `test-results/playwright/`. CI uploads these outputs as a workflow artifact. Automated E2E success does not automatically mark manual/visual catalogue scenarios as PASS. Screenshot baselines and permanent evidence must meet the human-review rules in docs/sections/09-TESTING-AND-QA.fa.md.
 
-See [Playwright E2E setup, targets, CI, and troubleshooting](docs/qa/PLAYWRIGHT.md) for the complete browser-test guide.
+See [مرکز مستندات](docs/README.md) for the authoritative section guides and [Testing & QA](docs/sections/09-TESTING-AND-QA.fa.md) for browser-test commands, targets, CI, and evidence policy.
+
+
+## Project documentation
+
+The authoritative documentation hub is [docs/README.md](docs/README.md). It links to one maintained guide for each project section, and records which historical QA/review artifacts are retained. Do not create overlapping roadmap or feature-status documents; update the owning section guide and the relevant Work Order instead.
