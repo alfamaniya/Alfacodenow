@@ -30,7 +30,7 @@
 | Last batch result | HDR-001 PASS on WEB and STANDALONE |
 | Last evidence directory | `docs/qa/evidence/20261223-1818-BOTH-e8e06ed/` |
 
-The next execution is derived from the catalogue order and the latest run's recorded PASS rows. The prior run explicitly identifies `HDR-001 — WEB` as the next scenario. Do not repeat a verified PASS from the same tested build unless the user asks for a retest.
+The next execution is derived from the catalogue order and the latest run's recorded PASS rows. The baseline checkpoint originally pointed to `HDR-001 — WEB`; batch `20261223-1818-BOTH-e8e06ed` has since verified both HDR-001 targets, so the current cursor is `HDR-002 — WEB`. Do not repeat a verified PASS from the same tested build unless the user asks for a retest.
 
 ## Reconciliation note — 2026-12-23
 
