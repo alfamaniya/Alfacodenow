@@ -64,7 +64,7 @@ for (const [language, source, cursor] of [
   ["html", '<div title="ul>li*3"></div>', '<div title="ul>li*3'.length],
   ["html", "<script>ul>li*3</script>", "<script>ul>li*3".length],
   ["css", "/* m10 */", "/* m10".length],
-  ["css", 'content: "m10";', 'content: "m10'.length]
+  ["css", '.card { content: "m10"; }', '.card { content: "m10'.length]
 ]) {
   const view = makeEmmetView(language, source, cursor);
   const changed = createEmmetExpansionCommand(language)({
