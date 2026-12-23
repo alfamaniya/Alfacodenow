@@ -81,4 +81,4 @@ Build موفق، تست خودکار موفق و Deployment موفق سه نتی
 
 ## 8. فایل‌های مرجع
 
-package.json، package-lock.json، scripts/build.mjs، scripts/build-components.mjs، scripts/prepare-email-parts.mjs، scripts/serve-test.mjs، .github/workflows/build.yml، .github/workflows/playwright.yml و .github/workflows/email-standalone.yml.
+package.json، package-lock.json، scripts/build.mjs، scripts/prepare-email-parts.mjs، scripts/serve-test.mjs و Workflowهای GitHub Actions. فایل scripts/build-components.mjs یک ابزار قدیمی/جایگزین است و در فرمان Build استاندارد و Workflow اصلی استفاده نمی‌شود؛ scripts/build.mjs مرجع Build جاری است.
