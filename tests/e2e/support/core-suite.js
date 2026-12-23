@@ -5,7 +5,8 @@ const VIEWPORTS = [
   { name: "desktop-1440x900", width: 1440, height: 900, catalogueId: "RSP-001" },
   { name: "desktop-1280x800", width: 1280, height: 800, catalogueId: null },
   { name: "tablet-768x1024", width: 768, height: 1024, catalogueId: "RSP-003" },
-  { name: "mobile-390x844", width: 390, height: 844, catalogueId: "RSP-004/RSP-006" }
+  { name: "mobile-390x844", width: 390, height: 844, catalogueId: "RSP-004/RSP-006" },
+  { name: "mobile-short-390x667", width: 390, height: 667, catalogueId: null }
 ];
 
 function codeEditor(page, tab = "html") {
@@ -218,8 +219,20 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
             const split = document.querySelector("#split");
             const editor = document.querySelector(".pane.left").getBoundingClientRect();
             const preview = document.querySelector(".pane.right").getBoundingClientRect();
+            const header = document.querySelector(".header").getBoundingClientRect();
+            const footer = document.querySelector(".footer").getBoundingClientRect();
+            const splitRect = split.getBoundingClientRect();
             return {
-              splitWidth: split.getBoundingClientRect().width,
+              splitWidth: splitRect.width,
+              split: {
+                top: splitRect.top,
+                bottom: splitRect.bottom,
+                height: splitRect.height,
+                clientHeight: split.clientHeight,
+                scrollHeight: split.scrollHeight
+              },
+              headerBottom: header.bottom,
+              footerTop: footer.top,
               editor: { top: editor.top, bottom: editor.bottom, width: editor.width },
               preview: { top: preview.top, bottom: preview.bottom, width: preview.width }
             };
@@ -227,6 +240,29 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
           expect(layout.preview.top, "Mobile Preview must be below the Editor").toBeGreaterThanOrEqual(layout.editor.bottom - 1);
           expect(layout.editor.width, "Mobile Editor must use the available split width").toBeGreaterThanOrEqual(layout.splitWidth * 0.98);
           expect(layout.preview.width, "Mobile Preview must use the available split width").toBeGreaterThanOrEqual(layout.splitWidth * 0.98);
+          expect(layout.split.top, "Mobile content must start below the fixed header").toBeGreaterThanOrEqual(layout.headerBottom - 1);
+          expect(layout.split.bottom, "Mobile content must end above the fixed footer").toBeLessThanOrEqual(layout.footerTop + 1);
+          expect(layout.split.scrollHeight, "Stacked mobile panes must be scrollable when taller than the viewport")
+            .toBeGreaterThan(layout.split.clientHeight);
+
+          await page.locator("#split").evaluate(element => { element.scrollTop = element.scrollHeight; });
+          const scrolled = await page.evaluate(() => {
+            const split = document.querySelector("#split");
+            const preview = document.querySelector(".pane.right").getBoundingClientRect();
+            const footer = document.querySelector(".footer").getBoundingClientRect();
+            return {
+              previewTop: preview.top,
+              previewBottom: preview.bottom,
+              splitBottom: split.getBoundingClientRect().bottom,
+              footerTop: footer.top,
+              scrollTop: split.scrollTop,
+              maxScrollTop: split.scrollHeight - split.clientHeight
+            };
+          });
+          expect(scrolled.scrollTop, "The mobile scroll area must reach its end").toBeGreaterThanOrEqual(scrolled.maxScrollTop - 1);
+          expect(scrolled.previewTop, "The Preview must become visible after scrolling").toBeLessThan(scrolled.footerTop);
+          expect(scrolled.previewBottom, "The bottom of the Preview pane must be reachable above the footer")
+            .toBeLessThanOrEqual(scrolled.footerTop + 1);
         }
         const dimensions = await page.evaluate(() => ({
           viewport: window.innerWidth,
