@@ -9,6 +9,7 @@ import { collectParserDiagnostics } from "../src/editors/codemirror/diagnostics.
 import { collectStyleDiagnostics } from "../src/editors/codemirror/style-diagnostics.mjs";
 import { EditorState, EditorSelection } from "@codemirror/state";
 import { EditorView } from "codemirror";
+import { LIGHT_SYNTAX_COLORS } from "../src/editors/codemirror/light-syntax-theme.mjs";
 import { indentUnit, syntaxTree } from "@codemirror/language";
 import { DEFAULT_EDITOR_SETTINGS, normalizeEditorSettings, createEditorSettingsCompartments, editorSettingsEffects } from "../src/editors/codemirror/editor-settings.mjs";
 import { history, undo, undoDepth } from "@codemirror/commands";
@@ -157,16 +158,19 @@ assert.deepEqual(normalizeEditorSettings({
   theme: "light"
 }, "Valid global settings must be retained.");
 
+const testDarkTheme = { name: "existing-dark-theme" };
 const settingsCompartments = createEditorSettingsCompartments(
   DEFAULT_EDITOR_SETTINGS,
   [],
-  []
+  testDarkTheme
 );
 let settingsState = EditorState.create({
   doc: "const value = 1;\n",
   extensions: settingsCompartments.extensions
 });
 assert.equal(settingsState.facet(EditorState.tabSize), 4);
+assert.equal(settingsCompartments.compartments.theme.get(settingsState), testDarkTheme,
+  "The default Dark theme must continue using the existing dark-theme extension.");
 assert.equal(settingsState.facet(indentUnit), "  ");
 assert.deepEqual(settingsCompartments.compartments.lineWrapping.get(settingsState), [],
   "Line wrapping is disabled by default.");
@@ -1094,6 +1098,36 @@ assert.ok(mixedSyntax.length > 0, "Syntax errors must remain available when styl
 assert.ok(mixedStyle.some(item => item.message.includes("Unused variable")),
   "Style warnings must coexist with parser syntax diagnostics.");
 
+const lightSyntaxThemeSource = read("../src/editors/codemirror/light-syntax-theme.mjs");
+const lightCodeMirrorSource = read("../src/editors/codemirror/index.js");
+assert.equal(LIGHT_SYNTAX_COLORS.tag, "#166534", "HTML tag names must use a distinct dark green.");
+assert.equal(LIGHT_SYNTAX_COLORS.delimiter, "#374151", "Tag delimiters and operators must use dark gray.");
+assert.equal(LIGHT_SYNTAX_COLORS.attribute, "#6b21a8", "HTML attributes must use dark purple.");
+assert.equal(LIGHT_SYNTAX_COLORS.string, "#9f1239", "Quoted values and strings must use dark red.");
+assert.equal(LIGHT_SYNTAX_COLORS.comment, "#475569", "Comments must remain distinct and readable.");
+assert.equal(LIGHT_SYNTAX_COLORS.text, "#1f2937", "Default code text must remain very dark.");
+assert.ok(lightSyntaxThemeSource.includes("tags.tagName"));
+assert.ok(lightSyntaxThemeSource.includes("tags.angleBracket"));
+assert.ok(lightSyntaxThemeSource.includes("tags.attributeName"));
+assert.ok(lightSyntaxThemeSource.includes("tags.attributeValue"));
+assert.ok(lightSyntaxThemeSource.includes("tags.propertyName"));
+assert.ok(lightSyntaxThemeSource.includes("tags.keyword"));
+assert.ok(lightSyntaxThemeSource.includes("tags.function(tags.variableName)"));
+assert.ok(lightSyntaxThemeSource.includes("tags.comment"));
+assert.ok(lightCodeMirrorSource.includes("lightSyntaxHighlighting"), "The Light syntax palette must be installed in the CodeMirror Light theme.");
+assert.ok(lightCodeMirrorSource.includes("oneDark"), "The existing One Dark theme must remain available and unchanged.");
+function contrastRatio(hex, background = "#ffffff") {
+  const luminance = value => {
+    const channels = value.match(/[a-f0-9]{2}/gi).map(part => parseInt(part, 16) / 255);
+    const linear = channels.map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  };
+  const values = [luminance(hex), luminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+for (const [token, color] of Object.entries(LIGHT_SYNTAX_COLORS)) {
+  assert.ok(contrastRatio(color) >= 4.5, "Light syntax token " + token + " must meet WCAG AA normal-text contrast on white.");
+}
 const settingsActionsSource = read("../src/scripts/actions/settings-actions.js");
 const settingsControls = {};
 ["editorSettingLineWrapping", "editorSettingTabSize", "editorSettingIndentUnit", "editorSettingTheme", "settingsButton"].forEach(id => {
