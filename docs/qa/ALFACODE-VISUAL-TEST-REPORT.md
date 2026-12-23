@@ -436,7 +436,7 @@ This append-only note reconciles the historical progress text without deleting o
 - The narrative statements in that same run claiming that 361 or 377 target executions remain are stale and must not be used as the progress count or execution cursor. They are retained above as historical text.
 - The current catalogue contains **195 scenario-definition rows** and **379 applicable target executions**. Earlier work-order notes referring to 203 scenario IDs do not match the current catalogue readback; the catalogue file is the authority.
 - The next execution in catalogue order is **HDR-001 — WEB**. The incremental runner must verify the detailed result rows and evidence before each batch and must not infer completion from summary counts alone.
-- The durable cursor and batch rules are maintained in [ALFACODE-VISUAL-QA-PROGRESS.md](./ALFACODE-VISUAL-QA-PROGRESS.md).
+- The former durable cursor belonged to the retired Copilot runner. Current QA process and evidence rules are maintained in [Testing & QA](../sections/09-TESTING-AND-QA.fa.md); historical run rows in this report remain unchanged.
 - This reconciliation does not alter any prior run result or screenshot link.
 
 ---
