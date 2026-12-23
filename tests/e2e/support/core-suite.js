@@ -139,7 +139,10 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await expect(panel).toBeVisible();
       const searchInput = panel.locator('input[name="search"]');
       await searchInput.fill(token);
+      await searchInput.press("End");
       await expect(page.locator(".cm-searchMatch").first()).toBeVisible();
+      await panel.locator('button[name="next"]').click();
+      await expect(page.locator(".cm-searchMatch-selected").first()).toBeVisible();
       await panel.locator('button[name="close"]').click();
       await expect(panel).toHaveCount(0);
     });
