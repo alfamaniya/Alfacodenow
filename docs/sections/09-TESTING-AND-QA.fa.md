@@ -62,7 +62,7 @@ Pixel comparison به‌تنهایی Usability، Accessibility یا رفتار �
 
 ## 6. کاتالوگ سناریوها و گزارش تاریخی
 
-فایل docs/qa/ALFACODE-TEST-CATALOG.md کاتالوگ تفصیلی سناریوها و شناسه‌های پایدار است؛ 195 تعریف سناریو و 379 اجرای هدف مستقل در آخرین Snapshot گزارش‌شده دارد. این فایل به‌عنوان داده مرجع Scenario ID نگهداری می‌شود، نه راهنمای اصلی روش تست.
+فایل docs/qa/ALFACODE-TEST-CATALOG.md کاتالوگ تفصیلی سناریوها و شناسه‌های پایدار است؛ 195 تعریف سناریو و 379 اجرای هدف مستقل در آخرین Snapshot گزارش‌شده دارد. آخرین Checkpoint تاریخی Runner بازنشسته 50 PASS و 329 NOT RUN ثبت کرده بود؛ این اعداد فقط وضعیت تاریخی همان Build هستند و Cursor آن اکنون مرجع اجرای جاری نیست. این فایل به‌عنوان داده مرجع Scenario ID نگهداری می‌شود، نه راهنمای اصلی روش تست.
 
 گزارش docs/qa/ALFACODE-VISUAL-TEST-REPORT.md Append-only است و تاریخچه Runها و شواهد را حفظ می‌کند. آن را بازنویسی یا حذف نکن. Progress checkpoint قدیمی در docs/qa/ALFACODE-VISUAL-QA-PROGRESS.md مربوط به فرایند Copilot Visual QA بازنشسته‌شده است؛ شمارنده و Cursor آن نباید به‌عنوان وضعیت جاری تلقی شود.
 
