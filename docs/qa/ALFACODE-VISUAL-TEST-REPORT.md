@@ -417,3 +417,8 @@ The in-run corrected totals include two NAV-002 target executions: PASS 8, NOT R
 - **Unverified areas:** 377 target executions remain.
 - **Does this run prove complete application coverage?** No.
 - **Next single scenario:** HDR-001 — WEB.
+
+### QA evidence commit and CI check
+
+- **QA progress commit:** `a8dbe485b1002c43dbe79e4643f62f0aa12b1caf`
+- **CI for QA progress commit:** No GitHub Actions workflow run was found for this exact SHA at check time. No CI success is claimed.
