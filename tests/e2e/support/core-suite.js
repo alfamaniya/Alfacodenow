@@ -213,6 +213,21 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
         await expect(page.locator("#tab-html")).toBeVisible();
         await expect(page.locator("#tab-css")).toBeVisible();
         await expect(page.locator("#tab-js")).toBeVisible();
+        if (viewport.width <= 640) {
+          const layout = await page.evaluate(() => {
+            const split = document.querySelector("#split");
+            const editor = document.querySelector(".pane.left").getBoundingClientRect();
+            const preview = document.querySelector(".pane.right").getBoundingClientRect();
+            return {
+              splitWidth: split.getBoundingClientRect().width,
+              editor: { top: editor.top, bottom: editor.bottom, width: editor.width },
+              preview: { top: preview.top, bottom: preview.bottom, width: preview.width }
+            };
+          });
+          expect(layout.preview.top, "Mobile Preview must be below the Editor").toBeGreaterThanOrEqual(layout.editor.bottom - 1);
+          expect(layout.editor.width, "Mobile Editor must use the available split width").toBeGreaterThanOrEqual(layout.splitWidth * 0.98);
+          expect(layout.preview.width, "Mobile Preview must use the available split width").toBeGreaterThanOrEqual(layout.splitWidth * 0.98);
+        }
         const dimensions = await page.evaluate(() => ({
           viewport: window.innerWidth,
           document: document.documentElement.scrollWidth
