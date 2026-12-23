@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("PWE2E-STANDALONE-001: standalone HTML loads and runs without external network access", async ({ page, context }, testInfo) => {
   const pageErrors = [];
   const externalRequests = [];
-  const localOrigin = new URL(testInfo.project.use.baseURL).origin;
+  const localOrigin = "http://127.0.0.1:4173";
 
   page.on("pageerror", error => pageErrors.push(error.message));
   await context.route("**/*", async route => {
