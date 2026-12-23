@@ -70,7 +70,7 @@ The shared suite currently exercises:
 - editor-to-source-buffer synchronization (`EDT-002`–`EDT-004`, `EDT-008`);
 - normal Undo/Redo and coordinated multi-tab Project Reset Undo/Redo (`HIS-001`, `HIS-002`, `HIS-007`, `HIS-008`);
 - CodeMirror Search open, match, and close (`SRH-001`, `SRH-005`, `SRH-007`);
-- JavaScript Format Document with Undo/Redo (`FMT-003`, `FMT-005`, `FMT-006`);
+- HTML/CSS Format Document plus JavaScript Format Document with Undo/Redo (`FMT-001`–`FMT-003`, `FMT-005`, `FMT-006`);
 - live Preview updates (`PRV-002`);
 - theme switching and persistence (`PW-SET-001`);
 - independent buffer, active-tab, and Preview persistence after reload (`PST-004`–`PST-006`);
