@@ -101,19 +101,26 @@ Mod یعنی Ctrl در Windows/Linux و Cmd در macOS. فهرست بر اساس
 | Mod+Alt+↑/↓ | افزودن Cursor بالا/پایین |
 | Mod+[/] | کاهش/افزایش Indent |
 | Shift+Mod+K | حذف خط جاری |
-| Mod+Z / Mod+Y | Undo / Redo |
+| Shift+Mod+\\ | رفتن به براکت متناظر |
+| Alt+L (macOS: Ctrl+L) | انتخاب خط جاری |
+| Mod+I | انتخاب Parent Syntax Node |
+| Mod+Z | Undo |
+| Mod+Y (macOS: Cmd+Shift+Z؛ Linux: Ctrl+Shift+Z) | Redo |
+| Mod+U | Undo انتخاب جاری |
+| Alt+U (macOS: Cmd+Shift+U) | Redo انتخاب جاری |
 | Mod+F | بازکردن Search |
 | F3 یا Mod+G | نتیجه بعدی |
 | Shift+F3 یا Shift+Mod+G | نتیجه قبلی |
 | Mod+Alt+G | Go to Line |
 | Mod+D | انتخاب رخداد بعدی |
 | Mod+Shift+L | انتخاب همه رخدادها |
+| Escape (هنگام Focus روی Search) | بستن Search |
 | Ctrl+Space | Completion؛ در macOS: Option+backtick یا Alt+I |
 | ↑/↓، Enter، Escape | پیمایش/پذیرش/بستن Completion |
 | Tab / Shift+Tab | Placeholder بعدی/قبلی هنگام Snippet |
 | Mod+Alt+E | Emmet در HTML/CSS |
-| Ctrl+Shift+[/] | Fold/Unfold؛ در macOS: Cmd+Alt+[/] |
-| Ctrl+Alt+[/] | Fold/Unfold all |
+| Ctrl+Shift+[ / ] (macOS: Cmd+Alt+[ / ]) | Fold/Unfold ناحیه جاری |
+| Ctrl+Alt+[ / ] | Fold/Unfold همه ناحیه‌ها |
 
 میان‌برهای Search فقط روی سند فعال کار می‌کنند؛ جست‌وجوی Cross-tab وجود ندارد.
 
