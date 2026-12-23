@@ -840,9 +840,14 @@
 /* Mobile layout: keep the editor and live preview in a vertical flow. */
 @media (max-width: 640px) {
   .split {
+    height: calc(100vh - var(--header-h) - var(--footer-h));
+    height: calc(100dvh - var(--header-h) - var(--footer-h));
+    min-height: 0;
+    flex: 0 0 auto;
     flex-direction: column;
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
   }
 
   .pane.left,
