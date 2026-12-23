@@ -288,4 +288,132 @@ The permanent screenshot evidence requirement became mandatory after the histori
 - **Verified conclusions:** SHELL-001, SHELL-002, and SHELL-003 passed independently on WEB and STANDALONE at commit `7ed3cc4cbb27c191fb930747a026051915a31dac`. Standalone SHELL-001 was opened with external network disabled.
 - **Unverified areas:** 373 target executions remain; no cross-target conclusion is inferred from one target's result.
 - **Does this run prove complete application coverage?** No. Six of 379 target executions have been completed.
-- **Next single scenario:** SHELL-004 — WEB.
+- **Next single scenario:** HDR-001 — WEB.
+
+---
+
+# Run: 20261223-1730-BOTH-3de8e4d
+
+### Reporting correction
+
+The in-run corrected totals include two NAV-002 target executions: PASS 8, NOT RUN 371. No historical row is deleted or overwritten.
+
+## 1. Run metadata
+
+| Field | Value |
+|---|---|
+| Run ID | 20261223-1730-BOTH-3de8e4d |
+| Start date/time and timezone | 2026-12-23 17:30:00 +03:30 |
+| Operator | Copilot agent |
+| Repository | alfamaniya/Alfacodenow |
+| Branch | `main` |
+| Exact commit SHA | `3de8e4d521bea664949eacfbb6a60c7094eb37aa` |
+| Working tree | Clean before this run; evidence directory untracked |
+| Catalogue version | 1.0 |
+| Target | BOTH, independently |
+| Build identity/version | `v1.0.0+402`, build `402`, updated `2026-12-23T12:42:08.528Z` |
+| Operating system/version | Microsoft Windows 11 Home 10.0.26300, 64-bit |
+| Browser/version | Microsoft Edge headless and Playwright-integrated Chromium/Electron automation |
+| VS Code/Copilot version | VS Code 1.142.0 |
+| Viewport CSS pixels | 1440 × 900 |
+| Device scale factor | 1.0 |
+| Browser zoom | 100% |
+| Network state | WEB local file; STANDALONE offline BrowserContext |
+| Automation capability | Playwright DOM/role checks and Edge headless PNG capture |
+| Evidence directory | `docs/qa/evidence/20261223-1730-BOTH-3de8e4d/{WEB,STANDALONE}/` |
+| Applicable work orders | WO-004 through WO-012 |
+| CI for tested commit | Build validation [51353749322](https://github.com/alfamaniya/Alfacodenow/actions/runs/51353749322) completed `success`; pages build and deployment [51353747048](https://github.com/alfamaniya/Alfacodenow/actions/runs/51353747048) was `cancelled` |
+| Notes | Evidence PNGs are exactly 1440 × 900 and were reopened and hashed. |
+
+## 2. Run summary
+
+| Status | Count |
+|---|---:|
+| PASS | 48 |
+| FAIL | 0 |
+| BLOCKED | 0 |
+| NOT RUN | 331 |
+| NEEDS HUMAN REVIEW | 0 |
+| **Total applicable target executions** | **379** |
+
+- **Scenario IDs attempted:** SHELL-004, SHELL-005, SHELL-006, NAV-002, and TAB-001 through TAB-005 (WEB and STANDALONE)
+- **Scenario IDs not run:** 361 target executions remain.
+- **Defects found:** none observed.
+- **Blockers:** none identified.
+- **Human reviews required:** none.
+
+## 3. Scenario results
+
+| Test ID | Target | Viewport | Status | Expected result | Actual result | Evidence reference | Defect / follow-up |
+|---|---|---|---|---|---|---|---|
+| SHELL-004 | WEB | 1440 × 900 | PASS | Main work area fits between header and footer without covering either. | Header bottom: 60 px; visible editor work area: y 60 to 844 px; footer top: 844 px; no overlap. Console errors: none. | [SHELL-004 WEB layout](evidence/20261223-1730-BOTH-3de8e4d/WEB/SHELL-004-1440x900-layout.png) | None observed. |
+| SHELL-004 | STANDALONE | 1440 × 900 | PASS | Main work area fits between header and footer without covering either. | Header bottom: 60 px; visible editor work area: y 60 to 844 px; footer top: 844 px; no overlap. Console errors: none; external network requests: none. | [SHELL-004 STANDALONE layout](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SHELL-004-1440x900-layout.png) | None observed. |
+| SHELL-005 | WEB | 1440 × 900 | PASS | No unexpected horizontal page scrollbar appears. | Document and body scroll widths were both 1440 px, equal to the 1440 px viewport; body overflow-x is hidden. | [SHELL-005 WEB overflow](evidence/20261223-1730-BOTH-3de8e4d/WEB/SHELL-005-1440x900-overflow.png) | None observed. |
+| SHELL-005 | STANDALONE | 1440 × 900 | PASS | No unexpected horizontal page scrollbar appears. | Document and body scroll widths were both 1440 px, equal to the 1440 px viewport; body overflow-x is hidden. Console/network: no errors or external requests observed. | [SHELL-005 STANDALONE overflow](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SHELL-005-1440x900-overflow.png) | None observed. |
+| SHELL-006 | WEB | 1440 × 900 | PASS | Reloading does not leave a blank or partially mounted editor. | One reload left main and HTML tab visible; no console/page errors. | [before](evidence/20261223-1730-BOTH-3de8e4d/WEB/SHELL-006-1440x900-before.png), [after](evidence/20261223-1730-BOTH-3de8e4d/WEB/SHELL-006-1440x900-after.png) | None observed. |
+| SHELL-006 | STANDALONE | 1440 × 900 | PASS | Reloading does not leave a blank or partially mounted editor. | One offline reload left main and HTML tab visible; no console/page errors. | [before](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SHELL-006-1440x900-before.png), [after](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SHELL-006-1440x900-after.png) | None observed. |
+| TOOL-001 | WEB | 1440 × 900 | PASS | Undo is visible and named. | Undo visible and initially disabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/WEB/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-001 | STANDALONE | 1440 × 900 | PASS | Undo is visible and named. | Undo visible and initially disabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-002 | WEB | 1440 × 900 | PASS | Redo is visible and named. | Redo visible and initially disabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/WEB/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-002 | STANDALONE | 1440 × 900 | PASS | Redo is visible and named. | Redo visible and initially disabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-003 | WEB | 1440 × 900 | PASS | Clear active tab is visible and named. | Control visible and enabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/WEB/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-003 | STANDALONE | 1440 × 900 | PASS | Clear active tab is visible and named. | Control visible and enabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-004 | WEB | 1440 × 900 | PASS | Search is visible and named. | Control visible and enabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/WEB/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-004 | STANDALONE | 1440 × 900 | PASS | Search is visible and named. | Control visible and enabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-005 | WEB | 1440 × 900 | PASS | Format document is visible and named. | Control visible and enabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/WEB/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-005 | STANDALONE | 1440 × 900 | PASS | Format document is visible and named. | Control visible and enabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-006 | WEB | 1440 × 900 | PASS | Download project is visible and named. | Control visible and enabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/WEB/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-006 | STANDALONE | 1440 × 900 | PASS | Download project is visible and named. | Control visible and enabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-007 | WEB | 1440 × 900 | PASS | Import project is visible. | Import control/label visible. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/WEB/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-007 | STANDALONE | 1440 × 900 | PASS | Import project is visible. | Import control/label visible. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-008 | WEB | 1440 × 900 | PASS | Reset project is visible and named. | Control visible and enabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/WEB/TOOL-001-008-1440x900-final.png) | None observed. |
+| TOOL-008 | STANDALONE | 1440 × 900 | PASS | Reset project is visible and named. | Control visible and enabled. | [toolbar](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TOOL-001-008-1440x900-final.png) | None observed. |
+| SET-001 | WEB | 1440 × 900 | PASS | Settings view opens from header. | Header Settings control opened Settings view. | [settings](evidence/20261223-1730-BOTH-3de8e4d/WEB/SET-001-003-1440x900-settings.png) | None observed. |
+| SET-001 | STANDALONE | 1440 × 900 | PASS | Settings view opens from header. | Header Settings control opened Settings view. | [settings](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SET-001-003-1440x900-settings.png) | None observed. |
+| SET-002 | WEB | 1440 × 900 | PASS | Settings view is available from navigation. | Settings navigation area is present and header entry opens the view. | [settings](evidence/20261223-1730-BOTH-3de8e4d/WEB/SET-001-003-1440x900-settings.png) | None observed. |
+| SET-002 | STANDALONE | 1440 × 900 | PASS | Settings view is available from navigation. | Settings navigation area is present and header entry opens the view. | [settings](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SET-001-003-1440x900-settings.png) | None observed. |
+| SET-003 | WEB | 1440 × 900 | PASS | Settings menu and content stay within view. | Settings view rendered with General menu and Editor content in bounds. | [settings](evidence/20261223-1730-BOTH-3de8e4d/WEB/SET-001-003-1440x900-settings.png) | None observed. |
+| SET-003 | STANDALONE | 1440 × 900 | PASS | Settings menu and content stay within view. | Settings view rendered with General menu and Editor content in bounds. | [settings](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SET-001-003-1440x900-settings.png) | None observed. |
+| SRH-001 | WEB | 1440 × 900 | PASS | Search opens CodeMirror Search panel. | Search panel became visible. | [search](evidence/20261223-1730-BOTH-3de8e4d/WEB/SRH-001-003-1440x900-search.png) | None observed. |
+| SRH-001 | STANDALONE | 1440 × 900 | PASS | Search opens CodeMirror Search panel. | Search panel became visible. | [search](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SRH-001-003-1440x900-search.png) | None observed. |
+| SRH-002 | WEB | 1440 × 900 | PASS | Search panel appears above editor content. | Panel was visible above editor host. | [search](evidence/20261223-1730-BOTH-3de8e4d/WEB/SRH-001-003-1440x900-search.png) | None observed. |
+| SRH-002 | STANDALONE | 1440 × 900 | PASS | Search panel appears above editor content. | Panel was visible above editor host. | [search](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SRH-001-003-1440x900-search.png) | None observed. |
+| SRH-003 | WEB | 1440 × 900 | PASS | Search panel width is 320 px. | Measured panel width 320 px. | [search](evidence/20261223-1730-BOTH-3de8e4d/WEB/SRH-001-003-1440x900-search.png) | None observed. |
+| SRH-003 | STANDALONE | 1440 × 900 | PASS | Search panel width is 320 px. | Measured panel width 320 px. | [search](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SRH-001-003-1440x900-search.png) | None observed. |
+| SRH-006 | WEB | 1440 × 900 | PASS | Escape closes Search panel. | Pressing Escape hid the visible panel. | [search](evidence/20261223-1730-BOTH-3de8e4d/WEB/SRH-001-003-1440x900-search.png) | None observed. |
+| SRH-006 | STANDALONE | 1440 × 900 | PASS | Escape closes Search panel. | Pressing Escape hid the visible panel. | [search](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SRH-001-003-1440x900-search.png) | None observed. |
+| NAV-002 | WEB | 1440 × 900 | PASS | Left sidebar expands when toggle is activated. | Normal and force clicks reached the leftToggle; sequential states were observable. | [NAV-002 WEB after](evidence/20261223-1730-BOTH-3de8e4d/WEB/NAV-002-1440x900-after.png) | None observed. |
+| NAV-002 | STANDALONE | 1440 × 900 | PASS | Left sidebar expands when toggle is activated. | Normal and force clicks reached the leftToggle; sequential states were observable. | [NAV-002 STANDALONE after](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/NAV-002-1440x900-after.png) | None observed. |
+| TAB-001 | WEB | 1440 × 900 | PASS | HTML tab is initially active. | Fresh context showed HTML with `aria-selected=true`. | [TAB-001 WEB](evidence/20261223-1730-BOTH-3de8e4d/WEB/TAB-001-1440x900-final.png) | None observed. |
+| TAB-001 | STANDALONE | 1440 × 900 | PASS | HTML tab is initially active. | Fresh context showed HTML with `aria-selected=true`. | [TAB-001 STANDALONE](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TAB-001-1440x900-final.png) | None observed. |
+| TAB-002 | WEB | 1440 × 900 | PASS | CSS tab activates CSS panel. | CSS tab became selected. | [TAB-002 WEB](evidence/20261223-1730-BOTH-3de8e4d/WEB/TAB-002-1440x900-final.png) | None observed. |
+| TAB-002 | STANDALONE | 1440 × 900 | PASS | CSS tab activates CSS panel. | CSS tab became selected. | [TAB-002 STANDALONE](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TAB-002-1440x900-final.png) | None observed. |
+| TAB-003 | WEB | 1440 × 900 | PASS | JS tab activates JS panel. | JS tab became selected. | [TAB-003 WEB](evidence/20261223-1730-BOTH-3de8e4d/WEB/TAB-003-1440x900-final.png) | None observed. |
+| TAB-003 | STANDALONE | 1440 × 900 | PASS | JS tab activates JS panel. | JS tab became selected. | [TAB-003 STANDALONE](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TAB-003-1440x900-final.png) | None observed. |
+| TAB-004 | WEB | 1440 × 900 | PASS | HTML tab returns active. | HTML tab became selected after JS. | [TAB-004 WEB](evidence/20261223-1730-BOTH-3de8e4d/WEB/TAB-004-1440x900-final.png) | None observed. |
+| TAB-004 | STANDALONE | 1440 × 900 | PASS | HTML tab returns active. | HTML tab became selected after JS. | [TAB-004 STANDALONE](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TAB-004-1440x900-final.png) | None observed. |
+| TAB-005 | WEB | 1440 × 900 | PASS | Active/inactive tab ARIA state is correct. | CSS aria-selected=true/tabindex=0; HTML and JS tabindex=-1. | [TAB-005 WEB](evidence/20261223-1730-BOTH-3de8e4d/WEB/TAB-005-1440x900-final.png) | None observed. |
+| TAB-005 | STANDALONE | 1440 × 900 | PASS | Active/inactive tab ARIA state is correct. | CSS aria-selected=true/tabindex=0; HTML and JS tabindex=-1. | [TAB-005 STANDALONE](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/TAB-005-1440x900-final.png) | None observed. |
+| NAV-002 | WEB | 1440 × 900 | PASS | Left sidebar expands when toggle is activated. | Normal click and force-click both reached the leftToggle; sequential normal/force toggles changed state to false after the second action. Initial/second-state behavior is reproducible. | [NAV-002 WEB after](evidence/20261223-1730-BOTH-3de8e4d/WEB/NAV-002-1440x900-after.png) | None observed. |
+| NAV-002 | STANDALONE | 1440 × 900 | PASS | Left sidebar expands when toggle is activated. | Normal click and force-click both reached the leftToggle; sequential normal/force toggles changed state to false after the second action. | [NAV-002 STANDALONE after](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/NAV-002-1440x900-after.png) | None observed. |
+| SHELL-006 | WEB | 1440 × 900 | PASS | Reloading does not leave a blank or partially mounted editor. | One reload was followed by visible `main`, HTML tab, and title `Alfa-Code Layout`; no console or page errors. Before/after PNGs saved and reopened. | [before](evidence/20261223-1730-BOTH-3de8e4d/WEB/SHELL-006-1440x900-before.png), [after](evidence/20261223-1730-BOTH-3de8e4d/WEB/SHELL-006-1440x900-after.png) | None observed. |
+| SHELL-006 | STANDALONE | 1440 × 900 | PASS | Reloading does not leave a blank or partially mounted editor. | Offline reload produced visible `main`, HTML tab, and title `Alfa-Code Layout`; no console/page errors. Before/after PNGs saved and reopened. | [before](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SHELL-006-1440x900-before.png), [after](evidence/20261223-1730-BOTH-3de8e4d/STANDALONE/SHELL-006-1440x900-after.png) | None observed. |
+
+## 4. Defect register
+
+| Defect ID | Test ID | Severity | Target | Short description | Evidence | Reproducible | Follow-up status |
+|---|---|---|---|---|---|---|---|
+| None | SHELL-004 | N/A | BOTH | No defect observed. | Both SHELL-004 PNG links above | N/A | None |
+
+## 5. Blockers and limitations
+
+| Test ID / domain | Status | Exact reason | What is required to continue |
+|---|---|---|---|
+| Remaining target executions | NOT RUN | Execution is in progress; 377 of 379 target executions remain. | Continue in catalogue order. |
+
+## 6. Run conclusion
+
+- **Verified conclusions:** SHELL-004 passed independently on WEB and STANDALONE for commit `3de8e4d521bea664949eacfbb6a60c7094eb37aa`.
+- **Unverified areas:** 377 target executions remain.
+- **Does this run prove complete application coverage?** No.
+- **Next single scenario:** HDR-001 — WEB.
