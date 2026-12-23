@@ -62,6 +62,14 @@ Search operates on the active editor document. Cross-tab search is not implement
 
 Snippet placeholders are activated only after a snippet completion is accepted. Tab navigation is temporary and does not replace ordinary indentation behavior when no snippet is active.
 
+## Emmet expansion
+
+| Shortcut | Action |
+|---|---|
+| `Mod+Alt+E` | Expand the abbreviation at the cursor in an allowed HTML or CSS context |
+
+Emmet expansion is explicit and is available in the HTML and CSS editors only. It does not replace ordinary `Tab` or `Shift+Tab`, so existing snippet-placeholder navigation remains intact. It is not enabled in the JavaScript editor.
+
 ## Code folding
 
 | Shortcut | Action |
