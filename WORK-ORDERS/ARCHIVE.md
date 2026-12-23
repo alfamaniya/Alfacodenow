@@ -10,3 +10,5 @@ Completed and verified work orders are listed here. Their individual records rem
 
 | WO-007 | Add offline style and quality lint warnings for HTML/CSS/JS | [2026/12/WO-007.md](2026/12/WO-007.md) | [Completion commit](https://github.com/alfamaniya/Alfacodenow/commit/c31f587ae50fbd6af384e1c5b1a86c4aa197d9a4) |
 | WO-014 | Fix cross-platform esbuild invocation in the build script | [2026/12/WO-014.md](2026/12/WO-014.md) | [Completion commit](https://github.com/alfamaniya/Alfacodenow/commit/76c1cc779706a2a7b7da3a7c3851c3eb293ceb74) |
+
+| WO-016 | Consolidate Copilot/VS Code work into one report and remove auxiliary files | [2026/12/WO-016.md](2026/12/WO-016.md) | [Completion/validation commit](https://github.com/alfamaniya/Alfacodenow/commit/b2c5827b674dfc25277f96397ed08cbbd4cc9ef4) |
