@@ -6,7 +6,7 @@
 | WO-005 | Document active CodeMirror keyboard shortcuts | Verification | [2026/12/WO-005.md](2026/12/WO-005.md) |
 | WO-008 | Add explicit offline Format Document for HTML/CSS/JS | Verification | [2026/12/WO-008.md](2026/12/WO-008.md) |
 | WO-009 | Add offline language-specific Completion Sources and Snippets | Verification | [2026/12/WO-009.md](2026/12/WO-009.md) |
-| WO-010 | Add global editor settings and correct Light/Dark themes | Verification | [2026/12/WO-010.md](2026/12/WO-010.md) |
+| WO-010 | Global editor settings, Light/Dark themes, and syntax contrast | Verification | [2026/12/WO-010.md](2026/12/WO-010.md) |
 | WO-011 | Add offline Emmet abbreviation expansion for HTML and CSS | Verification | [2026/12/WO-011.md](2026/12/WO-011.md) |
 | WO-012 | Create granular Copilot visual QA skill and coded test system | Verification | [2026/12/WO-012.md](2026/12/WO-012.md) |
 | WO-013 | Create incremental visual QA execution skill | Verification | [2026/12/WO-013.md](2026/12/WO-013.md) |
