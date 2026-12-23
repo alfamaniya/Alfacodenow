@@ -1,0 +1,69 @@
+name: Playwright E2E
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/playwright.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "playwright.config.mjs"
+      - "scripts/build.mjs"
+      - "scripts/serve-test.mjs"
+      - "src/**"
+      - "tests/e2e/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/playwright.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "playwright.config.mjs"
+      - "scripts/build.mjs"
+      - "scripts/serve-test.mjs"
+      - "src/**"
+      - "tests/e2e/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci
+      - name: Build modular Web and offline Standalone targets
+        run: node scripts/build.mjs --once
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-1.66.1-chromium
+      - name: Install Chromium and operating-system dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Run Web and Standalone E2E tests
+        run: npm run test:e2e
+      - name: Upload Playwright report, screenshots, and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-${{ github.run_number }}
+          path: |
+            playwright-report/
+            test-results/playwright/
+          if-no-files-found: warn
+          retention-days: 14
