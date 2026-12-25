@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/playwright.yml"
+      - ".nvmrc"
       - "package.json"
       - "package-lock.json"
       - "playwright.config.mjs"
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/playwright.yml"
+      - ".nvmrc"
       - "package.json"
       - "package-lock.json"
       - "playwright.config.mjs"
