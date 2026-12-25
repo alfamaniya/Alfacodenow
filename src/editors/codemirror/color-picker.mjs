@@ -20,10 +20,10 @@ const namedColors = new Set((
   "saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray " +
   "slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white " +
   "whitesmoke yellow yellowgreen"
-).split(/\\s+/));
+).split(/\s+/));
 
-const colorFunction = /^(?:rgba?|hsla?)\\(/i;
-const hexColor = /^#(?:[\\da-f]{3,4}|[\\da-f]{6}|[\\da-f]{8})$/i;
+const colorFunction = /^(?:rgba?|hsla?)\(/i;
+const hexColor = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 const inlineStylePrefix = ".alfa-color-picker{";
 
 function isColorNode(name, value) {
@@ -123,7 +123,7 @@ function alphaFromColor(value) {
 }
 
 export function formatCssColorReplacement(original, selectedHex) {
-  const normalized = /^#[\\da-f]{6}$/i.test(selectedHex) ? selectedHex.toLowerCase() : null;
+  const normalized = /^#[\da-f]{6}$/i.test(selectedHex) ? selectedHex.toLowerCase() : null;
   if (!normalized) throw new TypeError("The selected color must be a six-digit hexadecimal value.");
   const value = hexToRgb(normalized);
   const alpha = alphaFromColor(original);
@@ -151,7 +151,7 @@ function colorToPickerHex(value) {
     return "#" + [rgb.red, rgb.green, rgb.blue]
       .map(channel => channel.toString(16).padStart(2, "0")).join("");
   }
-  const match = normalized.match(/^rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
+  const match = normalized.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
   if (!match) return null;
   return "#" + match.slice(1, 4)
     .map(channel => Number(channel).toString(16).padStart(2, "0")).join("");
