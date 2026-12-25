@@ -273,6 +273,19 @@ assert.ok(
   htmlIntegrated.languageDataAt("autocomplete", htmlIntegrated.doc.length).includes(htmlSnippetSource),
   "Custom HTML snippets compose with the built-in HTML completion data."
 );
+const htmlTextIntegrated = EditorState.create({
+  doc: "html5",
+  extensions: [html(), htmlCompletionExtension]
+});
+const htmlTextContext = new CompletionContext(htmlTextIntegrated, htmlTextIntegrated.doc.length, true);
+const htmlTextResults = htmlTextIntegrated
+  .languageDataAt("autocomplete", htmlTextIntegrated.doc.length)
+  .map(source => source(htmlTextContext))
+  .filter(Boolean);
+assert.ok(
+  htmlTextResults.some(result => result.options.some(option => option.label === "html5")),
+  "The integrated HTML language data must return the html5 snippet in document text."
+);
 
 const cssCompletion = makeCompletionContext("css", "flex-center", css());
 const cssResult = cssSnippetSource(cssCompletion.context);
