@@ -52721,12 +52721,12 @@ $1 $2
     {
       label: "html5",
       detail: "HTML5 document with responsive metadata and local assets",
-      template: '<!doctype html>\\n<html lang="${1:en}">\\n<head>\\n\\t<meta charset="${2:UTF-8}">\\n\\t<meta name="viewport" content="width=device-width, initial-scale=1.0">\\n\\t<title>${3:Document}</title>\\n\\t<link rel="stylesheet" href="${4:styles.css}">\\n</head>\\n<body>\\n\\t${0}\\n\\t<script src="${5:script.js}" defer><\/script>\\n</body>\\n</html>'
+      template: '<!doctype html>\n<html lang="${1:en}">\n<head>\n	<meta charset="${2:UTF-8}">\n	<meta name="viewport" content="width=device-width, initial-scale=1.0">\n	<title>${3:Document}</title>\n	<link rel="stylesheet" href="${4:styles.css}">\n</head>\n<body>\n	${0}\n	<script src="${5:script.js}" defer><\/script>\n</body>\n</html>'
     },
     {
       label: "form",
       detail: "Accessible label, input, and submit button",
-      template: '<form action="${1:#}" method="${2:post}">\\n\\t<label for="${3:field}">${4:Label}</label>\\n\\t<input id="${3}" name="${3}" type="${5:text}">\\n\\t<button type="submit">${6:Submit}</button>\\n</form>${0}'
+      template: '<form action="${1:#}" method="${2:post}">\n	<label for="${3:field}">${4:Label}</label>\n	<input id="${3}" name="${3}" type="${5:text}">\n	<button type="submit">${6:Submit}</button>\n</form>${0}'
     },
     {
       label: "button",
