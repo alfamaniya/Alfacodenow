@@ -59067,6 +59067,139 @@ ${"-".repeat(err.pos)}^`;
     ];
   }
 
+  // src/editors/codemirror/color-picker.mjs
+  var namedColors = new Set("aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen".split(/\s+/));
+  var colorFunction = /^(?:rgba?|hsla?)\(/i;
+  var hexColor = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
+  function isColorNode(name2, value) {
+    const text2 = value.trim();
+    if (name2 === "ColorLiteral" || name2 === "Keyword" || name2 === "ValueName") {
+      return hexColor.test(text2) || namedColors.has(text2.toLowerCase());
+    }
+    return name2 === "CallExpression" && colorFunction.test(text2);
+  }
+  function collectCssColorRanges(state) {
+    const ranges = [];
+    syntaxTree(state).iterate({
+      enter(node) {
+        const value = state.sliceDoc(node.from, node.to);
+        if (isColorNode(node.name, value)) ranges.push({ from: node.from, to: node.to, value });
+      }
+    });
+    return ranges;
+  }
+  function hexToRgb(hex) {
+    const value = hex.slice(1);
+    const expanded = value.length <= 4 ? value.split("").map((part) => part + part).join("") : value;
+    return {
+      red: parseInt(expanded.slice(0, 2), 16),
+      green: parseInt(expanded.slice(2, 4), 16),
+      blue: parseInt(expanded.slice(4, 6), 16)
+    };
+  }
+  function alphaFromColor(value) {
+    const text2 = value.trim();
+    if (/^transparent$/i.test(text2)) return "0";
+    if (hexColor.test(text2) && (text2.length === 5 || text2.length === 9)) {
+      const alpha = text2.length === 5 ? text2[4] + text2[4] : text2.slice(7, 9);
+      return alpha.toLowerCase() === "ff" ? null : String(parseInt(alpha, 16) / 255);
+    }
+    const open = text2.indexOf("(");
+    if (open < 0 || !text2.endsWith(")")) return null;
+    const body = text2.slice(open + 1, -1);
+    if (body.includes("/")) return body.slice(body.lastIndexOf("/") + 1).trim();
+    const parts = body.split(",");
+    return parts.length === 4 ? parts[3].trim() : null;
+  }
+  function formatCssColorReplacement(original, selectedHex) {
+    const normalized = /^#[\da-f]{6}$/i.test(selectedHex) ? selectedHex.toLowerCase() : null;
+    if (!normalized) throw new TypeError("The selected color must be a six-digit hexadecimal value.");
+    const value = hexToRgb(normalized);
+    const alpha = alphaFromColor(original);
+    if (alpha !== null) {
+      return "rgba(" + value.red + ", " + value.green + ", " + value.blue + ", " + alpha + ")";
+    }
+    return normalized;
+  }
+  function colorToPickerHex(value) {
+    if (hexColor.test(value)) {
+      const rgb = hexToRgb(value);
+      return "#" + [rgb.red, rgb.green, rgb.blue].map((channel) => channel.toString(16).padStart(2, "0")).join("");
+    }
+    if (typeof document === "undefined") return null;
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.fillStyle = "#000000";
+    context.fillStyle = value;
+    const normalized = context.fillStyle;
+    if (hexColor.test(normalized)) {
+      const rgb = hexToRgb(normalized);
+      return "#" + [rgb.red, rgb.green, rgb.blue].map((channel) => channel.toString(16).padStart(2, "0")).join("");
+    }
+    const match = normalized.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+    if (!match) return null;
+    return "#" + match.slice(1, 4).map((channel) => Number(channel).toString(16).padStart(2, "0")).join("");
+  }
+  var CssColorSwatch = class _CssColorSwatch extends WidgetType {
+    constructor(from, to5, color2) {
+      super();
+      this.from = from;
+      this.to = to5;
+      this.color = color2;
+    }
+    eq(other) {
+      return other instanceof _CssColorSwatch && other.from === this.from && other.to === this.to && other.color === this.color;
+    }
+    toDOM(view) {
+      const pickerValue = colorToPickerHex(this.color);
+      const input = document.createElement("input");
+      input.type = "color";
+      input.className = "cm-css-color-swatch";
+      input.value = pickerValue || "#000000";
+      input.setAttribute("aria-label", "Change CSS color " + this.color);
+      input.title = "Change CSS color";
+      input.addEventListener("change", () => {
+        if (!pickerValue) return;
+        const replacement = formatCssColorReplacement(this.color, input.value);
+        if (replacement === this.color) return;
+        view.dispatch({
+          changes: { from: this.from, to: this.to, insert: replacement },
+          userEvent: "input.color"
+        });
+      });
+      return input;
+    }
+    ignoreEvent() {
+      return true;
+    }
+  };
+  function buildDecorations(view) {
+    const decorations2 = [];
+    for (const range of collectCssColorRanges(view.state)) {
+      if (!colorToPickerHex(range.value)) continue;
+      decorations2.push(Decoration.widget({
+        widget: new CssColorSwatch(range.from, range.to, range.value),
+        side: -1
+      }).range(range.from));
+    }
+    return Decoration.set(decorations2, true);
+  }
+  function createCssColorPicker() {
+    return ViewPlugin.fromClass(class {
+      constructor(view) {
+        this.decorations = buildDecorations(view);
+      }
+      update(update) {
+        if (update.docChanged || update.viewportChanged) {
+          this.decorations = buildDecorations(update.view);
+        }
+      }
+    }, {
+      decorations: (plugin) => plugin.decorations
+    });
+  }
+
   // src/editors/codemirror/editor-settings.mjs
   var DEFAULT_EDITOR_SETTINGS = Object.freeze({
     lineWrapping: false,
@@ -59117,7 +59250,7 @@ ${"-".repeat(err.pos)}^`;
   // src/editors/codemirror/index.js
   var languages = {
     html: [html(), htmlCompletionExtension, ...createEmmetExtensions("html")],
-    css: [css(), cssCompletionExtension, ...createEmmetExtensions("css")],
+    css: [css(), cssCompletionExtension, ...createEmmetExtensions("css"), createCssColorPicker()],
     js: [javascript(), javascriptCompletionExtension]
   };
   var lightTheme = [EditorView.theme({
