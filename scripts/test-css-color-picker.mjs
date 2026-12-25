@@ -48,10 +48,10 @@ assert.throws(() => formatCssColorReplacement("#f00", "red"), TypeError);
 
 const original = ".card { color: #f00; }";
 const historyView = {
-  state: EditorState.create({ doc: original, extensions: [css(), history()] }),
-  dispatch(spec) {
-    this.state = this.state.update(spec).state;
-  }
+  state: EditorState.create({ doc: original, extensions: [css(), history()] })
+};
+historyView.dispatch = spec => {
+  historyView.state = historyView.state.update(spec).state;
 };
 const colorRange = collectCssColorRanges(historyView.state)[0];
 historyView.dispatch({
