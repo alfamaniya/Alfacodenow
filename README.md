@@ -10,7 +10,7 @@
 
 ## Build
 
-Requires Node.js and npm. Install the pinned project dependencies with `npm ci` before building or running automated tests.
+Requires Node.js 26 LTS and npm. The supported major is declared in [`.nvmrc`](.nvmrc) and enforced by `package.json`; use `nvm use` (or install Node.js 26 manually), then install the pinned project dependencies with `npm ci` before building or running automated tests.
 
 Run the build in automatic watch mode:
 
