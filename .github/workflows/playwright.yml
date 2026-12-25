@@ -11,6 +11,7 @@ on:
       - "playwright.config.mjs"
       - "scripts/build.mjs"
       - "scripts/serve-test.mjs"
+      - "scripts/test-actions.mjs"
       - "src/**"
       - "tests/e2e/**"
   pull_request:
@@ -23,6 +24,7 @@ on:
       - "playwright.config.mjs"
       - "scripts/build.mjs"
       - "scripts/serve-test.mjs"
+      - "scripts/test-actions.mjs"
       - "src/**"
       - "tests/e2e/**"
   workflow_dispatch:
