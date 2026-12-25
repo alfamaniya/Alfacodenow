@@ -1,4 +1,6 @@
 import { htmlLanguage } from "@codemirror/lang-html";
+import { cssLanguage } from "@codemirror/lang-css";
+import { javascriptLanguage } from "@codemirror/lang-javascript";
 import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import { createSnippetSource } from "./snippets.mjs";
 
@@ -47,7 +49,11 @@ const snippetSource = createSnippetSource(htmlSnippets);
 
 export const htmlSnippetSource = (context) => {
   const { state, pos } = context;
-  if (!htmlLanguage.isActiveAt(state, pos)) return null;
+  if (
+    !htmlLanguage.isActiveAt(state, pos) ||
+    cssLanguage.isActiveAt(state, pos) ||
+    javascriptLanguage.isActiveAt(state, pos)
+  ) return null;
 
   // Completion can be requested immediately after an editor transaction.
   // Ensure the HTML parser has caught up before applying context exclusions.
