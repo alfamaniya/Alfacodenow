@@ -318,6 +318,28 @@ assert.ok(
   cssIntegrated.languageDataAt("autocomplete", cssIntegrated.doc.length).includes(cssSnippetSource),
   "Custom CSS snippets compose with the language completion data."
 );
+const cssTextIntegrated = EditorState.create({
+  doc: "flex-center",
+  extensions: [css(), cssCompletionExtension]
+});
+const cssTextContext = new CompletionContext(cssTextIntegrated, cssTextIntegrated.doc.length, true);
+const cssTextResults = cssTextIntegrated
+  .languageDataAt("autocomplete", cssTextIntegrated.doc.length)
+  .map(source => source(cssTextContext))
+  .filter(Boolean);
+assert.ok(
+  cssTextResults.some(result => result.options.some(option => option.label === "flex-center")),
+  "The integrated CSS language data must return the flex-center snippet in a declaration context."
+);
+for (const item of [
+  { source: "/* flex-center */", label: "comments" },
+  { source: '.card { content: "flex-center"; }', label: "strings" }
+]) {
+  const state = EditorState.create({ doc: item.source, extensions: [css(), cssCompletionExtension] });
+  const position = item.source.indexOf("flex-center") + "flex-center".length;
+  const result = cssSnippetSource(new CompletionContext(state, position, true));
+  assert.equal(result, null, "CSS snippets must not appear inside " + item.label + ".");
+}
 
 const jsSnippetCompletion = makeCompletionContext("js", "event-listener", javascript());
 const jsSnippetResult = javascriptCompletionSource(jsSnippetCompletion.context);
