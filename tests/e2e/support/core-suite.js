@@ -241,6 +241,43 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await page.locator("#editorRedoButton").click();
       await expect(sourceBuffer(page, "css")).toHaveValue(changed);
     });
+    test("CLR-HTML-001/CLR-HTML-002: HTML inline styles and style blocks support color picking and Undo/Redo", async ({ page }) => {
+      const original = [
+        '<div style="color: #ff0000; background-color: rgba(1, 2, 3, 0.5)" title="#fff">#abc red</div>',
+        '<style>.pw-html-color { border-color: hsl(240, 100%, 50%); outline-color: rebeccapurple; /* color: red; */ }</style>',
+        '<script>const ignoredColor = "#fff";</script>',
+        '<!-- <div style="color: blue"> -->'
+      ].join("\\n");
+      await setCode(page, "html", original);
+      const swatches = page.locator("#panel-html .cm-html-color-swatch");
+      await expect(swatches).toHaveCount(4);
+      await expect(swatches.first()).toHaveAttribute("type", "color");
+      await expect(swatches.first()).toHaveAttribute("aria-label", /Change CSS color/);
+      await swatches.first().click();
+      await swatches.first().evaluate(input => {
+        input.value = "#123456";
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      const inlineChanged = original.replace("#ff0000", "#123456");
+      await expect(sourceBuffer(page, "html")).toHaveValue(inlineChanged);
+      await page.locator("#editorUndoButton").click();
+      await expect(sourceBuffer(page, "html")).toHaveValue(original);
+      await page.locator("#editorRedoButton").click();
+      await expect(sourceBuffer(page, "html")).toHaveValue(inlineChanged);
+
+      const styleBlockSwatch = swatches.nth(2);
+      await styleBlockSwatch.click();
+      await styleBlockSwatch.evaluate(input => {
+        input.value = "#abcdef";
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      const styleChanged = inlineChanged.replace("hsl(240, 100%, 50%)", "#abcdef");
+      await expect(sourceBuffer(page, "html")).toHaveValue(styleChanged);
+      await page.locator("#editorUndoButton").click();
+      await expect(sourceBuffer(page, "html")).toHaveValue(inlineChanged);
+      await page.locator("#editorRedoButton").click();
+      await expect(sourceBuffer(page, "html")).toHaveValue(styleChanged);
+    });
     test("EMM-001/EMM-002: explicit Emmet expansion works in HTML and CSS only", async ({ page }) => {
       await setCode(page, "html", "ul>li.item$*2");
       await codeEditor(page, "html").press("Control+Alt+e");
