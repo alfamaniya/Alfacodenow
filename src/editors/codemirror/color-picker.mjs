@@ -71,29 +71,32 @@ function collectEmbeddedCssRanges(source, offset, wrapDeclarations = false) {
 
 export function collectHtmlColorRanges(state) {
   const ranges = [];
-  syntaxTree(state).iterate({
-    enter(node) {
-      if (node.name === "Attribute") {
-        const name = node.getChild("AttributeName");
-        if (!name || state.sliceDoc(name.from, name.to).toLowerCase() !== "style") return;
-        const value = node.getChild("AttributeValue") || node.getChild("UnquotedAttributeValue");
-        if (!value) return;
-        const quoted = value.name === "AttributeValue";
-        const from = value.from + (quoted ? 1 : 0);
-        const to = value.to - (quoted ? 1 : 0);
-        if (to <= from) return;
-        ranges.push(...collectEmbeddedCssRanges(state.sliceDoc(from, to), from, true));
-        return;
-      }
 
-      if (node.name === "StyleText" && node.to > node.from) {
-        ranges.push(...collectEmbeddedCssRanges(
-          state.sliceDoc(node.from, node.to),
-          node.from
-        ));
+  function visit(node) {
+    if (node.name === "Attribute") {
+      const name = node.getChild("AttributeName");
+      if (name && state.sliceDoc(name.from, name.to).toLowerCase() === "style") {
+        const value = node.getChild("AttributeValue") || node.getChild("UnquotedAttributeValue");
+        if (value) {
+          const quoted = value.name === "AttributeValue";
+          const from = value.from + (quoted ? 1 : 0);
+          const to = value.to - (quoted ? 1 : 0);
+          if (to > from) {
+            ranges.push(...collectEmbeddedCssRanges(state.sliceDoc(from, to), from, true));
+          }
+        }
       }
+    } else if (node.name === "StyleText" && node.to > node.from) {
+      ranges.push(...collectEmbeddedCssRanges(
+        state.sliceDoc(node.from, node.to),
+        node.from
+      ));
     }
-  });
+
+    for (let child = node.firstChild; child; child = child.nextSibling) visit(child);
+  }
+
+  visit(syntaxTree(state).topNode);
   return ranges.sort((left, right) => left.from - right.from);
 }
 
