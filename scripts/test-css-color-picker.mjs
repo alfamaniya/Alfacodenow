@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { EditorState } from "@codemirror/state";
+import { syntaxTree } from "@codemirror/language";
 import { history, redo, undo, undoDepth } from "@codemirror/commands";
 import { css } from "@codemirror/lang-css";
 import { html } from "@codemirror/lang-html";
@@ -85,6 +86,9 @@ const htmlSource = [
   '<script>const color = "#fff";</script>'
 ].join("\n");
 const htmlState = EditorState.create({ doc: htmlSource, extensions: [html()] });
+const htmlNodeNames = [];
+syntaxTree(htmlState).iterate({ enter(node) { htmlNodeNames.push(node.name); } });
+process.stdout.write("HTML syntax nodes: " + htmlNodeNames.join(", ") + "\\n");
 const htmlRanges = collectHtmlColorRanges(htmlState);
 assert.deepEqual(
   htmlRanges.map(range => range.value),
