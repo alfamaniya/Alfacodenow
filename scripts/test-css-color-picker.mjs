@@ -77,4 +77,46 @@ assert.equal(redo(historyView), true);
 assert.equal(historyView.state.doc.toString(), ".card { color: #123456; }",
   "Redo must restore the selected CSS color.");
 
-process.stdout.write("CSS color picker parser, replacement, alpha preservation, and history tests passed.\n");
+
+const htmlSource = [
+  '<!-- <div style="color: blue"> -->',
+  '<div style="color: #f00; background: rgba(1, 2, 3, 0.5)" title="#fff">#abc red</div>',
+  '<style>.card { border-color: hsl(240, 100%, 50%); outline-color: rebeccapurple; /* color: red; */ }</style>',
+  '<script>const color = "#fff";</script>'
+].join("\n");
+const htmlState = EditorState.create({ doc: htmlSource, extensions: [html()] });
+const htmlRanges = collectHtmlColorRanges(htmlState);
+assert.deepEqual(
+  htmlRanges.map(range => range.value),
+  ["#f00", "rgba(1, 2, 3, 0.5)", "hsl(240, 100%, 50%)", "rebeccapurple"],
+  "Only CSS colors in style attributes and style blocks should receive HTML swatches."
+);
+for (const range of htmlRanges) {
+  assert.equal(htmlSource.slice(range.from, range.to), range.value,
+    "Each embedded HTML color range must select exactly the original CSS token.");
+}
+
+const htmlOriginal = '<div style="color: #f00"></div>';
+const htmlHistoryView = {
+  state: EditorState.create({ doc: htmlOriginal, extensions: [html(), history()] })
+};
+htmlHistoryView.dispatch = spec => {
+  htmlHistoryView.state = htmlHistoryView.state.update(spec).state;
+};
+const htmlColorRange = collectHtmlColorRanges(htmlHistoryView.state)[0];
+htmlHistoryView.dispatch({
+  changes: { from: htmlColorRange.from, to: htmlColorRange.to, insert: "#123456" },
+  userEvent: "input.color"
+});
+assert.equal(htmlHistoryView.state.doc.toString(), '<div style="color: #123456"></div>');
+assert.equal(undoDepth(htmlHistoryView.state), 1,
+  "An HTML embedded color change must be one CodeMirror history transaction.");
+assert.equal(undo(htmlHistoryView), true);
+assert.equal(htmlHistoryView.state.doc.toString(), htmlOriginal,
+  "Undo must restore the exact original HTML color and document.");
+assert.equal(redo(htmlHistoryView), true);
+assert.equal(htmlHistoryView.state.doc.toString(), '<div style="color: #123456"></div>',
+  "Redo must restore the selected HTML color.");
+
+process.stdout.write("CSS and HTML color picker parser, replacement, alpha preservation, and history tests passed.\\n");
+
