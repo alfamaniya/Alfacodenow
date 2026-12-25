@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { EditorState } from "@codemirror/state";
 import { history, redo, undo, undoDepth } from "@codemirror/commands";
 import { css } from "@codemirror/lang-css";
+import { html } from "@codemirror/lang-html";
 import {
   collectCssColorRanges,
+  collectHtmlColorRanges,
   formatCssColorReplacement
 } from "../src/editors/codemirror/color-picker.mjs";
 
