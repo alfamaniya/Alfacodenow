@@ -247,7 +247,7 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
         '<style>.pw-html-color { border-color: hsl(240, 100%, 50%); outline-color: rebeccapurple; /* color: red; */ }</style>',
         '<script>const ignoredColor = "#fff";</script>',
         '<!-- <div style="color: blue"> -->'
-      ].join("\\n");
+      ].join("\n");
       await setCode(page, "html", original);
       const swatches = page.locator("#panel-html .cm-html-color-swatch");
       await expect(swatches).toHaveCount(4);
