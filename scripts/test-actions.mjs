@@ -1266,6 +1266,7 @@ assert.ok(playwrightWorkflow.includes("actions/cache@v6.1.0"));
 assert.ok(playwrightWorkflow.includes("actions/upload-artifact@v7.0.2"));
 assert.ok(playwrightWorkflow.includes("node-26-playwright-1.66.1-chromium"));
 assert.ok(playwrightWorkflow.includes('      - ".nvmrc"'), "Changing the shared Node.js pin must trigger Playwright CI.");
+assert.ok(playwrightWorkflow.includes('      - "scripts/test-actions.mjs"'), "Changing CI contract tests must trigger Playwright CI.");
 assert.ok(playwrightWorkflow.includes("npx playwright install --with-deps chromium"));
 assert.ok(playwrightWorkflow.includes("npm run test:e2e"));
 assert.ok(emailWorkflow.includes("dawidd6/action-send-mail@27bf7a883db6de205849f760badd38a1a3ce0dd0"));
