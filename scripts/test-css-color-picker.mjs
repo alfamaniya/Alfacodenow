@@ -118,5 +118,5 @@ assert.equal(redo(htmlHistoryView), true);
 assert.equal(htmlHistoryView.state.doc.toString(), '<div style="color: #123456"></div>',
   "Redo must restore the selected HTML color.");
 
-process.stdout.write("CSS and HTML color picker parser, replacement, alpha preservation, and history tests passed.\\n");
+process.stdout.write("CSS and HTML color picker parser, replacement, alpha preservation, and history tests passed.\n");
 
