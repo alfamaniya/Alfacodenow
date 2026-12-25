@@ -219,7 +219,7 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await expect(popup).toBeVisible();
       await expect(popup).toContainText("flex-center");
       await acceptCompletionOption(editor, popup, "flex-center");
-      await expect(sourceBuffer(page, "css")).toHaveValue(/justify-content:\\s*center;/);
+      await expect(sourceBuffer(page, "css")).toHaveValue(/justify-content:\s*center;/);
     });
     test("CMP-003: JavaScript snippet appears and Enter accepts the selected dom-ready snippet", async ({ page }) => {
       await setCode(page, "js", "dom-ready");
@@ -311,14 +311,14 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
     test("EMM-001/EMM-002: explicit Emmet expansion works in HTML and CSS only", async ({ page }) => {
       await setCode(page, "html", "ul>li.item$*2");
       await codeEditor(page, "html").press("Control+Alt+e");
-      await expect(sourceBuffer(page, "html")).toHaveValue(/<ul>[\\s\\S]*class="item1"[\\s\\S]*class="item2"/);
-      await setCode(page, "css", ".pw-emmet {\\n  m10\\n}");
+      await expect(sourceBuffer(page, "html")).toHaveValue(/<ul>[\s\S]*class="item1"[\s\S]*class="item2"/);
+      await setCode(page, "css", ".pw-emmet {\n  m10\n}");
       const cssEditor = codeEditor(page, "css");
       await cssEditor.press("Control+End");
       await cssEditor.press("ArrowUp");
       await cssEditor.press("End");
       await cssEditor.press("Control+Alt+e");
-      await expect(sourceBuffer(page, "css")).toHaveValue(/\\.pw-emmet\\s*\\{\\s*margin:\\s*10px;?\\s*\\}/);
+      await expect(sourceBuffer(page, "css")).toHaveValue(/\.pw-emmet\s*\{\s*margin:\s*10px;?\s*\}/);
       const javascript = 'const abbreviation = "m10";';
       await setCode(page, "js", javascript);
       await codeEditor(page, "js").press("Control+Alt+e");
