@@ -12,4 +12,5 @@
 | WO-021 | Consolidate project documentation into section-specific authoritative guides | Verification | [2026/12/WO-021.md](2026/12/WO-021.md) |
 | WO-022 | Add CSS Color Picker to CodeMirror | Verification | [2026/12/WO-022.md](2026/12/WO-022.md) |
 | WO-023 | Upgrade GitHub Actions Workflows and CI Toolchain | Verification | [2026/12/WO-023.md](2026/12/WO-023.md) |
-| WO-025 | Push the ChatGPT Review Prompt | In Progress | [2026/12/WO-025.md](2026/12/WO-025.md) |\n| WO-026 | Reverify Completion and Emmet in Web and Standalone | Pending | [2026/12/WO-026.md](2026/12/WO-026.md) |
+| WO-025 | Push the ChatGPT Review Prompt | In Progress | [2026/12/WO-025.md](2026/12/WO-025.md) 
+| WO-026 | Reverify Completion and Emmet in Web and Standalone | Pending | [2026/12/WO-026.md](2026/12/WO-026.md) |
