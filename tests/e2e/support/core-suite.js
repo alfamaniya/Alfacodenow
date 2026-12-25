@@ -23,7 +23,7 @@ async function setCode(page, tab, value) {
   await codeEditor(page, tab).fill(value);
   await expect(sourceBuffer(page, tab)).toHaveValue(value);
 }
-async function acceptCompletionOption(editor, popup, label) {
+async function acceptCompletionOption(page, editor, popup, label) {
   const options = popup.locator("li");
   const targetIndex = await options.evaluateAll((items, target) =>
     items.findIndex(item => item.textContent?.includes(target)), label);
@@ -38,6 +38,8 @@ async function acceptCompletionOption(editor, popup, label) {
     await editor.press(delta > 0 ? "ArrowDown" : "ArrowUp");
   }
   await expect(selected).toContainText(label);
+  // CodeMirror intentionally blocks completion interactions for 75ms after opening.
+  await page.waitForTimeout(100);
   await editor.press("Enter");
 }
 export function registerAlfaCodeSuite(test, target, standalone = false) {
@@ -208,7 +210,7 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       const popup = page.locator(".cm-tooltip-autocomplete");
       await expect(popup).toBeVisible();
       await expect(popup).toContainText("html5");
-      await acceptCompletionOption(editor, popup, "html5");
+      await acceptCompletionOption(page, editor, popup, "html5");
       await expect(sourceBuffer(page, "html")).toHaveValue(/<!doctype html>/i);
     });
     test("CMP-002: CSS snippet appears and Enter accepts the selected flex-center snippet", async ({ page }) => {
@@ -218,7 +220,7 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       const popup = page.locator(".cm-tooltip-autocomplete");
       await expect(popup).toBeVisible();
       await expect(popup).toContainText("flex-center");
-      await acceptCompletionOption(editor, popup, "flex-center");
+      await acceptCompletionOption(page, editor, popup, "flex-center");
       await expect(sourceBuffer(page, "css")).toHaveValue(/justify-content:\s*center;/);
     });
     test("CMP-003: JavaScript snippet appears and Enter accepts the selected dom-ready snippet", async ({ page }) => {
@@ -228,7 +230,7 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       const popup = page.locator(".cm-tooltip-autocomplete");
       await expect(popup).toBeVisible();
       await expect(popup).toContainText("dom-ready");
-      await acceptCompletionOption(editor, popup, "dom-ready");
+      await acceptCompletionOption(page, editor, popup, "dom-ready");
       await expect(sourceBuffer(page, "js")).toHaveValue(/DOMContentLoaded/);
     });
     test("CMP-004: JavaScript Browser API completion is receiver-aware", async ({ page }) => {
@@ -238,7 +240,7 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       const popup = page.locator(".cm-tooltip-autocomplete");
       await expect(popup).toBeVisible();
       await expect(popup).toContainText("localStorage");
-      await acceptCompletionOption(editor, popup, "localStorage");
+      await acceptCompletionOption(page, editor, popup, "localStorage");
       await expect(sourceBuffer(page, "js")).toHaveValue("window.localStorage");
     });
     test("CLR-001/CLR-002/CLR-003: CSS color swatches update the source and support Undo/Redo", async ({ page }) => {
