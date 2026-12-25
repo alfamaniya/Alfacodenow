@@ -224,7 +224,7 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await expect(sourceBuffer(page, "css")).toHaveValue(/justify-content:\s*center;/);
     });
     test("CMP-003: JavaScript snippet appears and Enter accepts the selected dom-ready snippet", async ({ page }) => {
-      await setCode(page, "js", "dom-ready");
+      await setCode(page, "js", "const dom = 1;\\nconst ready = 1;\\ndom-ready");
       const editor = codeEditor(page, "js");
       await editor.press("Control+Space");
       const popup = page.locator(".cm-tooltip-autocomplete");
