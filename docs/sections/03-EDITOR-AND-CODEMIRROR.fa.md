@@ -42,7 +42,7 @@
 | Snippets | HTML/CSS/JS با Tab Stop |
 | Browser API Completion | برای گیرنده‌های شناخته‌شده در JavaScript |
 | Emmet | فقط HTML/CSS و فقط با میان‌بر صریح |
-| CSS Color Picker | swatch در مقادیر رنگ CSS؛ انتخاب رنگ بومی مرورگر و ثبت در History؛ فقط Editor زبان CSS |
+| CSS Color Picker | swatch در مقادیر رنگ CSS و CSS توکار HTML؛ انتخابگر بومی مرورگر و ثبت در History هر دو Editor |
 | Syntax Diagnostics | Error Nodeهای Parser به Diagnostic تبدیل می‌شوند |
 | Style Lint | قواعد اولیه HTML/CSS/JS |
 | Format Document | Prettier محلی؛ فقط با فرمان صریح و روی تب فعال |
@@ -51,12 +51,12 @@
 
 ## CSS Color Picker
 
-ماژول `src/editors/codemirror/color-picker.mjs` برای سند CSS یک Widget درون‌خطی کنار مقدارهای رنگ معتبر نمایش می‌دهد. تشخیص بر پایه Syntax Tree زبان CSS است؛ بنابراین رشته‌ها و Commentها به‌عنوان رنگ انتخاب نمی‌شوند. قالب‌های Hex، تابع‌های rgb/rgba و hsl/hsla و نام‌های استاندارد رنگ پشتیبانی می‌شوند.
+ماژول `src/editors/codemirror/color-picker.mjs` در Editorهای CSS و HTML یک Widget درون‌خطی کنار مقدارهای رنگ CSS معتبر نمایش می‌دهد. در CSS تشخیص بر پایه Syntax Tree همان زبان است؛ در HTML مقدارهای ویژگی `style` و محتوای تگ `<style>` جداگانه با Parser زبان CSS تحلیل می‌شوند. رشته‌ها، Commentها، متن HTML، سایر Attributeها و محتوای `<script>` به‌عنوان رنگ انتخاب نمی‌شوند. قالب‌های Hex، تابع‌های rgb/rgba و hsl/hsla و نام‌های استاندارد رنگ پشتیبانی می‌شوند.
 
 - مربع رنگ، کنترل بومی `input[type=color]` مرورگر است؛ با کلیک، انتخابگر سیستم/مرورگر باز می‌شود.
 - انتخاب رنگ مقدار همان Token را با یک Transaction در همان EditorView جایگزین می‌کند؛ Undo/Redo از History استاندارد CodeMirror استفاده می‌کند.
 - کانال Alpha در مقادیر دارای شفافیت حفظ می‌شود؛ انتخابگر بومی فقط رنگ RGB را انتخاب می‌کند.
-- قابلیت در تب CSS فعال است. HTML Editor فعلی CSS داخل `<style>` یا `style=""` را به‌عنوان زبان CSS مستقل parse نمی‌کند؛ بنابراین برای جلوگیری از تشخیص نادرست، swatch در HTML/JavaScript نمایش داده نمی‌شود.
+- در تب HTML، swatch فقط برای CSS داخل `style="..."` و `<style>...</style>` نمایش داده می‌شود؛ CSS توکار HTML با Parser CSS تحلیل می‌شود و تغییر مقدار از طریق Transaction همان HTML EditorView ثبت می‌شود. رنگ‌های متن عادی HTML، Comment، Attributeهای دیگر و Script نادیده گرفته می‌شوند.
 - انتخابگر به کتابخانه یا درخواست شبکه‌ای خارجی وابسته نیست.
 
 ## Completion و Snippets
@@ -142,7 +142,7 @@ Mod یعنی Ctrl در Windows/Linux و Cmd در macOS. فهرست بر اساس
 ## تست و کارهای باز
 
 - scripts/test-actions.mjs تست‌های واحد/قراردادی برای Format، Settings، Diagnostics، Completion، Snippet، Emmet و CSS Color Picker دارد.
-- Playwright تست‌های live برای CMP، EMM و CLR (CSS Color Picker) دارد. در Run 51803489388 هر دو تست CLR در Web و Standalone موفق شدند؛ پنج تست قدیمی CMP/EMM در همان Run ناموفق بودند و وضعیت آن‌ها همچنان در WO-009/WO-011 پیگیری می‌شود.
+- Playwright تست‌های live برای CMP، EMM و CLR (CSS/HTML Color Picker) در Web و Standalone دارد. سناریوهای HTML inline style و style block نیز در همین Suite مشترک پوشش داده شده‌اند؛ وضعیت اجرای CI این سناریوها در WO-024 ثبت می‌شود. پنج تست قدیمی CMP/EMM در Run 51803489388 ناموفق بودند و وضعیت آن‌ها همچنان در WO-009/WO-011 پیگیری می‌شود.
 - WO-005: تأیید میان‌برها با صفحه‌کلید واقعی و سیستم‌عامل/مرورگر هدف باقی است.
 - WO-008: ورودی نامعتبر، عدم تغییر Bufferهای غیرفعال و History independence نیازمند تأیید بیشتر است.
 - WO-009: popup، Enter، تمام زبان‌ها و Tab/Shift+Tab در Web و Standalone باید در مرورگر تأیید شوند.
