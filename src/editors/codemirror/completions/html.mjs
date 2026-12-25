@@ -1,7 +1,4 @@
 import { htmlLanguage } from "@codemirror/lang-html";
-import { cssLanguage } from "@codemirror/lang-css";
-import { javascriptLanguage } from "@codemirror/lang-javascript";
-import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import { createSnippetSource } from "./snippets.mjs";
 
 export const htmlSnippets = Object.freeze([
@@ -37,35 +34,16 @@ export const htmlSnippets = Object.freeze([
   }
 ]);
 
-const excludedNodes = new Set([
+export const htmlSnippetSource = createSnippetSource(htmlSnippets, [
   "Comment",
   "AttributeValue",
   "AttributeName",
   "TagName",
   "OpenTag",
-  "CloseTag"
+  "CloseTag",
+  "ScriptText",
+  "StyleText"
 ]);
-const snippetSource = createSnippetSource(htmlSnippets);
-
-export const htmlSnippetSource = (context) => {
-  const { state, pos } = context;
-  if (
-    !htmlLanguage.isActiveAt(state, pos) ||
-    cssLanguage.isActiveAt(state, pos) ||
-    javascriptLanguage.isActiveAt(state, pos)
-  ) return null;
-
-  // Completion can be requested immediately after an editor transaction.
-  // Ensure the HTML parser has caught up before applying context exclusions.
-  const tree = ensureSyntaxTree(state, pos, 100) || syntaxTree(state);
-  let node = tree.resolveInner(pos, -1);
-  while (node) {
-    if (excludedNodes.has(node.name)) return null;
-    node = node.parent;
-  }
-
-  return snippetSource(context);
-};
 
 export const htmlCompletionExtension = htmlLanguage.data.of({
   autocomplete: htmlSnippetSource
