@@ -141,8 +141,8 @@ Mod یعنی Ctrl در Windows/Linux و Cmd در macOS. فهرست بر اساس
 
 ## تست و کارهای باز
 
-- scripts/test-actions.mjs تست‌های واحد/قراردادی برای Format، Settings، Diagnostics، Completion، Snippet و Emmet دارد.
-- Playwright در سورس فعلی تست‌های live برای CMP و EMM دارد؛ آخرین اجرای موفق E2E ثبت‌شده در WO-015 قبل از افزودن این تست‌ها بوده، بنابراین تا اجرای CI جدید آن‌ها را CI-verified نمی‌نامیم.
+- scripts/test-actions.mjs تست‌های واحد/قراردادی برای Format، Settings، Diagnostics، Completion، Snippet، Emmet و CSS Color Picker دارد.
+- Playwright تست‌های live برای CMP، EMM و CLR (CSS Color Picker) دارد. در Run 51803489388 هر دو تست CLR در Web و Standalone موفق شدند؛ پنج تست قدیمی CMP/EMM در همان Run ناموفق بودند و وضعیت آن‌ها همچنان در WO-009/WO-011 پیگیری می‌شود.
 - WO-005: تأیید میان‌برها با صفحه‌کلید واقعی و سیستم‌عامل/مرورگر هدف باقی است.
 - WO-008: ورودی نامعتبر، عدم تغییر Bufferهای غیرفعال و History independence نیازمند تأیید بیشتر است.
 - WO-009: popup، Enter، تمام زبان‌ها و Tab/Shift+Tab در Web و Standalone باید در مرورگر تأیید شوند.
