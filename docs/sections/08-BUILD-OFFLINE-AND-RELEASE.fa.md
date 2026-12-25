@@ -4,7 +4,7 @@
 
 ## 1. پیش‌نیاز و فرمان‌ها
 
-پروژه با Node.js نسخه 20 و npm در CI ساخته می‌شود. نصب وابستگی‌های قفل‌شده:
+پروژه با Node.js 26 LTS و npm ساخته می‌شود. نسخه اصلی Node در فایل `.nvmrc` برابر 26 تعریف شده و `package.json` نیز بازه `>=26.0.0 <27` را الزام می‌کند. Workflowها با `actions/setup-node@v7.2.0` و `check-latest: true` آخرین Patch از شاخه LTS 26 را دریافت می‌کنند. نصب وابستگی‌های قفل‌شده:
 
     npm ci
 
@@ -53,7 +53,7 @@ Build اعتبارسنجی می‌کند که رنگ‌های UI خارج از �
 
 .github/workflows/build.yml با Push به main، Pull Request به main و workflow_dispatch اجرا می‌شود. مراحل اصلی:
 
-1. Checkout و نصب Node.js 20.
+1. Checkout با `actions/checkout@v7.0.1` و نصب Node.js 26 از `.nvmrc` با `actions/setup-node@v7.2.0`.
 2. npm ci.
 3. node scripts/build.mjs --once.
 4. node scripts/test-actions.mjs.
@@ -61,11 +61,11 @@ Build اعتبارسنجی می‌کند که رنگ‌های UI خارج از �
 
 ### Playwright E2E
 
-.github/workflows/playwright.yml با تغییر در سورس، تست‌ها، تنظیمات و وابستگی‌های Playwright یا اجرای دستی فعال می‌شود. این Workflow دو هدف Web و Standalone را در Chromium تست می‌کند و گزارش/تصویر/Trace را به‌صورت Artifact با نگهداری 14 روزه ذخیره می‌کند.
+.github/workflows/playwright.yml با تغییر در سورس، تست‌ها، تنظیمات و وابستگی‌های Playwright یا اجرای دستی فعال می‌شود. این Workflow دو هدف Web و Standalone را در Chromium تست می‌کند؛ از `actions/cache@v6.1.0` برای Cache مرورگر و `actions/upload-artifact@v7.0.2` برای ذخیره گزارش/تصویر/Trace با نگهداری 14 روزه استفاده می‌کند.
 
 ### Email Standalone
 
-.github/workflows/email-standalone.yml فقط با workflow_dispatch و تأیید ورودی confirm_send اجرا می‌شود. ابتدا آخرین main را Build می‌کند، Standalone را به بخش‌های پیوسته BIN تقسیم می‌کند و پس از اعتبارسنجی تنظیمات SMTP ایمیل ارسال می‌کند. این Workflow برای ارسال دستی فایل است و بخشی از Build عادی یا انتشار عمومی نیست.
+.github/workflows/email-standalone.yml فقط با workflow_dispatch و تأیید ورودی confirm_send اجرا می‌شود. ابتدا آخرین main را Build می‌کند، Standalone را به بخش‌های پیوسته BIN تقسیم می‌کند و پس از اعتبارسنجی تنظیمات SMTP ایمیل ارسال می‌کند. این Workflow از `actions/checkout@v7.0.1`، `actions/setup-node@v7.2.0` و Action ارسال ایمیل `dawidd6/action-send-mail` نسخه v24 با SHA ثابت `27bf7a883db6de205849f760badd38a1a3ce0dd0` استفاده می‌کند. برای ارسال دستی فایل است و بخشی از Build عادی یا انتشار عمومی نیست.
 
 ## 6. الزامات آفلاین
 
