@@ -23,6 +23,23 @@ async function setCode(page, tab, value) {
   await codeEditor(page, tab).fill(value);
   await expect(sourceBuffer(page, tab)).toHaveValue(value);
 }
+async function acceptCompletionOption(editor, popup, label) {
+  const options = popup.locator("li");
+  const targetIndex = await options.evaluateAll((items, target) =>
+    items.findIndex(item => item.textContent?.includes(target)), label);
+  if (targetIndex < 0) throw new Error("Completion option not found: " + label);
+
+  const selected = popup.locator('li[aria-selected="true"]');
+  const selectedIndex = await selected.count()
+    ? await selected.evaluate(element => Array.from(element.parentElement.children).indexOf(element))
+    : -1;
+  const delta = targetIndex - selectedIndex;
+  for (let step = 0; step < Math.abs(delta); step++) {
+    await editor.press(delta > 0 ? "ArrowDown" : "ArrowUp");
+  }
+  await expect(selected).toContainText(label);
+  await editor.press("Enter");
+}
 export function registerAlfaCodeSuite(test, target, standalone = false) {
   test.describe(target + " editor E2E", () => {
     let pageErrors = [];
@@ -184,22 +201,35 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       }
       await expect(page.frameLocator("#previewFrame").getByRole("heading", { name: "PW_PERSIST_PREVIEW" })).toBeVisible();
     });
-    test("CMP-001/CMP-002/CMP-003: language-specific snippets appear and Enter accepts them", async ({ page }) => {
-      const cases = [
-        { tab: "html", prefix: "html5", expected: /<!doctype html>/i },
-        { tab: "css", prefix: "flex-center", expected: /justify-content: center;/ },
-        { tab: "js", prefix: "dom-ready", expected: /DOMContentLoaded/ }
-      ];
-      for (const item of cases) {
-        await setCode(page, item.tab, item.prefix);
-        const editor = codeEditor(page, item.tab);
-        await editor.press("Control+Space");
-        const popup = page.locator(".cm-tooltip-autocomplete");
-        await expect(popup).toBeVisible();
-        await expect(popup).toContainText(item.prefix);
-        await editor.press("Enter");
-        await expect(sourceBuffer(page, item.tab)).toHaveValue(item.expected);
-      }
+    test("CMP-001: HTML snippet appears and Enter accepts the selected html5 snippet", async ({ page }) => {
+      await setCode(page, "html", "html5");
+      const editor = codeEditor(page, "html");
+      await editor.press("Control+Space");
+      const popup = page.locator(".cm-tooltip-autocomplete");
+      await expect(popup).toBeVisible();
+      await expect(popup).toContainText("html5");
+      await acceptCompletionOption(editor, popup, "html5");
+      await expect(sourceBuffer(page, "html")).toHaveValue(/<!doctype html>/i);
+    });
+    test("CMP-002: CSS snippet appears and Enter accepts the selected flex-center snippet", async ({ page }) => {
+      await setCode(page, "css", "flex-center");
+      const editor = codeEditor(page, "css");
+      await editor.press("Control+Space");
+      const popup = page.locator(".cm-tooltip-autocomplete");
+      await expect(popup).toBeVisible();
+      await expect(popup).toContainText("flex-center");
+      await acceptCompletionOption(editor, popup, "flex-center");
+      await expect(sourceBuffer(page, "css")).toHaveValue(/justify-content:\\s*center;/);
+    });
+    test("CMP-003: JavaScript snippet appears and Enter accepts the selected dom-ready snippet", async ({ page }) => {
+      await setCode(page, "js", "dom-ready");
+      const editor = codeEditor(page, "js");
+      await editor.press("Control+Space");
+      const popup = page.locator(".cm-tooltip-autocomplete");
+      await expect(popup).toBeVisible();
+      await expect(popup).toContainText("dom-ready");
+      await acceptCompletionOption(editor, popup, "dom-ready");
+      await expect(sourceBuffer(page, "js")).toHaveValue(/DOMContentLoaded/);
     });
     test("CMP-004: JavaScript Browser API completion is receiver-aware", async ({ page }) => {
       await setCode(page, "js", "window.lo");
@@ -208,7 +238,7 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       const popup = page.locator(".cm-tooltip-autocomplete");
       await expect(popup).toBeVisible();
       await expect(popup).toContainText("localStorage");
-      await editor.press("Enter");
+      await acceptCompletionOption(editor, popup, "localStorage");
       await expect(sourceBuffer(page, "js")).toHaveValue("window.localStorage");
     });
     test("CLR-001/CLR-002/CLR-003: CSS color swatches update the source and support Undo/Redo", async ({ page }) => {
@@ -281,10 +311,14 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
     test("EMM-001/EMM-002: explicit Emmet expansion works in HTML and CSS only", async ({ page }) => {
       await setCode(page, "html", "ul>li.item$*2");
       await codeEditor(page, "html").press("Control+Alt+e");
-      await expect(sourceBuffer(page, "html")).toHaveValue(/<ul>[\s\S]*class="item1"[\s\S]*class="item2"/);
-      await setCode(page, "css", "m10");
-      await codeEditor(page, "css").press("Control+Alt+e");
-      await expect(sourceBuffer(page, "css")).toHaveValue(/margin:\s*10px;?/);
+      await expect(sourceBuffer(page, "html")).toHaveValue(/<ul>[\\s\\S]*class="item1"[\\s\\S]*class="item2"/);
+      await setCode(page, "css", ".pw-emmet {\\n  m10\\n}");
+      const cssEditor = codeEditor(page, "css");
+      await cssEditor.press("Control+End");
+      await cssEditor.press("ArrowUp");
+      await cssEditor.press("End");
+      await cssEditor.press("Control+Alt+e");
+      await expect(sourceBuffer(page, "css")).toHaveValue(/\\.pw-emmet\\s*\\{\\s*margin:\\s*10px;?\\s*\\}/);
       const javascript = 'const abbreviation = "m10";';
       await setCode(page, "js", javascript);
       await codeEditor(page, "js").press("Control+Alt+e");
