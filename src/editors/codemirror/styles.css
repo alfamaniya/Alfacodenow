@@ -9,7 +9,8 @@
 
 
 /* Inline CSS color controls are CodeMirror widgets and do not affect editor layout. */
-.cm-editor-host .cm-css-color-swatch {
+.cm-editor-host .cm-css-color-swatch,
+.cm-editor-host .cm-html-color-swatch {
   appearance: none;
   -webkit-appearance: none;
   display: inline-block;
@@ -24,18 +25,22 @@
   background: transparent;
   cursor: pointer;
 }
-.cm-editor-host .cm-css-color-swatch::-webkit-color-swatch-wrapper {
+.cm-editor-host .cm-css-color-swatch::-webkit-color-swatch-wrapper,
+.cm-editor-host .cm-html-color-swatch::-webkit-color-swatch-wrapper {
   padding: 1px;
 }
-.cm-editor-host .cm-css-color-swatch::-webkit-color-swatch {
+.cm-editor-host .cm-css-color-swatch::-webkit-color-swatch,
+.cm-editor-host .cm-html-color-swatch::-webkit-color-swatch {
   border: 0;
   border-radius: 1px;
 }
-.cm-editor-host .cm-css-color-swatch::-moz-color-swatch {
+.cm-editor-host .cm-css-color-swatch::-moz-color-swatch,
+.cm-editor-host .cm-html-color-swatch::-moz-color-swatch {
   border: 0;
   border-radius: 1px;
 }
-.cm-editor-host .cm-css-color-swatch:focus-visible {
+.cm-editor-host .cm-css-color-swatch:focus-visible,
+.cm-editor-host .cm-html-color-swatch:focus-visible {
   outline: 2px solid var(--c-turquoise);
   outline-offset: 2px;
 }
