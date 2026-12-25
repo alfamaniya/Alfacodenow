@@ -52693,7 +52693,7 @@ $1 $2
   }
 
   // src/editors/codemirror/completions/snippets.mjs
-  function createSnippetSource(definitions, excludedNodes2 = []) {
+  function createSnippetSource(definitions, excludedNodes = [], activeLanguageData = null) {
     const options = definitions.map((definition) => snippetCompletion(
       definition.template,
       {
@@ -52713,7 +52713,28 @@ $1 $2
         validFor: /^[\w-]*$/
       };
     };
-    return excludedNodes2.length ? ifNotIn(excludedNodes2, source) : source;
+    if (!excludedNodes.length) return source;
+    const excluded = new Set(excludedNodes);
+    return (context) => {
+      const tree = ensureSyntaxTree(context.state, context.pos, 100) || syntaxTree(context.state);
+      if (activeLanguageData) {
+        let top2 = tree.topNode;
+        for (let node2 = top2; node2; node2 = node2.enter(
+          context.pos,
+          -1,
+          IterMode.ExcludeBuffers | IterMode.EnterBracketed
+        )) {
+          if (node2.type.isTop) top2 = node2;
+        }
+        if (top2.type.prop(languageDataProp) !== activeLanguageData) return null;
+      }
+      let node = tree.resolveInner(context.pos, -1);
+      while (node) {
+        if (excluded.has(node.name)) return null;
+        node = node.parent;
+      }
+      return source(context);
+    };
   }
 
   // src/editors/codemirror/completions/html.mjs
@@ -52749,26 +52770,16 @@ $1 $2
       template: '<script src="${1:script.js}" defer><\/script>${0}'
     }
   ]);
-  var excludedNodes = /* @__PURE__ */ new Set([
+  var htmlSnippetSource = createSnippetSource(htmlSnippets, [
     "Comment",
     "AttributeValue",
     "AttributeName",
     "TagName",
     "OpenTag",
-    "CloseTag"
-  ]);
-  var snippetSource = createSnippetSource(htmlSnippets);
-  var htmlSnippetSource = (context) => {
-    const { state, pos } = context;
-    if (!htmlLanguage.isActiveAt(state, pos) || cssLanguage.isActiveAt(state, pos) || javascriptLanguage.isActiveAt(state, pos)) return null;
-    const tree = ensureSyntaxTree(state, pos, 100) || syntaxTree(state);
-    let node = tree.resolveInner(pos, -1);
-    while (node) {
-      if (excludedNodes.has(node.name)) return null;
-      node = node.parent;
-    }
-    return snippetSource(context);
-  };
+    "CloseTag",
+    "ScriptText",
+    "StyleText"
+  ], htmlLanguage.data);
   var htmlCompletionExtension = htmlLanguage.data.of({
     autocomplete: htmlSnippetSource
   });
@@ -52803,7 +52814,7 @@ $1 $2
   ]);
   var cssSnippetSource = createSnippetSource(
     cssSnippets,
-    ["Comment", "String"]
+    ["Comment", "StringLiteral"]
   );
   var cssCompletionExtension = cssLanguage.data.of({
     autocomplete: cssSnippetSource
@@ -52837,7 +52848,7 @@ $1 $2
       template: "try {\n	${0}\n} catch (error) {\n	console.error(error);\n}"
     }
   ]);
-  var snippetSource2 = createSnippetSource(
+  var snippetSource = createSnippetSource(
     javascriptSnippets,
     ["String", "BlockComment", "LineComment"]
   );
@@ -52972,7 +52983,7 @@ $1 $2
     ["String", "BlockComment", "LineComment"],
     browserApiCompletionSource
   );
-  var javascriptCompletionSource = (context) => safeBrowserApiSource(context) || snippetSource2(context);
+  var javascriptCompletionSource = (context) => safeBrowserApiSource(context) || snippetSource(context);
   var javascriptCompletionExtension = javascriptLanguage.data.of({
     autocomplete: javascriptCompletionSource
   });
