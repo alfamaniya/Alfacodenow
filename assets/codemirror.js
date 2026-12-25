@@ -52700,7 +52700,6 @@ $1 $2
         label: definition.label,
         detail: definition.detail,
         type: "text",
-        section: "AlfaCode Snippets",
         boost: 20
       }
     ));
