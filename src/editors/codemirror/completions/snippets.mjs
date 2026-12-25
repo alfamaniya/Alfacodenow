@@ -9,7 +9,6 @@ export function createSnippetSource(definitions, excludedNodes = [], activeLangu
       label: definition.label,
       detail: definition.detail,
       type: "text",
-      section: "AlfaCode Snippets",
       boost: 20
     }
   ));
