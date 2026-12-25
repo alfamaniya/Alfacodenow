@@ -43,7 +43,7 @@ export const htmlSnippetSource = createSnippetSource(htmlSnippets, [
   "CloseTag",
   "ScriptText",
   "StyleText"
-]);
+], htmlLanguage.data);
 
 export const htmlCompletionExtension = htmlLanguage.data.of({
   autocomplete: htmlSnippetSource
