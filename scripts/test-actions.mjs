@@ -286,6 +286,22 @@ assert.ok(
   htmlTextResults.some(result => result.options.some(option => option.label === "html5")),
   "The integrated HTML language data must return the html5 snippet in document text."
 );
+const excludedHtmlContexts = [
+  { source: '<div title="html5">', label: "attribute values" },
+  { source: "<!-- html5 -->", label: "comments" },
+  { source: "<html5", label: "tag names" },
+  { source: "<script>html5</script>", label: "JavaScript script bodies" },
+  { source: "<style>html5</style>", label: "CSS style bodies" }
+];
+for (const item of excludedHtmlContexts) {
+  const state = EditorState.create({
+    doc: item.source,
+    extensions: [html(), htmlCompletionExtension]
+  });
+  const position = item.source.indexOf("html5") + "html5".length;
+  const result = htmlSnippetSource(new CompletionContext(state, position, true));
+  assert.equal(result, null, "HTML snippets must not appear inside " + item.label + ".");
+}
 
 const cssCompletion = makeCompletionContext("css", "flex-center", css());
 const cssResult = cssSnippetSource(cssCompletion.context);
