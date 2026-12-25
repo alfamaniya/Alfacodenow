@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import "./test-css-color-picker.mjs";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

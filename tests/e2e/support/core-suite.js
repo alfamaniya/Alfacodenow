@@ -211,6 +211,34 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       await editor.press("Enter");
       await expect(sourceBuffer(page, "js")).toHaveValue("window.localStorage");
     });
+    test("CLR-001/CLR-002/CLR-003: CSS color swatches update the source and support Undo/Redo", async ({ page }) => {
+      const original = [
+        ".pw-color {",
+        "  color: #ff0000;",
+        "  background-color: rgb(1, 2, 3);",
+        "  border-color: hsl(240, 100%, 50%);",
+        "  outline-color: rebeccapurple;",
+        '  --not-a-color: "#fff";',
+        "  /* color: red; */",
+        "}"
+      ].join("\n");
+      await setCode(page, "css", original);
+      const swatches = page.locator("#panel-css .cm-css-color-swatch");
+      await expect(swatches).toHaveCount(4);
+      await expect(swatches.first()).toHaveAttribute("type", "color");
+      await expect(swatches.first()).toHaveAttribute("aria-label", /Change CSS color/);
+      await swatches.first().click();
+      await swatches.first().evaluate(input => {
+        input.value = "#123456";
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      const changed = original.replace("color: #ff0000;", "color: #123456;");
+      await expect(sourceBuffer(page, "css")).toHaveValue(changed);
+      await page.locator("#editorUndoButton").click();
+      await expect(sourceBuffer(page, "css")).toHaveValue(original);
+      await page.locator("#editorRedoButton").click();
+      await expect(sourceBuffer(page, "css")).toHaveValue(changed);
+    });
     test("EMM-001/EMM-002: explicit Emmet expansion works in HTML and CSS only", async ({ page }) => {
       await setCode(page, "html", "ul>li.item$*2");
       await codeEditor(page, "html").press("Control+Alt+e");

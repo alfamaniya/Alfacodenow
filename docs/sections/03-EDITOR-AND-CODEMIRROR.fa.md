@@ -42,11 +42,22 @@
 | Snippets | HTML/CSS/JS با Tab Stop |
 | Browser API Completion | برای گیرنده‌های شناخته‌شده در JavaScript |
 | Emmet | فقط HTML/CSS و فقط با میان‌بر صریح |
+| CSS Color Picker | swatch در مقادیر رنگ CSS؛ انتخاب رنگ بومی مرورگر و ثبت در History؛ فقط Editor زبان CSS |
 | Syntax Diagnostics | Error Nodeهای Parser به Diagnostic تبدیل می‌شوند |
 | Style Lint | قواعد اولیه HTML/CSS/JS |
 | Format Document | Prettier محلی؛ فقط با فرمان صریح و روی تب فعال |
 | Theme | Dark و Light؛ تنظیم مشترک بین سه تب |
 | Settings | Line Wrapping، Tab Size، Indent Unit، Theme |
+
+## CSS Color Picker
+
+ماژول `src/editors/codemirror/color-picker.mjs` برای سند CSS یک Widget درون‌خطی کنار مقدارهای رنگ معتبر نمایش می‌دهد. تشخیص بر پایه Syntax Tree زبان CSS است؛ بنابراین رشته‌ها و Commentها به‌عنوان رنگ انتخاب نمی‌شوند. قالب‌های Hex، تابع‌های rgb/rgba و hsl/hsla و نام‌های استاندارد رنگ پشتیبانی می‌شوند.
+
+- مربع رنگ، کنترل بومی `input[type=color]` مرورگر است؛ با کلیک، انتخابگر سیستم/مرورگر باز می‌شود.
+- انتخاب رنگ مقدار همان Token را با یک Transaction در همان EditorView جایگزین می‌کند؛ Undo/Redo از History استاندارد CodeMirror استفاده می‌کند.
+- کانال Alpha در مقادیر دارای شفافیت حفظ می‌شود؛ انتخابگر بومی فقط رنگ RGB را انتخاب می‌کند.
+- قابلیت در تب CSS فعال است. HTML Editor فعلی CSS داخل `<style>` یا `style=""` را به‌عنوان زبان CSS مستقل parse نمی‌کند؛ بنابراین برای جلوگیری از تشخیص نادرست، swatch در HTML/JavaScript نمایش داده نمی‌شود.
+- انتخابگر به کتابخانه یا درخواست شبکه‌ای خارجی وابسته نیست.
 
 ## Completion و Snippets
 

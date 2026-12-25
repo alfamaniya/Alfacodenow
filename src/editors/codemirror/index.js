@@ -14,6 +14,7 @@ import { htmlCompletionExtension } from "./completions/html.mjs";
 import { cssCompletionExtension } from "./completions/css.mjs";
 import { javascriptCompletionExtension } from "./completions/javascript.mjs";
 import { createEmmetExtensions } from "./emmet.mjs";
+import { createCssColorPicker } from "./color-picker.mjs";
 import {
   DEFAULT_EDITOR_SETTINGS,
   normalizeEditorSettings,
@@ -23,7 +24,7 @@ import {
 
 const languages = {
   html: [html(), htmlCompletionExtension, ...createEmmetExtensions("html")],
-  css: [css(), cssCompletionExtension, ...createEmmetExtensions("css")],
+  css: [css(), cssCompletionExtension, ...createEmmetExtensions("css"), createCssColorPicker()],
   js: [javascript(), javascriptCompletionExtension]
 };
 
