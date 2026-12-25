@@ -1,7 +1,7 @@
 import { snippetCompletion } from "@codemirror/autocomplete";
-import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
+import { ensureSyntaxTree, languageDataProp, syntaxTree } from "@codemirror/language";
 
-export function createSnippetSource(definitions, excludedNodes = []) {
+export function createSnippetSource(definitions, excludedNodes = [], activeLanguageData = null) {
   const options = definitions.map((definition) => snippetCompletion(
     definition.template,
     {
@@ -30,7 +30,12 @@ export function createSnippetSource(definitions, excludedNodes = []) {
     // The parser may still expose the previous tree immediately after a
     // transaction. Parse through the cursor before checking excluded contexts.
     const tree = ensureSyntaxTree(context.state, context.pos, 100) || syntaxTree(context.state);
-    let node = tree.resolve(context.pos, -1);
+    let node = tree.resolveInner(context.pos, -1);
+    if (activeLanguageData) {
+      let top = node;
+      while (top.parent) top = top.parent;
+      if (top.type.prop(languageDataProp) !== activeLanguageData) return null;
+    }
     while (node) {
       if (excluded.has(node.name)) return null;
       node = node.parent;
