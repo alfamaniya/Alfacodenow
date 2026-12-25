@@ -59071,6 +59071,7 @@ ${"-".repeat(err.pos)}^`;
   var namedColors = new Set("aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen".split(/\s+/));
   var colorFunction = /^(?:rgba?|hsla?)\(/i;
   var hexColor = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
+  var inlineStylePrefix = ".alfa-color-picker{";
   function isColorNode(name2, value) {
     const text2 = value.trim();
     if (name2 === "ColorLiteral" || name2 === "Keyword" || name2 === "ValueName") {
@@ -59078,15 +59079,62 @@ ${"-".repeat(err.pos)}^`;
     }
     return name2 === "CallExpression" && colorFunction.test(text2);
   }
-  function collectCssColorRanges(state) {
+  function collectRangesFromTree(tree, source, offset = 0, contentFrom = 0, contentTo = source.length) {
     const ranges = [];
-    syntaxTree(state).iterate({
+    tree.iterate({
       enter(node) {
-        const value = state.sliceDoc(node.from, node.to);
-        if (isColorNode(node.name, value)) ranges.push({ from: node.from, to: node.to, value });
+        if (node.from < contentFrom || node.to > contentTo) return;
+        const value = source.slice(node.from, node.to);
+        if (isColorNode(node.name, value)) {
+          ranges.push({ from: offset + node.from, to: offset + node.to, value });
+        }
       }
     });
     return ranges;
+  }
+  function collectCssColorRanges(state) {
+    const source = state.doc.toString();
+    return collectRangesFromTree(syntaxTree(state), source);
+  }
+  function collectEmbeddedCssRanges(source, offset, wrapDeclarations = false) {
+    const parseSource = wrapDeclarations ? inlineStylePrefix + source + "}" : source;
+    const contentFrom = wrapDeclarations ? inlineStylePrefix.length : 0;
+    const contentTo = contentFrom + source.length;
+    const tree = cssLanguage.parser.parse(parseSource);
+    return collectRangesFromTree(
+      tree,
+      parseSource,
+      offset - contentFrom,
+      contentFrom,
+      contentTo
+    );
+  }
+  function collectHtmlColorRanges(state) {
+    const ranges = [];
+    function visit2(node) {
+      if (node.name === "Attribute") {
+        const name2 = node.getChild("AttributeName");
+        if (name2 && state.sliceDoc(name2.from, name2.to).toLowerCase() === "style") {
+          const value = node.getChild("AttributeValue") || node.getChild("UnquotedAttributeValue");
+          if (value) {
+            const quoted2 = value.name === "AttributeValue";
+            const from = value.from + (quoted2 ? 1 : 0);
+            const to5 = value.to - (quoted2 ? 1 : 0);
+            if (to5 > from) {
+              ranges.push(...collectEmbeddedCssRanges(state.sliceDoc(from, to5), from, true));
+            }
+          }
+        }
+      } else if (node.name === "StyleSheet" && node.to > node.from) {
+        ranges.push(...collectEmbeddedCssRanges(
+          state.sliceDoc(node.from, node.to),
+          node.from
+        ));
+      }
+      for (let child = node.firstChild; child; child = child.nextSibling) visit2(child);
+    }
+    visit2(syntaxTree(state).topNode);
+    return ranges.sort((left, right) => left.from - right.from);
   }
   function hexToRgb(hex) {
     const value = hex.slice(1);
@@ -59142,20 +59190,21 @@ ${"-".repeat(err.pos)}^`;
     return "#" + match.slice(1, 4).map((channel) => Number(channel).toString(16).padStart(2, "0")).join("");
   }
   var CssColorSwatch = class _CssColorSwatch extends WidgetType {
-    constructor(from, to5, color2) {
+    constructor(from, to5, color2, className) {
       super();
       this.from = from;
       this.to = to5;
       this.color = color2;
+      this.className = className;
     }
     eq(other) {
-      return other instanceof _CssColorSwatch && other.from === this.from && other.to === this.to && other.color === this.color;
+      return other instanceof _CssColorSwatch && other.from === this.from && other.to === this.to && other.color === this.color && other.className === this.className;
     }
     toDOM(view) {
       const pickerValue = colorToPickerHex(this.color);
       const input = document.createElement("input");
       input.type = "color";
-      input.className = "cm-css-color-swatch";
+      input.className = this.className;
       input.value = pickerValue || "#000000";
       input.setAttribute("aria-label", "Change CSS color " + this.color);
       input.title = "Change CSS color";
@@ -59174,18 +59223,18 @@ ${"-".repeat(err.pos)}^`;
       return true;
     }
   };
-  function buildDecorations(view) {
-    const decorations2 = [];
-    for (const range of collectCssColorRanges(view.state)) {
-      if (!colorToPickerHex(range.value)) continue;
-      decorations2.push(Decoration.widget({
-        widget: new CssColorSwatch(range.from, range.to, range.value),
-        side: -1
-      }).range(range.from));
+  function createColorPickerPlugin(collectRanges, className) {
+    function buildDecorations(view) {
+      const decorations2 = [];
+      for (const range of collectRanges(view.state)) {
+        if (!colorToPickerHex(range.value)) continue;
+        decorations2.push(Decoration.widget({
+          widget: new CssColorSwatch(range.from, range.to, range.value, className),
+          side: -1
+        }).range(range.from));
+      }
+      return Decoration.set(decorations2, true);
     }
-    return Decoration.set(decorations2, true);
-  }
-  function createCssColorPicker() {
     return ViewPlugin.fromClass(class {
       constructor(view) {
         this.decorations = buildDecorations(view);
@@ -59198,6 +59247,12 @@ ${"-".repeat(err.pos)}^`;
     }, {
       decorations: (plugin) => plugin.decorations
     });
+  }
+  function createCssColorPicker() {
+    return createColorPickerPlugin(collectCssColorRanges, "cm-css-color-swatch");
+  }
+  function createHtmlColorPicker() {
+    return createColorPickerPlugin(collectHtmlColorRanges, "cm-html-color-swatch");
   }
 
   // src/editors/codemirror/editor-settings.mjs
@@ -59249,7 +59304,7 @@ ${"-".repeat(err.pos)}^`;
 
   // src/editors/codemirror/index.js
   var languages = {
-    html: [html(), htmlCompletionExtension, ...createEmmetExtensions("html")],
+    html: [html(), htmlCompletionExtension, ...createEmmetExtensions("html"), createHtmlColorPicker()],
     css: [css(), cssCompletionExtension, ...createEmmetExtensions("css"), createCssColorPicker()],
     js: [javascript(), javascriptCompletionExtension]
   };
