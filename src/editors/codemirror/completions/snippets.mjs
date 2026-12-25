@@ -14,12 +14,12 @@ export function createSnippetSource(definitions, excludedNodes = []) {
   ));
 
   const source = (context) => {
-    const match = context.matchBefore(/[A-Za-z][\\w-]*$/);
+    const match = context.matchBefore(/[A-Za-z][\w-]*$/);
     if (!match && !context.explicit) return null;
     return {
       from: match ? match.from : context.pos,
       options,
-      validFor: /^[\\w-]*$/
+      validFor: /^[\w-]*$/
     };
   };
 
