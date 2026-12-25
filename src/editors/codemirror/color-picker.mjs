@@ -86,7 +86,7 @@ export function collectHtmlColorRanges(state) {
           }
         }
       }
-    } else if (node.name === "StyleText" && node.to > node.from) {
+    } else if (node.name === "StyleSheet" && node.to > node.from) {
       ranges.push(...collectEmbeddedCssRanges(
         state.sliceDoc(node.from, node.to),
         node.from
