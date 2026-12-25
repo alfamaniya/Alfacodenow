@@ -31,7 +31,7 @@ export const cssSnippets = Object.freeze([
 
 export const cssSnippetSource = createSnippetSource(
   cssSnippets,
-  ["Comment", "String"]
+  ["Comment", "StringLiteral"]
 );
 
 export const cssCompletionExtension = cssLanguage.data.of({
