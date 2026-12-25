@@ -1220,7 +1220,6 @@ const playwrightStandaloneTest = read("../tests/e2e/standalone/app.standalone.sp
 const playwrightCoreSuite = read("../tests/e2e/support/core-suite.js");
 const playwrightWorkflow = read("../.github/workflows/playwright.yml");
 const buildWorkflow = read("../.github/workflows/build.yml");
-const emailWorkflow = read("../.github/workflows/email-standalone.yml");
 const packageManifest = JSON.parse(read("../package.json"));
 const nodeVersion = read("../.nvmrc").trim();
 assert.equal(nodeVersion, "26");
