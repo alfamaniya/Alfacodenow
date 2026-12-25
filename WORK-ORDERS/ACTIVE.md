@@ -11,4 +11,4 @@
 | WO-019 | Close legacy Copilot Visual QA work and complete remaining active verification | Verification | [2026/12/WO-019.md](2026/12/WO-019.md) |
 | WO-021 | Consolidate project documentation into section-specific authoritative guides | Verification | [2026/12/WO-021.md](2026/12/WO-021.md) |
 | WO-022 | Add CSS Color Picker to CodeMirror | Verification | [2026/12/WO-022.md](2026/12/WO-022.md) |
-| WO-023 | Upgrade GitHub Actions Workflows and CI Toolchain | In Progress | [2026/12/WO-023.md](2026/12/WO-023.md) |
+| WO-023 | Upgrade GitHub Actions Workflows and CI Toolchain | Verification | [2026/12/WO-023.md](2026/12/WO-023.md) |
