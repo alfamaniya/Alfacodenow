@@ -264,6 +264,8 @@ const htmlResult = htmlSnippetSource(htmlCompletion.context);
 assert.ok(htmlResult, "HTML snippets are offered for a matching trigger.");
 assert.ok(htmlResult.options.some(option => option.label === "html5"));
 assert.ok(htmlSnippets.every(item => item.detail && item.template.includes("${")));
+assert.ok(htmlSnippets[0].template.includes("\n"), "The HTML5 snippet must contain real line breaks.");
+assert.ok(!htmlSnippets[0].template.includes("\\n"), "The HTML5 snippet must not contain literal escaped newline text.");
 assert.ok(htmlCompletion.state.languageDataAt("autocomplete", 2).length > 0);
 const htmlIntegrated = EditorState.create({
   doc: "<di",
