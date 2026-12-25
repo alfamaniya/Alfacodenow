@@ -12,6 +12,8 @@ const source = [
   "  color: #f00;",
   "  background-color: rgb(1, 2, 3);",
   "  border-color: hsl(240, 100%, 50%);",
+  "  box-shadow: 0 0 2px rgba(4, 5, 6, 0.5);",
+  "  text-decoration-color: hsla(120, 100%, 50%, 0.25);",
   "  outline-color: rebeccapurple;",
   '  --not-a-color: "#fff";',
   "  /* color: red; */",
@@ -21,7 +23,7 @@ const state = EditorState.create({ doc: source, extensions: [css()] });
 const ranges = collectCssColorRanges(state);
 assert.deepEqual(
   ranges.map(range => range.value),
-  ["#f00", "rgb(1, 2, 3)", "hsl(240, 100%, 50%)", "rebeccapurple"],
+  ["#f00", "rgb(1, 2, 3)", "hsl(240, 100%, 50%)", "rgba(4, 5, 6, 0.5)", "hsla(120, 100%, 50%, 0.25)", "rebeccapurple"],
   "Only CSS color syntax nodes should receive swatches; strings and comments must be ignored."
 );
 for (const range of ranges) {
@@ -33,6 +35,11 @@ assert.equal(
   formatCssColorReplacement("rgba(1, 2, 3, 0.5)", "#123456"),
   "rgba(18, 52, 86, 0.5)",
   "Changing an RGBA color must preserve its alpha channel."
+);
+assert.equal(
+  formatCssColorReplacement("hsla(120, 100%, 50%, 0.25)", "#123456"),
+  "rgba(18, 52, 86, 0.25)",
+  "Changing an HSLA color must preserve its alpha channel."
 );
 assert.equal(
   formatCssColorReplacement("hsl(240 100% 50% / 25%)", "#123456"),

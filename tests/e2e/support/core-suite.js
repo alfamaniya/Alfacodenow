@@ -217,6 +217,8 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
         "  color: #ff0000;",
         "  background-color: rgb(1, 2, 3);",
         "  border-color: hsl(240, 100%, 50%);",
+        "  box-shadow: 0 0 2px rgba(4, 5, 6, 0.5);",
+        "  text-decoration-color: hsla(120, 100%, 50%, 0.25);",
         "  outline-color: rebeccapurple;",
         '  --not-a-color: "#fff";',
         "  /* color: red; */",
@@ -224,7 +226,7 @@ export function registerAlfaCodeSuite(test, target, standalone = false) {
       ].join("\n");
       await setCode(page, "css", original);
       const swatches = page.locator("#panel-css .cm-css-color-swatch");
-      await expect(swatches).toHaveCount(4);
+      await expect(swatches).toHaveCount(6);
       await expect(swatches.first()).toHaveAttribute("type", "color");
       await expect(swatches.first()).toHaveAttribute("aria-label", /Change CSS color/);
       await swatches.first().click();
