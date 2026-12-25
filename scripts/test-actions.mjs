@@ -1219,9 +1219,15 @@ const playwrightWebTest = read("../tests/e2e/web/app.web.spec.js");
 const playwrightStandaloneTest = read("../tests/e2e/standalone/app.standalone.spec.js");
 const playwrightCoreSuite = read("../tests/e2e/support/core-suite.js");
 const playwrightWorkflow = read("../.github/workflows/playwright.yml");
+const buildWorkflow = read("../.github/workflows/build.yml");
+const emailWorkflow = read("../.github/workflows/email-standalone.yml");
 const packageManifest = JSON.parse(read("../package.json"));
+const nodeVersion = read("../.nvmrc").trim();
+assert.equal(nodeVersion, "26");
+assert.equal(packageManifest.engines.node, ">=26.0.0 <27");
 assert.equal(packageManifest.devDependencies["@playwright/test"], "1.66.1");
 const packageLock = JSON.parse(read("../package-lock.json"));
+assert.equal(packageLock.packages[""].engines.node, ">=26.0.0 <27");
 assert.equal(packageLock.packages[""].devDependencies["@playwright/test"], "1.66.1");
 assert.equal(packageLock.packages["node_modules/@playwright/test"].bin.playwright, "cli.js");
 assert.equal(packageLock.packages["node_modules/playwright"].bin.playwright, "cli.js");
@@ -1251,8 +1257,17 @@ for (const viewport of ["1440", "1280", "768", "390"]) {
   assert.ok(playwrightCoreSuite.includes("width: " + viewport),
     "Playwright suite must cover the required " + viewport + "px viewport profile.");
 }
+for (const workflow of [buildWorkflow, playwrightWorkflow, emailWorkflow]) {
+  assert.ok(workflow.includes("actions/checkout@v7.0.1"), "Every GitHub workflow must use the current pinned checkout action.");
+  assert.ok(workflow.includes("actions/setup-node@v7.2.0"), "Every GitHub workflow must use the current pinned setup-node action.");
+  assert.ok(workflow.includes("node-version-file: .nvmrc"), "Every GitHub workflow must read the shared Node.js version file.");
+  assert.ok(workflow.includes("check-latest: true"), "Every GitHub workflow must resolve the latest patch of the selected Node.js LTS major.");
+}
+assert.ok(playwrightWorkflow.includes("actions/cache@v6.1.0"));
+assert.ok(playwrightWorkflow.includes("actions/upload-artifact@v7.0.2"));
+assert.ok(playwrightWorkflow.includes("node-26-playwright-1.66.1-chromium"));
 assert.ok(playwrightWorkflow.includes("npx playwright install --with-deps chromium"));
 assert.ok(playwrightWorkflow.includes("npm run test:e2e"));
-assert.ok(playwrightWorkflow.includes("actions/upload-artifact@v4"));
+assert.ok(emailWorkflow.includes("dawidd6/action-send-mail@27bf7a883db6de205849f760badd38a1a3ce0dd0"));
 assert.ok(playwrightWorkflow.includes("retention-days: 14"));
 process.stdout.write("Action registry, editor, theme, email, and Playwright infrastructure tests passed.\\n");
